@@ -5,7 +5,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 
 ## Phase 0 — Setup (David, manual)
 
-- [ ] **FIX-001 — Repo and tools ready.** Private GitHub repo `fixbox` created, this starter pack committed, tools from README installed, `docker compose up -d` works.
+- [X] **FIX-001 — Repo and tools ready.** Private GitHub repo `fixbox` created, this starter pack committed, tools from README installed, `docker compose up -d` works.
 
 ## Phase 1 — Foundation
 

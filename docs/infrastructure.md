@@ -7,7 +7,7 @@ Read this when: touching Docker, environment variables, storage, email, CI or de
 ```
 Frontend  Vite dev server   http://localhost:5173   (proxies /api and /actuator → 8080)
 Backend   Spring Boot       http://localhost:8080   (profile: local)
-MySQL     Docker            localhost:3306          db/user: fixbox
+MySQL     Docker            localhost:3307          db/user: fixbox
 Mailpit   Docker            SMTP localhost:1025 · inbox UI http://localhost:8025
 MinIO     Docker            S3 API http://localhost:9000 · console http://localhost:9001 · bucket fixbox-local
 ```
