@@ -1,5 +1,6 @@
 package com.fixbox.common.error
 
+import com.fixbox.support.Browser
 import com.fixbox.support.IntegrationTest
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
@@ -9,7 +10,6 @@ import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
 import org.springframework.security.test.context.support.WithMockUser
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
@@ -49,11 +49,7 @@ class ErrorShapeTest : IntegrationTest() {
     @Test
     @WithMockUser
     fun `bean validation failure returns VALIDATION_ERROR with details`() {
-        mockMvc.post("/api/v1/test-errors/validation") {
-            with(csrf())
-            contentType = MediaType.APPLICATION_JSON
-            content = """{ "title": " " }"""
-        }
+        browser().post("/api/v1/test-errors/validation", """{ "title": " " }""")
             .andExpectError(400, "VALIDATION_ERROR", "/api/v1/test-errors/validation")
             .andExpect { jsonPath("$.details.title") { value("must not be blank") } }
     }
@@ -61,11 +57,8 @@ class ErrorShapeTest : IntegrationTest() {
     @Test
     @WithMockUser
     fun `unreadable JSON returns MALFORMED_REQUEST`() {
-        mockMvc.post("/api/v1/test-errors/validation") {
-            with(csrf())
-            contentType = MediaType.APPLICATION_JSON
-            content = "{ not json"
-        }.andExpectError(400, "MALFORMED_REQUEST", "/api/v1/test-errors/validation")
+        browser().post("/api/v1/test-errors/validation", "{ not json")
+            .andExpectError(400, "MALFORMED_REQUEST", "/api/v1/test-errors/validation")
     }
 
     @Test
@@ -90,6 +83,9 @@ class ErrorShapeTest : IntegrationTest() {
             jsonPath("$.status") { value("UP") }
         }
     }
+
+    /** Real CSRF token instead of `csrf()`, which would swap the shared CsrfFilter's repository (see AuthRegistrationTest). */
+    private fun browser() = Browser(mockMvc).apply { fetchCsrfToken() }
 
     private fun ResultActionsDsl.andExpectError(status: Int, code: String, path: String) = andExpect {
         status { isEqualTo(status) }

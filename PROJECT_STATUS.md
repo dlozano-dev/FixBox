@@ -3,13 +3,14 @@
 Current phase: 1 — Foundation
 Current task: —
 Status: IDLE
-Last completed: FIX-012 — Login, logout, session, me (2026-09-30)
-Next: FIX-013 — Password reset + change password
+Last completed: FIX-013 — Password reset + change password (2026-09-30)
+Next: FIX-014 — Frontend auth
 
 ## Notes for the next session
+- Password (FIX-013): `POST /auth/forgot-password` (204 always, mails unverified users too), `/auth/reset-password` (INVALID_TOKEN; also verifies the email, ends all sessions of the user), `/auth/change-password` (CURRENT_PASSWORD_INVALID; keeps the current session, ends the others). D-34. `auth/SessionInvalidator` does the session deletion. For FIX-014/015 the generated types are `ForgotPasswordRequest`, `ResetPasswordRequest`, `ChangePasswordRequest`; the reset page reads `?token=` from the mailed `/reset-password` link.
+- Tests: `support/Browser` (session cookie + real CSRF) and `support/andExpectError` are shared; never use spring-security-test `csrf()` (D-35, it caused order-dependent CSRF failures). `./gradlew test` = 45 tests.
 - Sessions (FIX-012): `V2__spring_session.sql`; the temporary autoconfigure excludes are gone. Session principal = user id string → `authentication.userId()`. For FIX-013 "invalidate other sessions": `FindByIndexNameSessionRepository.findByPrincipalName(userId.toString())` and delete all except the current `session.id`. Login flow lives in `AuthController.login` + `AuthService.login`. Cookie flags are set in `config/SessionConfig.kt`.
-- Rate limiting: `RateLimiter.check(RateLimit.X, clientIp, email)`; the enum has LOGIN/REGISTER/RESEND_VERIFICATION only — FIX-013 adds FORGOT_PASSWORD (5/h) and RESET_PASSWORD (limit not in docs: ask David or reuse 5/h), FIX-050 INVITATION_ACCEPT (20/h). `IntegrationTest` resets buckets before each test.
-- `AuthSessionTest` has a `Browser` helper (keeps `FIXBOX_SESSION` cookie + CSRF token, like the SPA); reuse it for FIX-013 tests.
+- Rate limiting: `RateLimiter.check(RateLimit.X, clientIp, email)`; enum has LOGIN/REGISTER/RESEND_VERIFICATION/FORGOT_PASSWORD/RESET_PASSWORD — FIX-050 adds INVITATION_ACCEPT (20/h). `IntegrationTest` resets buckets before each test.
 - Generated TS: nullable DTO fields come out as optional + nullable (e.g. `avatar?: ImageUrls | null`); treat `undefined` like `null` in the frontend.
 - Manual check done against bootRun + Mailpit: register → 403 before verify → verify via mailed link → login (cookie HttpOnly, SameSite=Lax) → me → logout → 401. The test user was deleted afterwards, so `users` is empty for the FIX-022 seeder.
 - Auth (FIX-011): `V1` creates `users` + `auth_tokens`. `UserEntity`/`UserRepository` (`findByEmail`, `existsBy…`), `AuthTokenEntity` (`isUsable(now)`), `AuthTokenType.lifetime` (24 h / 1 h), `AuthTokenRepository.invalidateOpenTokens(...)`, `common/security/SecureTokens` (`generate()`, `hash()`); reuse them for reset tokens (FIX-013) and invitations (FIX-050). `AuthService` sends emails **after commit**. `PasswordEncoder` bean (Delegating/BCrypt) is in `SecurityConfig`. UUID ↔ BINARY(16) works without annotations; `BINARY(n)` byte arrays need `@JdbcTypeCode(SqlTypes.BINARY)`.
@@ -27,7 +28,7 @@ Next: FIX-013 — Password reset + change password
 - Docs were consolidated on 2026-09-30 from 13 planning documents; see `docs/decisions.md`.
 - Backend: Spring Boot 4.1.1 / Kotlin 2.3.21 / Gradle 9.8 (D-29). Jackson 3 lives in `tools.jackson.*`; Boot 4 test annotations moved (e.g. `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`).
 - CI (FIX-005): `.github/workflows/ci.yml` runs on every push/PR, any branch (jobs `backend`, `frontend`; see infrastructure.md §5). Green on GitHub. Default branch is `master`. `backend/gradlew` must stay executable in git.
-- `./gradlew test` (34 tests) passes; `bootRun` starts against Docker MySQL and `/actuator/health` is UP.
+- `./gradlew test` passes; `bootRun` starts against Docker MySQL and `/actuator/health` is UP.
 - Integration tests extend `com.fixbox.support.IntegrationTest` (MySQL 8.4 Testcontainer via `@ServiceConnection`, MockMvc, relaxed `emailService` MockK mock). Tests clean their own tables (`deleteAll` in `@BeforeEach`/`@AfterEach`).
 - `docker-compose.yml` port mapping fixed to `3307:3306` (MySQL was unreachable from the host before).
 - MinIO image no longer available on Docker Hub; removed from docker-compose. Pick another local S3-compatible storage in FIX-060 and update docs/infrastructure.md. `fixbox.storage.*` properties already exist.

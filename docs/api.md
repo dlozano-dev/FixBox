@@ -76,7 +76,7 @@ ImageConfirm = { storageKey; thumbStorageKey; width: number; height: number }
 | POST `/auth/reset-password` 🌐 | `{ token, newPassword }` | 204, other sessions invalidated |
 | POST `/auth/change-password` | `{ currentPassword, newPassword }` | 204, other sessions invalidated |
 
-Rate limited (per IP + per email): login, register, resend-verification, forgot-password, reset-password, invitation accept.
+Rate limited (per IP + per email): login, register, resend-verification, forgot-password, invitation accept; reset-password per IP only (no email in the request).
 
 ## 5. Current user
 

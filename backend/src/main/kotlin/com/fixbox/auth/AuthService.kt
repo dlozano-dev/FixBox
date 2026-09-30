@@ -109,6 +109,47 @@ class AuthService(
         return LoginResult(principal, user.toCurrentUser())
     }
 
+    /** Always succeeds: the caller must not learn whether the email exists. Unverified users get a link too. */
+    @Transactional
+    fun forgotPassword(request: ForgotPasswordRequest, clientIp: String) {
+        rateLimiter.check(RateLimit.FORGOT_PASSWORD, clientIp, request.email)
+        val user = users.findByEmail(normalizeEmail(request.email)) ?: return
+        val now = Instant.now(clock)
+        tokens.invalidateOpenTokens(user.id, AuthTokenType.PASSWORD_RESET, now)
+        val raw = createToken(user, AuthTokenType.PASSWORD_RESET, now)
+        val (to, username, language) = Triple(user.email, user.username, user.language)
+        afterCommit { emailService.sendPasswordResetEmail(to, username, language, raw) }
+    }
+
+    /**
+     * Sets the new password and returns the user id, whose other sessions the caller then ends.
+     * The mailed link proves inbox ownership, so it also verifies the email (D-34).
+     */
+    @Transactional
+    fun resetPassword(request: ResetPasswordRequest, clientIp: String): UUID {
+        rateLimiter.check(RateLimit.RESET_PASSWORD, clientIp)
+        val now = Instant.now(clock)
+        val token = tokens.findByTokenHashAndType(SecureTokens.hash(request.token), AuthTokenType.PASSWORD_RESET)
+            ?.takeIf { it.isUsable(now) }
+            ?: throw ApiException(ErrorCode.INVALID_TOKEN)
+        val user = users.findById(token.userId).orElseThrow { ApiException(ErrorCode.INVALID_TOKEN) }
+        tokens.invalidateOpenTokens(user.id, AuthTokenType.PASSWORD_RESET, now)
+        user.passwordHash = passwordEncoder.encode(request.newPassword)!!
+        user.emailVerified = true
+        user.updatedAt = now
+        return user.id
+    }
+
+    @Transactional
+    fun changePassword(userId: UUID, request: ChangePasswordRequest) {
+        val user = users.findById(userId).orElseThrow { ApiException(ErrorCode.AUTHENTICATION_REQUIRED) }
+        if (!passwordEncoder.matches(request.currentPassword, user.passwordHash)) {
+            throw ApiException(ErrorCode.CURRENT_PASSWORD_INVALID)
+        }
+        user.passwordHash = passwordEncoder.encode(request.newPassword)!!
+        user.updatedAt = Instant.now(clock)
+    }
+
     @Transactional(readOnly = true)
     fun me(userId: UUID): CurrentUserDto =
         users.findById(userId).orElseThrow { ApiException(ErrorCode.AUTHENTICATION_REQUIRED) }.toCurrentUser()

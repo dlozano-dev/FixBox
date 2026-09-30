@@ -14,6 +14,9 @@ enum class RateLimit(val capacity: Long, val period: Duration) {
     LOGIN(10, Duration.ofMinutes(1)),
     REGISTER(5, Duration.ofHours(1)),
     RESEND_VERIFICATION(5, Duration.ofHours(1)),
+    FORGOT_PASSWORD(5, Duration.ofHours(1)),
+    /** Per IP only: the request carries a token, not an email (D-34). */
+    RESET_PASSWORD(5, Duration.ofHours(1)),
 }
 
 /** In-memory Bucket4j rate limiting (single instance, D-04). Throws RATE_LIMITED when a bucket is empty. */

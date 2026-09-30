@@ -39,7 +39,8 @@ This file is the single source of truth for behavior. Tables are in `docs/databa
 - Password: 10–128 chars, at least one letter and one digit. Stored with BCrypt (Spring `DelegatingPasswordEncoder`).
 - Email must be verified before login succeeds (`EMAIL_NOT_VERIFIED`).
 - Verification token lifetime 24 h. Reset token lifetime 1 h. Tokens are single-use, stored only as SHA-256 hashes.
-- Password reset and password change invalidate all other sessions of that user.
+- Password reset and password change invalidate all other sessions of that user (change keeps the current one).
+- Forgot-password mails unverified users too; a successful reset also verifies the email (D-34). A new forgot-password request invalidates earlier reset tokens.
 - Forgot-password and resend-verification always answer 204, whether or not the email exists.
 - Resending the verification email invalidates the user's earlier verification tokens; already verified users get no email.
 - Avatar is optional; UI falls back to initials.

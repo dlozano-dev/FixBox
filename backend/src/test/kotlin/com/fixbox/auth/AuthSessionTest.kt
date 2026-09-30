@@ -1,23 +1,20 @@
 package com.fixbox.auth
 
+import com.fixbox.support.Browser
 import com.fixbox.support.IntegrationTest
+import com.fixbox.support.andExpectError
 import com.fixbox.user.Language
 import com.fixbox.user.UserEntity
 import com.fixbox.user.UserRepository
-import jakarta.servlet.http.Cookie
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.crypto.password.PasswordEncoder
-import org.springframework.test.web.servlet.MvcResult
-import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
-import org.springframework.test.web.servlet.post
 import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -52,7 +49,7 @@ class AuthSessionTest : IntegrationTest() {
 
     @Test
     fun `login returns the current user, rotates the session id and stores the user id as principal`() {
-        val browser = Browser()
+        val browser = Browser(mockMvc)
         browser.fetchCsrfToken()
         val anonymousSession = assertNotNull(browser.sessionId)
 
@@ -73,7 +70,7 @@ class AuthSessionTest : IntegrationTest() {
             status { isOk() }
             jsonPath("$.username") { value("demo") }
         }
-        Browser(anonymousSession).me().andExpectError(401, "AUTHENTICATION_REQUIRED")
+        Browser(mockMvc, anonymousSession).me().andExpectError(401, "AUTHENTICATION_REQUIRED")
         // Spring Session indexes by principal name; FIX-013 invalidates other sessions through it.
         assertEquals(
             1,
@@ -87,7 +84,7 @@ class AuthSessionTest : IntegrationTest() {
 
     @Test
     fun `session cookie is HttpOnly and SameSite=Lax`() {
-        val browser = Browser()
+        val browser = Browser(mockMvc)
         browser.fetchCsrfToken()
         val setCookie = browser.login("demo@fixbox.local", PASSWORD).andReturn().response.getHeader("Set-Cookie")
         val header = assertNotNull(setCookie)
@@ -98,7 +95,7 @@ class AuthSessionTest : IntegrationTest() {
 
     @Test
     fun `wrong password and unknown email return INVALID_CREDENTIALS`() {
-        val browser = Browser().apply { fetchCsrfToken() }
+        val browser = Browser(mockMvc).apply { fetchCsrfToken() }
         browser.login("demo@fixbox.local", "WrongPassword1").andExpectError(401, "INVALID_CREDENTIALS")
         browser.login("nobody@fixbox.local", PASSWORD).andExpectError(401, "INVALID_CREDENTIALS")
         browser.me().andExpectError(401, "AUTHENTICATION_REQUIRED")
@@ -106,7 +103,7 @@ class AuthSessionTest : IntegrationTest() {
 
     @Test
     fun `unverified user gets EMAIL_NOT_VERIFIED only with the right password`() {
-        val browser = Browser().apply { fetchCsrfToken() }
+        val browser = Browser(mockMvc).apply { fetchCsrfToken() }
         browser.login("unverified@fixbox.local", "WrongPassword1").andExpectError(401, "INVALID_CREDENTIALS")
         browser.login("unverified@fixbox.local", PASSWORD).andExpectError(403, "EMAIL_NOT_VERIFIED")
         browser.me().andExpectError(401, "AUTHENTICATION_REQUIRED")
@@ -119,7 +116,7 @@ class AuthSessionTest : IntegrationTest() {
 
     @Test
     fun `logout ends the session`() {
-        val browser = Browser().apply {
+        val browser = Browser(mockMvc).apply {
             fetchCsrfToken()
             login("demo@fixbox.local", PASSWORD).andExpect { status { isOk() } }
         }
@@ -128,19 +125,19 @@ class AuthSessionTest : IntegrationTest() {
         browser.fetchCsrfToken()
         browser.post("/api/v1/auth/logout").andExpect { status { isNoContent() } }
 
-        Browser(loggedInSession).me().andExpectError(401, "AUTHENTICATION_REQUIRED")
+        Browser(mockMvc, loggedInSession).me().andExpectError(401, "AUTHENTICATION_REQUIRED")
     }
 
     @Test
     fun `logout requires a session`() {
-        val browser = Browser().apply { fetchCsrfToken() }
+        val browser = Browser(mockMvc).apply { fetchCsrfToken() }
         browser.post("/api/v1/auth/logout").andExpectError(401, "AUTHENTICATION_REQUIRED")
     }
 
     @Test
     fun `POST without a valid CSRF token is rejected and the token changes on login`() {
-        val browser = Browser()
-        browser.post("/api/v1/auth/login", loginBody("demo@fixbox.local", PASSWORD))
+        val browser = Browser(mockMvc)
+        browser.login("demo@fixbox.local", PASSWORD)
             .andExpectError(403, "CSRF_INVALID")
 
         browser.fetchCsrfToken()
@@ -156,7 +153,7 @@ class AuthSessionTest : IntegrationTest() {
 
     @Test
     fun `too many login attempts return RATE_LIMITED`() {
-        val browser = Browser().apply { fetchCsrfToken() }
+        val browser = Browser(mockMvc).apply { fetchCsrfToken() }
         repeat(RateLimit.LOGIN.capacity.toInt()) {
             browser.login("demo@fixbox.local", "WrongPassword1").andExpectError(401, "INVALID_CREDENTIALS")
         }
@@ -176,52 +173,6 @@ class AuthSessionTest : IntegrationTest() {
                 updatedAt = now,
             ),
         )
-    }
-
-    private fun loginBody(email: String, password: String) = """{ "email": "$email", "password": "$password" }"""
-
-    /** Keeps the session cookie and CSRF token between requests, like the SPA in a browser. */
-    private inner class Browser(var sessionId: String? = null) {
-        var csrfToken: String? = null
-
-        fun fetchCsrfToken() {
-            val result = mockMvc.get("/api/v1/auth/csrf") { withSession() }
-                .andExpect { status { isOk() } }
-                .andReturn()
-                .also(::keepSession)
-            csrfToken = Regex("\"token\"\\s*:\\s*\"([^\"]+)\"").find(result.response.contentAsString)!!.groupValues[1]
-        }
-
-        fun login(email: String, password: String) = post("/api/v1/auth/login", loginBody(email, password))
-
-        fun me() = mockMvc.get("/api/v1/auth/me") { withSession() }
-
-        fun post(path: String, json: String? = null): ResultActionsDsl {
-            val actions = mockMvc.post(path) {
-                withSession()
-                csrfToken?.let { header("X-XSRF-TOKEN", it) }
-                if (json != null) {
-                    contentType = MediaType.APPLICATION_JSON
-                    content = json
-                }
-            }
-            keepSession(actions.andReturn())
-            return actions
-        }
-
-        private fun org.springframework.test.web.servlet.MockHttpServletRequestDsl.withSession() {
-            sessionId?.let { cookie(Cookie("FIXBOX_SESSION", it)) }
-        }
-
-        private fun keepSession(result: MvcResult) {
-            result.response.getCookie("FIXBOX_SESSION")?.let { sessionId = it.value.ifEmpty { null } }
-        }
-    }
-
-    private fun ResultActionsDsl.andExpectError(status: Int, code: String) = andExpect {
-        status { isEqualTo(status) }
-        content { contentTypeCompatibleWith(MediaType.APPLICATION_JSON) }
-        jsonPath("$.code") { value(code) }
     }
 
     companion object {

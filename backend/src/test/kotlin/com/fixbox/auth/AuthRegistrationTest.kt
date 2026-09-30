@@ -1,6 +1,7 @@
 package com.fixbox.auth
 
 import com.fixbox.common.security.SecureTokens
+import com.fixbox.support.Browser
 import com.fixbox.support.IntegrationTest
 import com.fixbox.user.Language
 import com.fixbox.user.UserRepository
@@ -12,7 +13,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
@@ -208,11 +208,11 @@ class AuthRegistrationTest : IntegrationTest() {
 
     private fun resend(email: String) = post("/api/v1/auth/resend-verification", """{ "email": "$email" }""")
 
-    private fun post(path: String, json: String) = mockMvc.post(path) {
-        with(csrf())
-        contentType = MediaType.APPLICATION_JSON
-        content = json
-    }
+    /**
+     * Real CSRF token, not `csrf()`: that post-processor swaps the shared CsrfFilter's repository for one with
+     * the default header name, which breaks real-token tests running later in the same context.
+     */
+    private fun post(path: String, json: String) = Browser(mockMvc).apply { fetchCsrfToken() }.post(path, json)
 
     private fun ResultActionsDsl.andExpectError(status: Int, code: String) = andExpect {
         status { isEqualTo(status) }

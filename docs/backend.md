@@ -60,9 +60,9 @@ Every service method touching a project-owned resource first resolves the resour
 - CSRF: `HttpSessionCsrfTokenRepository` + `CsrfTokenRequestAttributeHandler` (plain token), header `X-XSRF-TOKEN`, exposed by `GET /api/v1/auth/csrf`.
 - 401/403 from Spring Security are written in the standard error JSON (custom `AuthenticationEntryPoint` / `AccessDeniedHandler`).
 - CORS: allowed origins from `fixbox.cors.allowed-origins`, credentials allowed, never `*`.
-- Invalidate other sessions after password change/reset with `FindByIndexNameSessionRepository`.
+- Invalidate other sessions after password change/reset with `FindByIndexNameSessionRepository` (`auth/SessionInvalidator`, called by the controller after the password transaction commits; the caller's own session is kept).
 - Tokens (verification, reset, invitation): `SecureRandom` 32 bytes, base64url; store SHA-256 only; never log them.
-- Rate limits (Bucket4j, in memory, per IP and per email where relevant): login 10/min, register 5/h, forgot/resend 5/h, invitation accept 20/h. `auth/RateLimiter` + `RateLimit` enum; the IP is `request.remoteAddr` (behind a proxy in prod this needs forwarded-header handling, see FIX-082/083).
+- Rate limits (Bucket4j, in memory, per IP and per email where relevant): login 10/min, register 5/h, forgot/resend 5/h, reset-password 5/h per IP (D-34), invitation accept 20/h. `auth/RateLimiter` + `RateLimit` enum; the IP is `request.remoteAddr` (behind a proxy in prod this needs forwarded-header handling, see FIX-082/083).
 - Never log passwords, tokens, session ids, or storage credentials.
 
 ## 6. Configuration
@@ -91,6 +91,7 @@ CI fails if the committed `openapi.json` differs from a fresh export. Swagger UI
 - **Integration** (`@SpringBootTest` + Testcontainers MySQL, one shared container via a base class `IntegrationTest`): every endpoint's happy path plus its auth (401), membership (404), owner (403) and validation (400) cases.
 - Must-have cases: non-member cannot see a car; member cannot delete car/task or manage invitations; scheduling a non-ready task fails; unticking an item on a SCHEDULED task removes the schedule; expired/revoked invitations fail; completed task is immutable; password hash never appears in any response.
 - `IntegrationTest` declares a relaxed `@MockkBean EmailService` for every subclass (one shared context); verify sends and capture raw tokens with MockK.
+- Mutations in tests go through `support/Browser` (session cookie + real CSRF token from `/auth/csrf`), never `csrf()` from spring-security-test (D-35).
 - Commands: `./gradlew test` (all), `./gradlew test --tests "*TaskWorkflow*"` (focused).
 
 ## 10. Definition of done (backend)

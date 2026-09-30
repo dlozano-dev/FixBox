@@ -26,6 +26,7 @@ class AuthController(
     private val authService: AuthService,
     private val sessionAuthenticationStrategy: SessionAuthenticationStrategy,
     private val securityContextRepository: SecurityContextRepository,
+    private val sessionInvalidator: SessionInvalidator,
 ) {
     private val logoutHandler = SecurityContextLogoutHandler()
 
@@ -66,6 +67,31 @@ class AuthController(
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun logout(request: HttpServletRequest, response: HttpServletResponse, authentication: Authentication) =
         logoutHandler.logout(request, response, authentication)
+
+    @PostMapping("/forgot-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun forgotPassword(@Valid @RequestBody body: ForgotPasswordRequest, request: HttpServletRequest) =
+        authService.forgotPassword(body, request.remoteAddr)
+
+    /** Sessions are deleted after the password transaction has committed. */
+    @PostMapping("/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun resetPassword(@Valid @RequestBody body: ResetPasswordRequest, request: HttpServletRequest) {
+        val userId = authService.resetPassword(body, request.remoteAddr)
+        sessionInvalidator.invalidateOtherSessions(userId, request.getSession(false)?.id)
+    }
+
+    @PostMapping("/change-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun changePassword(
+        @Valid @RequestBody body: ChangePasswordRequest,
+        request: HttpServletRequest,
+        authentication: Authentication,
+    ) {
+        val userId = authentication.userId()
+        authService.changePassword(userId, body)
+        sessionInvalidator.invalidateOtherSessions(userId, request.getSession(false)?.id)
+    }
 
     @GetMapping("/me")
     fun me(authentication: Authentication): CurrentUserDto = authService.me(authentication.userId())
