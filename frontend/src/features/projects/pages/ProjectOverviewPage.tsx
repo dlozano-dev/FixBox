@@ -1,5 +1,199 @@
-import { PlaceholderPage } from "@/components/PlaceholderPage";
+import { Cog, Pencil, Sofa, Users, Wrench, type LucideIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Link, useParams, useSearchParams } from "react-router";
+import type { components } from "@/api/schema";
+import { PageSkeleton } from "@/components/PageSkeleton";
+import { Button } from "@/components/ui/button";
+import { formatMoney, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { CarColorDot } from "../components/CarColorDot";
+import { CarImagePlaceholder } from "../components/CarImagePlaceholder";
+import { ProjectLoadError } from "../components/ProjectLoadError";
+import { useProject, type ProjectDetail } from "../hooks";
 
+// TODO(FIX-030): use the generated TaskCategory type once the tasks API exists.
+type TaskCategory = "EXTERIOR" | "INTERIOR" | "ENGINE";
+
+const CATEGORIES: { value: TaskCategory; icon: LucideIcon }[] = [
+  { value: "EXTERIOR", icon: Wrench },
+  { value: "INTERIOR", icon: Sofa },
+  { value: "ENGINE", icon: Cog },
+];
+
+// Skeleton of the car overview: hero, vehicle info, costs and category tabs.
+// TODO(FIX-060): hero from `images.MAIN`, tab images from the category slots. TODO(FIX-033): task list.
 export default function ProjectOverviewPage() {
-  return <PlaceholderPage titleKey="pages.projectOverview.title" />;
+  const { t } = useTranslation();
+  const projectId = useParams().projectId!;
+  const project = useProject(projectId);
+
+  if (project.isPending) return <PageSkeleton />;
+  if (project.isError) return <ProjectLoadError error={project.error} retry={project.refetch} />;
+
+  const car = project.data;
+  return (
+    <div className="space-y-6">
+      <header className="flex min-h-11 items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+            <CarColorDot colorHex={car.colorHex} />
+            <span className="truncate">
+              {car.brand} {car.model}
+            </span>
+          </h1>
+          <p className="mt-1 text-text-secondary">
+            {[car.year, car.version].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+        {car.myRole === "OWNER" ? (
+          <Button asChild variant="outline">
+            <Link to={`/projects/${projectId}/edit`}>
+              <Pencil aria-hidden />
+              {t("projects.edit")}
+            </Link>
+          </Button>
+        ) : null}
+      </header>
+
+      <CarImagePlaceholder className="rounded-2xl border" />
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <VehicleInfo car={car} />
+        <div className="space-y-4">
+          <CostSummary costs={car.costSummary} />
+          <p className="flex items-center gap-2 rounded-2xl border bg-surface p-4 text-sm text-text-secondary">
+            <Users className="size-4" aria-hidden />
+            {t("projects.overview.members", { count: car.memberCount })}
+          </p>
+        </div>
+      </div>
+
+      {car.notes ? (
+        <section className="rounded-2xl border bg-surface p-4">
+          <h2 className="text-sm font-medium text-text-secondary">{t("projects.fields.notes")}</h2>
+          <p className="mt-2 whitespace-pre-line">{car.notes}</p>
+        </section>
+      ) : null}
+
+      <CategoryTabs />
+    </div>
+  );
+}
+
+function VehicleInfo({ car }: { car: ProjectDetail }) {
+  const { t } = useTranslation();
+  const rows: [string, string | null][] = [
+    [t("projects.fields.fuelType"), t(`projects.fuelType.${car.fuelType}`)],
+    [t("projects.fields.chassis"), car.chassis ?? null],
+    [t("projects.fields.bodyType"), car.bodyType ?? null],
+    [
+      t("projects.fields.powerHp"),
+      car.powerHp != null ? t("projects.units.hp", { value: formatNumber(car.powerHp) }) : null,
+    ],
+    [
+      t("projects.fields.displacementCc"),
+      car.displacementCc != null
+        ? t("projects.units.cc", { value: formatNumber(car.displacementCc) })
+        : null,
+    ],
+    [
+      t("projects.fields.mileageKm"),
+      car.mileageKm != null ? t("projects.units.km", { value: formatNumber(car.mileageKm) }) : null,
+    ],
+  ];
+  return (
+    <section className="rounded-2xl border bg-surface p-4">
+      <h2 className="font-medium">{t("projects.overview.vehicle")}</h2>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+        {rows
+          .filter((row): row is [string, string] => row[1] != null)
+          .map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-text-secondary">{label}</dt>
+              <dd className="truncate font-medium">{value}</dd>
+            </div>
+          ))}
+      </dl>
+    </section>
+  );
+}
+
+function CostSummary({ costs }: { costs: components["schemas"]["CostSummary"] }) {
+  const { t } = useTranslation();
+  return (
+    <section className="rounded-2xl border bg-surface p-4">
+      <h2 className="font-medium">{t("projects.overview.costs")}</h2>
+      <dl className="mt-3 space-y-2 text-sm">
+        <div className="flex justify-between gap-4">
+          <dt className="text-text-secondary">{t("projects.overview.initialCost")}</dt>
+          <dd>{formatMoney(costs.initialCost)}</dd>
+        </div>
+        <div className="flex justify-between gap-4">
+          <dt className="text-text-secondary">{t("projects.overview.expensesTotal")}</dt>
+          <dd>{formatMoney(costs.expensesTotal)}</dd>
+        </div>
+        <div className="flex justify-between gap-4 border-t pt-2 font-semibold">
+          <dt>{t("projects.overview.totalInvested")}</dt>
+          <dd>{formatMoney(costs.totalInvested)}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
+/** The selected category lives in `?category=` so it survives reloads and back navigation. */
+function CategoryTabs() {
+  const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selected =
+    CATEGORIES.find((category) => category.value === searchParams.get("category"))?.value ??
+    "EXTERIOR";
+
+  const select = (value: TaskCategory) =>
+    setSearchParams(
+      (params) => {
+        params.set("category", value);
+        return params;
+      },
+      { replace: true },
+    );
+
+  return (
+    <section>
+      <div
+        role="tablist"
+        aria-label={t("projects.overview.categories")}
+        className="grid grid-cols-3 gap-2"
+      >
+        {CATEGORIES.map(({ value, icon: Icon }) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            id={`tab-${value}`}
+            aria-selected={value === selected}
+            aria-controls="category-panel"
+            onClick={() => select(value)}
+            className={cn(
+              "flex min-h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-2 py-3 text-sm font-medium transition-colors",
+              value === selected
+                ? "border-primary bg-primary/10 text-primary"
+                : "bg-surface text-text-secondary hover:bg-primary/5 hover:text-text",
+            )}
+          >
+            <Icon className="size-5" aria-hidden />
+            {t(`tasks.category.${value}`)}
+          </button>
+        ))}
+      </div>
+      <div
+        role="tabpanel"
+        id="category-panel"
+        aria-labelledby={`tab-${selected}`}
+        className="mt-4 rounded-2xl border border-dashed bg-surface px-6 py-10 text-center text-text-secondary"
+      >
+        {t("projects.overview.tasksComingSoon")}
+      </div>
+    </section>
+  );
 }

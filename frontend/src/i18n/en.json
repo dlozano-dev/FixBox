@@ -12,7 +12,9 @@
     "comingSoon": "This screen is on its way.",
     "loading": "Loading…",
     "retry": "Try again",
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "cancel": "Cancel",
+    "optional": "Optional"
   },
   "errors": {
     "generic": {
@@ -31,7 +33,9 @@
       "EMAIL_TAKEN": "An account with this email already exists.",
       "INVALID_TOKEN": "This link is invalid or has expired.",
       "VALIDATION_ERROR": "Please check the highlighted fields.",
-      "CURRENT_PASSWORD_INVALID": "Your current password is wrong."
+      "CURRENT_PASSWORD_INVALID": "Your current password is wrong.",
+      "PROJECT_NOT_FOUND": "This car doesn't exist or you're not a member.",
+      "PROJECT_OWNER_REQUIRED": "Only the car's owner can do this."
     }
   },
   "auth": {
@@ -98,22 +102,54 @@
     }
   },
   "pages": {
-    "login": { "title": "Log in" },
-    "register": { "title": "Create account" },
-    "verifyEmail": { "title": "Verify email" },
-    "forgotPassword": { "title": "Forgot password" },
-    "resetPassword": { "title": "Reset password" },
-    "invite": { "title": "Invitation" },
-    "dashboard": { "title": "My cars" },
-    "projectCreate": { "title": "Add a car" },
-    "projectOverview": { "title": "Car" },
-    "projectEdit": { "title": "Edit car" },
-    "members": { "title": "Members" },
-    "expenses": { "title": "Expenses" },
-    "projectCalendar": { "title": "Car calendar" },
-    "taskDetail": { "title": "Task" },
-    "calendar": { "title": "Calendar" },
-    "profile": { "title": "Me" }
+    "login": {
+      "title": "Log in"
+    },
+    "register": {
+      "title": "Create account"
+    },
+    "verifyEmail": {
+      "title": "Verify email"
+    },
+    "forgotPassword": {
+      "title": "Forgot password"
+    },
+    "resetPassword": {
+      "title": "Reset password"
+    },
+    "invite": {
+      "title": "Invitation"
+    },
+    "dashboard": {
+      "title": "My cars"
+    },
+    "projectCreate": {
+      "title": "Add a car"
+    },
+    "projectOverview": {
+      "title": "Car"
+    },
+    "projectEdit": {
+      "title": "Edit car"
+    },
+    "members": {
+      "title": "Members"
+    },
+    "expenses": {
+      "title": "Expenses"
+    },
+    "projectCalendar": {
+      "title": "Car calendar"
+    },
+    "taskDetail": {
+      "title": "Task"
+    },
+    "calendar": {
+      "title": "Calendar"
+    },
+    "profile": {
+      "title": "Me"
+    }
   },
   "profile": {
     "theme": {
@@ -135,5 +171,100 @@
       "success": "Password changed. Your other sessions were logged out."
     },
     "logout": "Log out"
+  },
+  "projects": {
+    "add": "Add car",
+    "edit": "Edit",
+    "role": {
+      "OWNER": "Owner",
+      "MEMBER": "Member"
+    },
+    "empty": {
+      "title": "No cars yet",
+      "description": "Add your first car to start planning the work on it."
+    },
+    "notFound": {
+      "title": "Car not found",
+      "description": "It doesn't exist, was deleted, or you're not a member of it."
+    },
+    "fields": {
+      "brand": "Brand",
+      "model": "Model",
+      "version": "Version",
+      "year": "Year",
+      "fuelType": "Fuel",
+      "chassis": "Chassis",
+      "bodyType": "Body type",
+      "powerHp": "Power (hp)",
+      "displacementCc": "Displacement (cc)",
+      "mileageKm": "Mileage (km)",
+      "colorHex": "Color",
+      "initialCost": "Purchase price (€)",
+      "notes": "Notes"
+    },
+    "placeholders": {
+      "brand": "e.g. Mercedes-Benz",
+      "model": "e.g. E280"
+    },
+    "hints": {
+      "initialCost": "Optional. What you paid for the car."
+    },
+    "fuelType": {
+      "PETROL": "Petrol",
+      "DIESEL": "Diesel",
+      "HYBRID": "Hybrid",
+      "ELECTRIC": "Electric",
+      "LPG": "LPG",
+      "OTHER": "Other"
+    },
+    "units": {
+      "hp": "{{value}} hp",
+      "cc": "{{value}} cc",
+      "km": "{{value}} km"
+    },
+    "form": {
+      "vehicle": "Vehicle",
+      "more": "Color, cost and notes",
+      "noColor": "No color",
+      "clearColor": "Remove",
+      "create": "Add car",
+      "save": "Save changes"
+    },
+    "validation": {
+      "required": "This field is required.",
+      "tooLong": "This is too long.",
+      "invalid": "Check this value.",
+      "year": "Enter a year between 1900 and next year.",
+      "wholeNumber": "Enter a whole number, 0 or more.",
+      "tooBig": "This number is too big.",
+      "color": "Pick a valid color.",
+      "money": "Enter an amount like 1500 or 1500.50."
+    },
+    "delete": {
+      "sectionTitle": "Delete car",
+      "sectionDescription": "Deletes the car with all its tasks, members and expenses. This can't be undone.",
+      "button": "Delete car",
+      "title": "Delete {{name}}?",
+      "description": "All tasks, parts, members and expenses of this car will be deleted for everyone. This can't be undone.",
+      "confirm": "Delete"
+    },
+    "overview": {
+      "vehicle": "Vehicle",
+      "costs": "Costs",
+      "initialCost": "Purchase price",
+      "expensesTotal": "Expenses",
+      "totalInvested": "Total invested",
+      "members_one": "{{count}} member",
+      "members_other": "{{count}} members",
+      "categories": "Task categories",
+      "tasksComingSoon": "Tasks for this category will appear here."
+    }
+  },
+  "tasks": {
+    "category": {
+      "EXTERIOR": "Exterior",
+      "INTERIOR": "Interior",
+      "ENGINE": "Engine"
+    }
   }
 }

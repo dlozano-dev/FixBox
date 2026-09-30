@@ -1,7 +1,7 @@
 import { CalendarDays, Home, UserRound, type LucideIcon } from "lucide-react";
 import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, Outlet, useLocation } from "react-router";
+import { Link, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +62,8 @@ export function AppLayout() {
         <Suspense fallback={<PageSkeleton />}>
           <Outlet />
         </Suspense>
+        {/* New screens start at the top; back/forward restores the old position. */}
+        <ScrollRestoration />
       </main>
 
       <nav

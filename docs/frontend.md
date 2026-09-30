@@ -73,6 +73,8 @@ Inline edits on the task page autosave with a 600 ms debounce and show a subtle 
 - Touch targets ≥ 44 px. Bottom nav on `< md`, sidebar on `md+`. Mobile baseline 360 px.
 - Status badge colors: TODO gray, READY green, SCHEDULED purple, IN_PROGRESS amber, COMPLETED muted.
 - Every data screen has skeleton, empty and error states. No blank screens.
+- Destructive actions (delete car, …) confirm in an `AlertDialog` (`components/ui/alert-dialog.tsx`); the confirm button stays a plain button so the dialog stays open while pending and shows errors.
+- `AppLayout` renders `<ScrollRestoration />`: new screens start at the top, back/forward restores the position.
 - Lazy-load routes (`React.lazy`) except login and dashboard. Images: `loading="lazy"`, thumbs in lists, full image only on the car overview hero.
 
 ## 7. Images

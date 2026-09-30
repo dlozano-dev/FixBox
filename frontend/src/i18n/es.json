@@ -12,7 +12,9 @@
     "comingSoon": "Esta pantalla está en camino.",
     "loading": "Cargando…",
     "retry": "Reintentar",
-    "backHome": "Volver al inicio"
+    "backHome": "Volver al inicio",
+    "cancel": "Cancelar",
+    "optional": "Opcional"
   },
   "errors": {
     "generic": {
@@ -31,7 +33,9 @@
       "EMAIL_TAKEN": "Ya existe una cuenta con este email.",
       "INVALID_TOKEN": "Este enlace no es válido o ha caducado.",
       "VALIDATION_ERROR": "Revisa los campos marcados.",
-      "CURRENT_PASSWORD_INVALID": "La contraseña actual no es correcta."
+      "CURRENT_PASSWORD_INVALID": "La contraseña actual no es correcta.",
+      "PROJECT_NOT_FOUND": "Este coche no existe o no eres miembro.",
+      "PROJECT_OWNER_REQUIRED": "Solo el propietario del coche puede hacer esto."
     }
   },
   "auth": {
@@ -98,22 +102,54 @@
     }
   },
   "pages": {
-    "login": { "title": "Iniciar sesión" },
-    "register": { "title": "Crear cuenta" },
-    "verifyEmail": { "title": "Verificar email" },
-    "forgotPassword": { "title": "He olvidado mi contraseña" },
-    "resetPassword": { "title": "Restablecer contraseña" },
-    "invite": { "title": "Invitación" },
-    "dashboard": { "title": "Mis coches" },
-    "projectCreate": { "title": "Añadir coche" },
-    "projectOverview": { "title": "Coche" },
-    "projectEdit": { "title": "Editar coche" },
-    "members": { "title": "Miembros" },
-    "expenses": { "title": "Gastos" },
-    "projectCalendar": { "title": "Calendario del coche" },
-    "taskDetail": { "title": "Tarea" },
-    "calendar": { "title": "Calendario" },
-    "profile": { "title": "Yo" }
+    "login": {
+      "title": "Iniciar sesión"
+    },
+    "register": {
+      "title": "Crear cuenta"
+    },
+    "verifyEmail": {
+      "title": "Verificar email"
+    },
+    "forgotPassword": {
+      "title": "He olvidado mi contraseña"
+    },
+    "resetPassword": {
+      "title": "Restablecer contraseña"
+    },
+    "invite": {
+      "title": "Invitación"
+    },
+    "dashboard": {
+      "title": "Mis coches"
+    },
+    "projectCreate": {
+      "title": "Añadir coche"
+    },
+    "projectOverview": {
+      "title": "Coche"
+    },
+    "projectEdit": {
+      "title": "Editar coche"
+    },
+    "members": {
+      "title": "Miembros"
+    },
+    "expenses": {
+      "title": "Gastos"
+    },
+    "projectCalendar": {
+      "title": "Calendario del coche"
+    },
+    "taskDetail": {
+      "title": "Tarea"
+    },
+    "calendar": {
+      "title": "Calendario"
+    },
+    "profile": {
+      "title": "Yo"
+    }
   },
   "profile": {
     "theme": {
@@ -135,5 +171,100 @@
       "success": "Contraseña cambiada. Se han cerrado tus otras sesiones."
     },
     "logout": "Cerrar sesión"
+  },
+  "projects": {
+    "add": "Añadir coche",
+    "edit": "Editar",
+    "role": {
+      "OWNER": "Propietario",
+      "MEMBER": "Miembro"
+    },
+    "empty": {
+      "title": "Aún no tienes coches",
+      "description": "Añade tu primer coche para empezar a planificar los trabajos."
+    },
+    "notFound": {
+      "title": "Coche no encontrado",
+      "description": "No existe, se ha eliminado o no eres miembro."
+    },
+    "fields": {
+      "brand": "Marca",
+      "model": "Modelo",
+      "version": "Versión",
+      "year": "Año",
+      "fuelType": "Combustible",
+      "chassis": "Chasis",
+      "bodyType": "Carrocería",
+      "powerHp": "Potencia (CV)",
+      "displacementCc": "Cilindrada (cc)",
+      "mileageKm": "Kilometraje (km)",
+      "colorHex": "Color",
+      "initialCost": "Precio de compra (€)",
+      "notes": "Notas"
+    },
+    "placeholders": {
+      "brand": "p. ej. Mercedes-Benz",
+      "model": "p. ej. E280"
+    },
+    "hints": {
+      "initialCost": "Opcional. Lo que pagaste por el coche."
+    },
+    "fuelType": {
+      "PETROL": "Gasolina",
+      "DIESEL": "Diésel",
+      "HYBRID": "Híbrido",
+      "ELECTRIC": "Eléctrico",
+      "LPG": "GLP",
+      "OTHER": "Otro"
+    },
+    "units": {
+      "hp": "{{value}} CV",
+      "cc": "{{value}} cc",
+      "km": "{{value}} km"
+    },
+    "form": {
+      "vehicle": "Vehículo",
+      "more": "Color, coste y notas",
+      "noColor": "Sin color",
+      "clearColor": "Quitar",
+      "create": "Añadir coche",
+      "save": "Guardar cambios"
+    },
+    "validation": {
+      "required": "Este campo es obligatorio.",
+      "tooLong": "Es demasiado largo.",
+      "invalid": "Revisa este valor.",
+      "year": "Introduce un año entre 1900 y el año que viene.",
+      "wholeNumber": "Introduce un número entero, 0 o más.",
+      "tooBig": "Este número es demasiado grande.",
+      "color": "Elige un color válido.",
+      "money": "Introduce un importe como 1500 o 1500,50."
+    },
+    "delete": {
+      "sectionTitle": "Eliminar coche",
+      "sectionDescription": "Elimina el coche con todas sus tareas, miembros y gastos. No se puede deshacer.",
+      "button": "Eliminar coche",
+      "title": "¿Eliminar {{name}}?",
+      "description": "Se eliminarán para todos las tareas, piezas, miembros y gastos de este coche. No se puede deshacer.",
+      "confirm": "Eliminar"
+    },
+    "overview": {
+      "vehicle": "Vehículo",
+      "costs": "Costes",
+      "initialCost": "Precio de compra",
+      "expensesTotal": "Gastos",
+      "totalInvested": "Total invertido",
+      "members_one": "{{count}} miembro",
+      "members_other": "{{count}} miembros",
+      "categories": "Categorías de tareas",
+      "tasksComingSoon": "Aquí aparecerán las tareas de esta categoría."
+    }
+  },
+  "tasks": {
+    "category": {
+      "EXTERIOR": "Exterior",
+      "INTERIOR": "Interior",
+      "ENGINE": "Motor"
+    }
   }
 }
