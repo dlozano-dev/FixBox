@@ -3,10 +3,11 @@
 Current phase: 1 — Foundation
 Current task: —
 Status: IDLE
-Last completed: FIX-005 — CI (2026-09-30)
-Next: FIX-010 — Email service
+Last completed: FIX-010 — Email service (2026-09-30)
+Next: FIX-011 — Register + verify email
 
 ## Notes for the next session
+- Email (FIX-010): inject `EmailService` and call `sendVerificationEmail(to, username, language, rawToken)` / `sendPasswordResetEmail(...)`; it builds the frontend link and never throws on SMTP failure. `com.fixbox.user.Language` (EN/ES) already exists — reuse it for the `users.language` column in FIX-011. Tested in `SmtpEmailServiceTest` (mocked `JavaMailSender`); a manual send to Mailpit worked.
 - OpenAPI (FIX-004): `./gradlew exportOpenApi` (runs `OpenApiExportTest`, tag `openapi`, excluded from `test`) → `frontend/src/api/openapi.json`; then `npm run api:generate` → `schema.d.ts`. Both files are committed. Spec has no paths yet, only `ErrorResponse`/`ErrorCode`. CI checks both are up to date.
 - `api/client.ts`: `api` (openapi-fetch), `unwrap()` → data or `ApiError { status, code, message, details }`, `resetCsrfToken()` (call after login/logout, FIX-012/014). CSRF token fetched from `/api/v1/auth/csrf` with plain fetch — **FIX-011: once that endpoint is in the spec, replace the inline `{ token: string }` type (TODO in client.ts)**. AUTHENTICATION_REQUIRED redirect is still FIX-014.
 - `api/queryKeys.ts` has the keys from frontend.md §3; add new ones there.
@@ -19,7 +20,7 @@ Next: FIX-010 — Email service
 - Docs were consolidated on 2026-09-30 from 13 planning documents; see `docs/decisions.md`.
 - Backend: Spring Boot 4.1.1 / Kotlin 2.3.21 / Gradle 9.8 (D-29). Jackson 3 lives in `tools.jackson.*`; Boot 4 test annotations moved (e.g. `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`).
 - CI (FIX-005): `.github/workflows/ci.yml` runs on every push/PR, any branch (jobs `backend`, `frontend`; see infrastructure.md §5). Green on GitHub. Default branch is `master`. `backend/gradlew` must stay executable in git.
-- `./gradlew test` (8 tests) passes; `bootRun` starts against Docker MySQL and `/actuator/health` is UP.
+- `./gradlew test` (14 tests) passes; `bootRun` starts against Docker MySQL and `/actuator/health` is UP.
 - **FIX-012 must remove two temporary excludes** in `backend/src/main/resources/application.yml` (`spring.autoconfigure.exclude`): `JdbcSessionAutoConfiguration` (until V2 creates the session tables; sessions are in-memory until then) and `UserDetailsServiceAutoConfiguration` (default user would log a generated password).
 - Integration tests extend `com.fixbox.support.IntegrationTest` (MySQL 8.4 Testcontainer via `@ServiceConnection`, MockMvc).
 - `docker-compose.yml` port mapping fixed to `3307:3306` (MySQL was unreachable from the host before).

@@ -22,7 +22,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 
 ## Phase 2 — Auth
 
-- [ ] **FIX-010 — Email service.** → infrastructure.md §4. `EmailService`, SMTP impl, EN/ES templates for verification and reset. Done: test with a mocked `JavaMailSender` renders both languages with the right link; manual check that a mail arrives in Mailpit.
+- [x] **FIX-010 — Email service.** → infrastructure.md §4. `EmailService`, SMTP impl, EN/ES templates for verification and reset. Done: test with a mocked `JavaMailSender` renders both languages with the right link; manual check that a mail arrives in Mailpit.
 - [ ] **FIX-011 — Register + verify email.** → domain.md §3, api.md §4, database.md (V1). Endpoints register, verify-email, resend-verification, csrf. Done: tests for validation, duplicates (409), token expiry/reuse, "always 204" behavior.
 - [ ] **FIX-012 — Login, logout, session, me.** → backend.md §5, database.md (V2). Spring Session JDBC, rate limiting. Done: tests for wrong password, unverified, session rotation, logout, 401 JSON, CSRF required on POST.
 - [ ] **FIX-013 — Password reset + change password.** Done: tests incl. other sessions invalidated.

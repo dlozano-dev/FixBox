@@ -50,7 +50,8 @@ Never commit real values. Never put a secret in a `VITE_*` variable (they are sh
 
 ## 4. Email
 
-- `EmailService` interface → `SmtpEmailService` (Spring Mail). Emails: verification, password reset. Templates in EN and ES, plain HTML, no external assets.
+- `EmailService` interface → `SmtpEmailService` (Spring Mail). Emails: verification (link `{app-base-url}/verify-email?token=`), password reset (`/reset-password?token=`). Templates in EN and ES, plain HTML, no external assets: `backend/src/main/resources/email/<name>-<en|es>.html` with `{{username}}` / `{{link}}` placeholders (HTML-escaped, no template engine); subjects in `EmailTemplate`.
+- Send failures are logged (without the link/token) and swallowed, so the auth endpoints answer the same whether or not the mail went out.
 - Local: Mailpit. Production: a free-tier transactional SMTP provider chosen in FIX-081 (compare current free limits at that time).
 
 ## 5. CI (GitHub Actions)
