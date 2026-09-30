@@ -23,6 +23,8 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
+    // The app's default API client needs an absolute base URL outside the browser (see test/mockApi.ts).
+    env: { VITE_API_URL: "http://api.test" },
     css: false,
   },
 });

@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import { createBrowserRouter, type RouteObject } from "react-router";
 import LoginPage from "@/features/auth/pages/LoginPage";
+import { GuestRoute, ProtectedRoute } from "@/features/auth/ProtectedRoute";
 import DashboardPage from "@/features/projects/pages/DashboardPage";
 import { AppLayout } from "./AppLayout";
 import { PublicLayout } from "./PublicLayout";
@@ -22,7 +23,7 @@ const TaskDetailPage = lazy(() => import("@/features/tasks/pages/TaskDetailPage"
 const CalendarPage = lazy(() => import("@/features/calendar/pages/CalendarPage"));
 const ProfilePage = lazy(() => import("@/features/profile/pages/ProfilePage"));
 
-// Routes from docs/product.md §5. Auth protection (ProtectedRoute) is added in FIX-014.
+// Routes from docs/product.md §5. App screens need a session; verify/reset/invite work either way.
 export const routes: RouteObject[] = [
   {
     errorElement: <RouteError />,
@@ -30,28 +31,38 @@ export const routes: RouteObject[] = [
       {
         element: <PublicLayout />,
         children: [
-          { path: "login", element: <LoginPage /> },
-          { path: "register", element: <RegisterPage /> },
+          {
+            element: <GuestRoute />,
+            children: [
+              { path: "login", element: <LoginPage /> },
+              { path: "register", element: <RegisterPage /> },
+              { path: "forgot-password", element: <ForgotPasswordPage /> },
+            ],
+          },
           { path: "verify-email", element: <VerifyEmailPage /> },
-          { path: "forgot-password", element: <ForgotPasswordPage /> },
           { path: "reset-password", element: <ResetPasswordPage /> },
           { path: "invite/:token", element: <InvitePage /> },
         ],
       },
       {
-        element: <AppLayout />,
+        element: <ProtectedRoute />,
         children: [
-          { index: true, element: <DashboardPage /> },
-          { path: "projects/new", element: <ProjectCreatePage /> },
-          { path: "projects/:projectId", element: <ProjectOverviewPage /> },
-          { path: "projects/:projectId/edit", element: <ProjectEditPage /> },
-          { path: "projects/:projectId/members", element: <MembersPage /> },
-          { path: "projects/:projectId/expenses", element: <ExpensesPage /> },
-          { path: "projects/:projectId/calendar", element: <ProjectCalendarPage /> },
-          { path: "tasks/:taskId", element: <TaskDetailPage /> },
-          { path: "calendar", element: <CalendarPage /> },
-          { path: "me", element: <ProfilePage /> },
-          { path: "*", element: <NotFoundPage /> },
+          {
+            element: <AppLayout />,
+            children: [
+              { index: true, element: <DashboardPage /> },
+              { path: "projects/new", element: <ProjectCreatePage /> },
+              { path: "projects/:projectId", element: <ProjectOverviewPage /> },
+              { path: "projects/:projectId/edit", element: <ProjectEditPage /> },
+              { path: "projects/:projectId/members", element: <MembersPage /> },
+              { path: "projects/:projectId/expenses", element: <ExpensesPage /> },
+              { path: "projects/:projectId/calendar", element: <ProjectCalendarPage /> },
+              { path: "tasks/:taskId", element: <TaskDetailPage /> },
+              { path: "calendar", element: <CalendarPage /> },
+              { path: "me", element: <ProfilePage /> },
+              { path: "*", element: <NotFoundPage /> },
+            ],
+          },
         ],
       },
     ],

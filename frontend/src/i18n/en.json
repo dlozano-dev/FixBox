@@ -22,6 +22,77 @@
     "notFound": {
       "title": "Page not found",
       "description": "The page you are looking for doesn't exist or was moved."
+    },
+    "codes": {
+      "INVALID_CREDENTIALS": "Wrong email or password.",
+      "EMAIL_NOT_VERIFIED": "Please verify your email first.",
+      "RATE_LIMITED": "Too many attempts. Please wait a while and try again.",
+      "USERNAME_TAKEN": "This username is already taken.",
+      "EMAIL_TAKEN": "An account with this email already exists.",
+      "INVALID_TOKEN": "This link is invalid or has expired.",
+      "VALIDATION_ERROR": "Please check the highlighted fields."
+    }
+  },
+  "auth": {
+    "fields": {
+      "username": "Username",
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat new password"
+    },
+    "hints": {
+      "username": "3–30 letters, numbers or underscores.",
+      "password": "At least 10 characters, with a letter and a number."
+    },
+    "validation": {
+      "required": "This field is required.",
+      "email": "Enter a valid email address.",
+      "username": "Use 3–30 letters, numbers or underscores.",
+      "password": "Use 10–128 characters, with at least one letter and one number.",
+      "passwordMatch": "The passwords don't match."
+    },
+    "common": {
+      "goToLogin": "Go to login",
+      "backToLogin": "Back to login"
+    },
+    "login": {
+      "submit": "Log in",
+      "forgotLink": "Forgot your password?",
+      "noAccount": "New to FixBox?",
+      "registerLink": "Create an account",
+      "notVerified": "Please verify your email first. Check your inbox, or we can send the link again.",
+      "resend": "Send the link again",
+      "resent": "We sent a new verification link. Check your inbox."
+    },
+    "register": {
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "sentTitle": "Check your email",
+      "sentDescription": "We sent a verification link to {{email}}. It expires in 24 hours."
+    },
+    "verify": {
+      "verifying": "Verifying your email…",
+      "successTitle": "Email verified",
+      "successDescription": "Your account is ready. You can log in now.",
+      "failedTitle": "This link doesn't work",
+      "failedDescription": "It may have expired or already been used. Log in and we'll offer to send a new one."
+    },
+    "forgot": {
+      "description": "Enter your email and we'll send you a link to choose a new password.",
+      "submit": "Send reset link",
+      "sentTitle": "Check your email",
+      "sentDescription": "If there is an account for {{email}}, we sent it a reset link. It expires in 1 hour."
+    },
+    "reset": {
+      "description": "Choose a new password for your account.",
+      "submit": "Save new password",
+      "successTitle": "Password changed",
+      "successDescription": "You've been logged out on all devices. Log in with your new password.",
+      "invalidTitle": "This reset link doesn't work",
+      "invalidDescription": "It may have expired or already been used. Request a new one.",
+      "requestNew": "Request a new link"
     }
   },
   "pages": {
@@ -53,6 +124,7 @@
       "label": "Language",
       "en": "English",
       "es": "Español"
-    }
+    },
+    "logout": "Log out"
   }
 }

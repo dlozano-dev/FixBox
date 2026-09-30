@@ -1,0 +1,43 @@
+import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
+import { ApiError, type ErrorCode } from "@/api/client";
+
+/** Codes with their own message in `errors.codes.*`; anything else gets the generic error text. */
+const CODES_WITH_MESSAGE: ErrorCode[] = [
+  "INVALID_CREDENTIALS",
+  "EMAIL_NOT_VERIFIED",
+  "RATE_LIMITED",
+  "USERNAME_TAKEN",
+  "EMAIL_TAKEN",
+  "INVALID_TOKEN",
+  "VALIDATION_ERROR",
+];
+
+export function errorMessageKey(error: unknown): string {
+  if (error instanceof ApiError && CODES_WITH_MESSAGE.includes(error.code)) {
+    return `errors.codes.${error.code}`;
+  }
+  return "errors.generic.description";
+}
+
+/**
+ * Puts VALIDATION_ERROR details on the matching form fields, using `fieldMessages[field]` as the
+ * (i18n key) message. Returns true when at least one field was marked.
+ */
+export function applyValidationErrors<T extends FieldValues>(
+  error: unknown,
+  setError: UseFormSetError<T>,
+  fieldMessages: Partial<Record<Path<T>, string>>,
+): boolean {
+  if (!(error instanceof ApiError) || error.code !== "VALIDATION_ERROR" || !error.details) {
+    return false;
+  }
+  let marked = false;
+  for (const field of Object.keys(error.details) as Path<T>[]) {
+    const message = fieldMessages[field];
+    if (message) {
+      setError(field, { type: "server", message });
+      marked = true;
+    }
+  }
+  return marked;
+}

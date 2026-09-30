@@ -1,30 +1,27 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { changeLanguage } from "@/i18n";
-import { Providers } from "./providers";
-import { routes } from "./router";
+import { loggedIn, loggedOut, mockApi } from "@/test/mockApi";
+import { renderApp } from "@/test/renderApp";
 
-function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(
-    <Providers>
-      <RouterProvider router={router} />
-    </Providers>,
-  );
-}
+const renderAt = renderApp;
 
 describe("AppLayout", () => {
   beforeEach(async () => {
     localStorage.clear();
     document.documentElement.classList.remove("dark");
     await changeLanguage("en");
+    mockApi({ "GET /api/v1/auth/me": loggedIn });
   });
 
-  it("shows the navigation with Home active on the dashboard", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("shows the navigation with Home active on the dashboard", async () => {
     renderAt("/");
-    expect(screen.getByRole("heading", { name: "My cars" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "My cars" })).toBeInTheDocument();
     const homeLinks = screen.getAllByRole("link", { name: "Home" });
     expect(homeLinks).toHaveLength(2); // sidebar + bottom nav
     homeLinks.forEach((link) => expect(link).toHaveAttribute("aria-current", "page"));
@@ -38,15 +35,16 @@ describe("AppLayout", () => {
       .forEach((link) => expect(link).toHaveAttribute("aria-current", "page"));
   });
 
-  it("renders auth pages without app navigation", () => {
+  it("renders auth pages without app navigation", async () => {
+    mockApi({ "GET /api/v1/auth/me": loggedOut });
     renderAt("/login");
-    expect(screen.getByRole("heading", { name: "Log in" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
-  it("shows a not-found state for unknown routes", () => {
+  it("shows a not-found state for unknown routes", async () => {
     renderAt("/nope");
-    expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
   });
 
   it("switches theme and language from /me", async () => {

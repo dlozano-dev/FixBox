@@ -22,6 +22,77 @@
     "notFound": {
       "title": "Página no encontrada",
       "description": "La página que buscas no existe o se ha movido."
+    },
+    "codes": {
+      "INVALID_CREDENTIALS": "Email o contraseña incorrectos.",
+      "EMAIL_NOT_VERIFIED": "Primero verifica tu email.",
+      "RATE_LIMITED": "Demasiados intentos. Espera un rato y vuelve a probar.",
+      "USERNAME_TAKEN": "Este nombre de usuario ya está cogido.",
+      "EMAIL_TAKEN": "Ya existe una cuenta con este email.",
+      "INVALID_TOKEN": "Este enlace no es válido o ha caducado.",
+      "VALIDATION_ERROR": "Revisa los campos marcados."
+    }
+  },
+  "auth": {
+    "fields": {
+      "username": "Nombre de usuario",
+      "email": "Email",
+      "password": "Contraseña",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Repite la nueva contraseña"
+    },
+    "hints": {
+      "username": "De 3 a 30 letras, números o guiones bajos.",
+      "password": "Al menos 10 caracteres, con una letra y un número."
+    },
+    "validation": {
+      "required": "Este campo es obligatorio.",
+      "email": "Introduce un email válido.",
+      "username": "Usa de 3 a 30 letras, números o guiones bajos.",
+      "password": "Usa de 10 a 128 caracteres, con al menos una letra y un número.",
+      "passwordMatch": "Las contraseñas no coinciden."
+    },
+    "common": {
+      "goToLogin": "Ir a iniciar sesión",
+      "backToLogin": "Volver a iniciar sesión"
+    },
+    "login": {
+      "submit": "Iniciar sesión",
+      "forgotLink": "¿Has olvidado tu contraseña?",
+      "noAccount": "¿Nuevo en FixBox?",
+      "registerLink": "Crea una cuenta",
+      "notVerified": "Primero verifica tu email. Revisa tu bandeja de entrada o te enviamos el enlace otra vez.",
+      "resend": "Enviar el enlace otra vez",
+      "resent": "Te hemos enviado un nuevo enlace de verificación. Revisa tu bandeja de entrada."
+    },
+    "register": {
+      "submit": "Crear cuenta",
+      "haveAccount": "¿Ya tienes cuenta?",
+      "loginLink": "Inicia sesión",
+      "sentTitle": "Revisa tu email",
+      "sentDescription": "Hemos enviado un enlace de verificación a {{email}}. Caduca en 24 horas."
+    },
+    "verify": {
+      "verifying": "Verificando tu email…",
+      "successTitle": "Email verificado",
+      "successDescription": "Tu cuenta está lista. Ya puedes iniciar sesión.",
+      "failedTitle": "Este enlace no funciona",
+      "failedDescription": "Puede que haya caducado o ya se haya usado. Inicia sesión y te ofreceremos enviar otro."
+    },
+    "forgot": {
+      "description": "Introduce tu email y te enviaremos un enlace para elegir una contraseña nueva.",
+      "submit": "Enviar enlace",
+      "sentTitle": "Revisa tu email",
+      "sentDescription": "Si existe una cuenta para {{email}}, le hemos enviado un enlace. Caduca en 1 hora."
+    },
+    "reset": {
+      "description": "Elige una contraseña nueva para tu cuenta.",
+      "submit": "Guardar contraseña",
+      "successTitle": "Contraseña cambiada",
+      "successDescription": "Se ha cerrado tu sesión en todos los dispositivos. Inicia sesión con tu nueva contraseña.",
+      "invalidTitle": "Este enlace no funciona",
+      "invalidDescription": "Puede que haya caducado o ya se haya usado. Pide uno nuevo.",
+      "requestNew": "Pedir un enlace nuevo"
     }
   },
   "pages": {
@@ -53,6 +124,7 @@
       "label": "Idioma",
       "en": "English",
       "es": "Español"
-    }
+    },
+    "logout": "Cerrar sesión"
   }
 }

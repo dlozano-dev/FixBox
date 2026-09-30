@@ -3,10 +3,14 @@
 Current phase: 1 — Foundation
 Current task: —
 Status: IDLE
-Last completed: FIX-013 — Password reset + change password (2026-09-30)
-Next: FIX-014 — Frontend auth
+Last completed: FIX-014 — Frontend auth (2026-09-30)
+Next: FIX-015 — Profile page `/me`
 
 ## Notes for the next session
+- Frontend auth (FIX-014): `features/auth/hooks.ts` (`useMe`, `useLogin`, `useLogout`, `useRegister`, `useVerifyEmail`, `useResendVerification`, `useForgotPassword`, `useResetPassword`, `setSessionUser`), `ProtectedRoute`/`GuestRoute` (D-37), `schemas.ts` (Zod, messages are i18n keys), `redirect.ts`. Shared: `components/FormField.tsx`, `components/FormAlert.tsx`, `components/ui/input.tsx` + `label.tsx`, `lib/apiErrors.ts` (`errorMessageKey`, `applyValidationErrors`; add codes to `CODES_WITH_MESSAGE` + `errors.codes.*`). `app/queryClient.ts` holds the global 401 handling. Tests: `test/renderApp.tsx` + `test/mockApi.ts`; 36 frontend tests.
+- FIX-015: `/me` already has a logout button (needed for the FIX-014 manual check). Still to do there: show the user, change password (`useChangePassword` → CURRENT_PASSWORD_INVALID on the field; other sessions end, this one stays), save language via `PUT /users/me/settings` (endpoint not built yet: check api.md), avatar later (FIX-062).
+- Manual check (FIX-014, 360 px + desktop, dark + light): protected route → `/login?next=`, register validation + 409 on field, Mailpit verification link → verified, login → `next`, reload keeps session, logout → `/login`, forgot → Mailpit reset link → new password. Test user deleted afterwards (`users` empty again).
+- Known slowness: every request that sends an email (register, resend, forgot) takes ~5 s locally, because SMTP runs synchronously after commit and the send to Mailpit is slow on this Windows machine (likely JavaMail's local hostname lookup for EHLO; try `spring.mail.properties.mail.smtp.localhost=localhost` in `application-local.yml`). Not fixed; the UI shows the button as busy meanwhile.
 - Password (FIX-013): `POST /auth/forgot-password` (204 always, mails unverified users too), `/auth/reset-password` (INVALID_TOKEN; also verifies the email, ends all sessions of the user), `/auth/change-password` (CURRENT_PASSWORD_INVALID; keeps the current session, ends the others). D-34. `auth/SessionInvalidator` does the session deletion. For FIX-014/015 the generated types are `ForgotPasswordRequest`, `ResetPasswordRequest`, `ChangePasswordRequest`; the reset page reads `?token=` from the mailed `/reset-password` link.
 - Tests: `support/Browser` (session cookie + real CSRF) and `support/andExpectError` are shared; never use spring-security-test `csrf()` (D-35, it caused order-dependent CSRF failures). `./gradlew test` = 45 tests.
 - Sessions (FIX-012): `V2__spring_session.sql`; the temporary autoconfigure excludes are gone. Session principal = user id string → `authentication.userId()`. For FIX-013 "invalidate other sessions": `FindByIndexNameSessionRepository.findByPrincipalName(userId.toString())` and delete all except the current `session.id`. Login flow lives in `AuthController.login` + `AuthService.login`. Cookie flags are set in `config/SessionConfig.kt`.

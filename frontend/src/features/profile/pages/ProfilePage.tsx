@@ -1,7 +1,9 @@
-import { Languages, Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+import { Languages, LogOut, Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/app/themeContext";
 import { PageHeader } from "@/components/PageHeader";
+import { Button } from "@/components/ui/button";
+import { useLogout } from "@/features/auth/hooks";
 import { changeLanguage, LANGUAGES, type Language } from "@/i18n";
 import { THEME_PREFERENCES, type ThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -12,10 +14,11 @@ const THEME_ICONS: Record<ThemePreference, LucideIcon> = {
   dark: Moon,
 };
 
-// Scaffold of `/me`: theme and language only. Avatar, change password and logout come in FIX-015.
+// Scaffold of `/me`: theme, language and logout. Avatar, change password and saving the language come in FIX-015.
 export default function ProfilePage() {
   const { t, i18n } = useTranslation();
   const { preference, setPreference } = useTheme();
+  const logout = useLogout();
 
   return (
     <>
@@ -41,6 +44,15 @@ export default function ProfilePage() {
           value={i18n.resolvedLanguage as Language}
           onChange={(language) => void changeLanguage(language)}
         />
+        <Button
+          variant="outline"
+          className="w-full"
+          disabled={logout.isPending}
+          onClick={() => logout.mutate()}
+        >
+          <LogOut aria-hidden />
+          {t("profile.logout")}
+        </Button>
       </div>
     </>
   );

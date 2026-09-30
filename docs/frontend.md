@@ -44,7 +44,8 @@ Inside a feature create only the folders it needs (`pages/`, `components/`, `hoo
 - Task/item mutations return `TaskDetail`: `setQueryData(["tasks", id])` with the response, then invalidate the task list and project detail.
 - **Optimistic updates** only for: item availability toggle, join/leave task. Roll back on error with a toast.
 - **Live updates**: `refetchInterval: 15_000` on the project detail, task list and task detail queries, `refetchIntervalInBackground: false`, plus refetch on window focus.
-- On `AUTHENTICATION_REQUIRED` anywhere → clear the query cache and go to `/login?next=<current path>`.
+- On `AUTHENTICATION_REQUIRED` anywhere → clear the query cache and go to `/login?next=<current path>`. Implemented in `app/queryClient.ts` (Query/MutationCache `onError` → `setSessionUser(null)`) + `features/auth/ProtectedRoute.tsx`; `?next=` only accepts same-app paths (`safeNextPath`).
+- Session state is the `queryKeys.me()` query (`useMe`: `CurrentUser` or `null`, never retried). Login/logout go through `setSessionUser`, which drops every other cached query. The user's saved language is applied when `me` loads.
 
 ## 4. State ownership
 
@@ -88,6 +89,7 @@ Dates, numbers and EUR amounts use `Intl` with the active locale. Instants are s
 
 - Unit: formatters, Zod schemas, image resize helpers, i18n key parity.
 - Component (RTL): TaskItemRow toggle, TaskActions from `allowedActions`, ProjectForm validation, ScheduleSheet.
+- Page/flow tests render the real app with `test/renderApp.tsx` and fake the API with `test/mockApi.ts` (`mockApi({ "POST /api/v1/auth/login": () => json(200, demoUser) })`; vitest sets `VITE_API_URL=http://api.test`).
 - Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 ## 10. Definition of done (frontend)
