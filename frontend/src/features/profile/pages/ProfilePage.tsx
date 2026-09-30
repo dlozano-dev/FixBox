@@ -3,10 +3,12 @@ import { useTranslation } from "react-i18next";
 import { useTheme } from "@/app/themeContext";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { useLogout } from "@/features/auth/hooks";
+import { FormAlert } from "@/components/FormAlert";
+import { useLogout, useMe, useUpdateSettings, type CurrentUser } from "@/features/auth/hooks";
 import { changeLanguage, LANGUAGES, type Language } from "@/i18n";
 import { THEME_PREFERENCES, type ThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { ChangePasswordForm } from "../components/ChangePasswordForm";
 
 const THEME_ICONS: Record<ThemePreference, LucideIcon> = {
   system: Monitor,
@@ -14,16 +16,29 @@ const THEME_ICONS: Record<ThemePreference, LucideIcon> = {
   dark: Moon,
 };
 
-// Scaffold of `/me`: theme, language and logout. Avatar, change password and saving the language come in FIX-015.
+// Avatar upload comes in FIX-062; until then the initials are shown.
 export default function ProfilePage() {
   const { t, i18n } = useTranslation();
   const { preference, setPreference } = useTheme();
+  const { data: user } = useMe();
+  const updateSettings = useUpdateSettings();
   const logout = useLogout();
+
+  // Switch the UI at once; go back if the server does not save it.
+  const onLanguageChange = (language: Language) => {
+    const previous = i18n.resolvedLanguage as Language;
+    void changeLanguage(language);
+    updateSettings.mutate(
+      { language: language.toUpperCase() as CurrentUser["language"] },
+      { onError: () => void changeLanguage(previous) },
+    );
+  };
 
   return (
     <>
       <PageHeader title={t("pages.profile.title")} />
       <div className="space-y-6">
+        {user ? <UserCard user={user} /> : null}
         <Segmented
           label={t("profile.theme.label")}
           options={THEME_PREFERENCES.map((value) => ({
@@ -42,8 +57,10 @@ export default function ProfilePage() {
             icon: Languages,
           }))}
           value={i18n.resolvedLanguage as Language}
-          onChange={(language) => void changeLanguage(language)}
+          onChange={onLanguageChange}
         />
+        {updateSettings.isError ? <FormAlert>{t("profile.language.saveError")}</FormAlert> : null}
+        <ChangePasswordForm />
         <Button
           variant="outline"
           className="w-full"
@@ -55,6 +72,23 @@ export default function ProfilePage() {
         </Button>
       </div>
     </>
+  );
+}
+
+function UserCard({ user }: { user: CurrentUser }) {
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border bg-surface p-4">
+      <div
+        className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary uppercase"
+        aria-hidden
+      >
+        {user.username.slice(0, 2)}
+      </div>
+      <div className="min-w-0">
+        <p className="truncate font-semibold">{user.username}</p>
+        <p className="truncate text-sm text-text-secondary">{user.email}</p>
+      </div>
+    </div>
   );
 }
 

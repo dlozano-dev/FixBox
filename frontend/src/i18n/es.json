@@ -30,7 +30,8 @@
       "USERNAME_TAKEN": "Este nombre de usuario ya está cogido.",
       "EMAIL_TAKEN": "Ya existe una cuenta con este email.",
       "INVALID_TOKEN": "Este enlace no es válido o ha caducado.",
-      "VALIDATION_ERROR": "Revisa los campos marcados."
+      "VALIDATION_ERROR": "Revisa los campos marcados.",
+      "CURRENT_PASSWORD_INVALID": "La contraseña actual no es correcta."
     }
   },
   "auth": {
@@ -39,7 +40,8 @@
       "email": "Email",
       "password": "Contraseña",
       "newPassword": "Nueva contraseña",
-      "confirmPassword": "Repite la nueva contraseña"
+      "confirmPassword": "Repite la nueva contraseña",
+      "currentPassword": "Contraseña actual"
     },
     "hints": {
       "username": "De 3 a 30 letras, números o guiones bajos.",
@@ -123,7 +125,14 @@
     "language": {
       "label": "Idioma",
       "en": "English",
-      "es": "Español"
+      "es": "Español",
+      "saveError": "No se pudo guardar el idioma. Inténtalo de nuevo."
+    },
+    "password": {
+      "title": "Cambiar contraseña",
+      "description": "Seguirás conectado aquí; se cerrará la sesión en tus otros dispositivos.",
+      "submit": "Cambiar contraseña",
+      "success": "Contraseña cambiada. Se han cerrado tus otras sesiones."
     },
     "logout": "Cerrar sesión"
   }

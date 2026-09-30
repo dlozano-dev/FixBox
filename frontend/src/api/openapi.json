@@ -216,6 +216,34 @@
         },
         "tags" : [ "auth-controller" ]
       }
+    },
+    "/api/v1/users/me/settings" : {
+      "put" : {
+        "operationId" : "updateSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CurrentUser"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "user-controller" ]
+      }
     }
   },
   "components" : {
@@ -413,6 +441,16 @@
           }
         },
         "required" : [ "newPassword", "token" ]
+      },
+      "UpdateSettingsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "language" : {
+            "type" : "string",
+            "enum" : [ "EN", "ES" ]
+          }
+        },
+        "required" : [ "language" ]
       },
       "VerifyEmailRequest" : {
         "type" : "object",

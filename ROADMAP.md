@@ -27,7 +27,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 - [x] **FIX-012 — Login, logout, session, me.** → backend.md §5, database.md (V2). Spring Session JDBC, rate limiting. Done: tests for wrong password, unverified, session rotation, logout, 401 JSON, CSRF required on POST.
 - [x] **FIX-013 — Password reset + change password.** Done: tests incl. other sessions invalidated.
 - [x] **FIX-014 — Frontend auth.** Login, register, verify-email, forgot/reset pages, auth bootstrap (`useMe`), ProtectedRoute with `?next=`, 401 handling. Done: full flow works manually against Mailpit; component tests for forms.
-- [ ] **FIX-015 — Profile page `/me`.** Language (saved via `PUT /users/me/settings`), theme, change password, logout. Avatar comes in FIX-062.
+- [x] **FIX-015 — Profile page `/me`.** Language (saved via `PUT /users/me/settings`), theme, change password, logout. Avatar comes in FIX-062.
 
 ## Phase 3 — Cars
 

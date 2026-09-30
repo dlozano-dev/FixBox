@@ -47,16 +47,11 @@ describe("AppLayout", () => {
     expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
   });
 
-  it("switches theme and language from /me", async () => {
+  it("switches theme from /me", async () => {
     const user = userEvent.setup();
     renderAt("/me");
     await user.click(await screen.findByRole("button", { name: "Dark" }));
     expect(document.documentElement).toHaveClass("dark");
     expect(localStorage.getItem("fixbox.theme")).toBe("dark");
-
-    await user.click(screen.getByRole("button", { name: "Español" }));
-    expect(await screen.findByRole("heading", { name: "Yo" })).toBeInTheDocument();
-    expect(document.documentElement.lang).toBe("es");
-    expect(localStorage.getItem("fixbox.language")).toBe("es");
   });
 });

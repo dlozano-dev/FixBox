@@ -32,7 +32,19 @@ export const resetPasswordSchema = z
     message: "auth.validation.passwordMatch",
   });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "auth.validation.required"),
+    newPassword: password,
+    confirmPassword: z.string(),
+  })
+  .refine((values) => values.newPassword === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "auth.validation.passwordMatch",
+  });
+
 export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

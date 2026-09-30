@@ -1,13 +1,14 @@
 package com.fixbox.support
 
 import jakarta.servlet.http.Cookie
+import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockHttpServletRequestDsl
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.MvcResult
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
-import org.springframework.test.web.servlet.post
+import org.springframework.test.web.servlet.request
 
 /** Keeps the session cookie and CSRF token between requests, like the SPA in a browser. */
 class Browser(private val mockMvc: MockMvc, var sessionId: String? = null) {
@@ -26,8 +27,12 @@ class Browser(private val mockMvc: MockMvc, var sessionId: String? = null) {
 
     fun me() = mockMvc.get("/api/v1/auth/me") { withSession() }
 
-    fun post(path: String, json: String? = null): ResultActionsDsl {
-        val actions = mockMvc.post(path) {
+    fun post(path: String, json: String? = null) = send(HttpMethod.POST, path, json)
+
+    fun put(path: String, json: String? = null) = send(HttpMethod.PUT, path, json)
+
+    private fun send(method: HttpMethod, path: String, json: String?): ResultActionsDsl {
+        val actions = mockMvc.request(method, path) {
             withSession()
             csrfToken?.let { header("X-XSRF-TOKEN", it) }
             if (json != null) {

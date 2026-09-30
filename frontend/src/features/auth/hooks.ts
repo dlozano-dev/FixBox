@@ -102,3 +102,21 @@ export function useResetPassword() {
       unwrap(api.POST("/api/v1/auth/reset-password", { body })),
   });
 }
+
+/** Keeps the current session; the backend ends every other session of the user. */
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (body: Schemas["ChangePasswordRequest"]) =>
+      unwrap(api.POST("/api/v1/auth/change-password", { body })),
+  });
+}
+
+/** Saves the language on the server and updates the cached `me`. */
+export function useUpdateSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["UpdateSettingsRequest"]) =>
+      unwrap(api.PUT("/api/v1/users/me/settings", { body })),
+    onSuccess: (user) => queryClient.setQueryData(queryKeys.me(), user),
+  });
+}

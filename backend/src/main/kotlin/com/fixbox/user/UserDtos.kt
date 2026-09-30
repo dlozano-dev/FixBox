@@ -14,3 +14,7 @@ data class CurrentUserDto(
     /** Null until an avatar is uploaded (FIX-061). */
     val avatar: ImageUrls?,
 )
+
+data class UpdateSettingsRequest(
+    val language: Language,
+)

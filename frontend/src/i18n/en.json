@@ -30,7 +30,8 @@
       "USERNAME_TAKEN": "This username is already taken.",
       "EMAIL_TAKEN": "An account with this email already exists.",
       "INVALID_TOKEN": "This link is invalid or has expired.",
-      "VALIDATION_ERROR": "Please check the highlighted fields."
+      "VALIDATION_ERROR": "Please check the highlighted fields.",
+      "CURRENT_PASSWORD_INVALID": "Your current password is wrong."
     }
   },
   "auth": {
@@ -39,7 +40,8 @@
       "email": "Email",
       "password": "Password",
       "newPassword": "New password",
-      "confirmPassword": "Repeat new password"
+      "confirmPassword": "Repeat new password",
+      "currentPassword": "Current password"
     },
     "hints": {
       "username": "3–30 letters, numbers or underscores.",
@@ -123,7 +125,14 @@
     "language": {
       "label": "Language",
       "en": "English",
-      "es": "Español"
+      "es": "Español",
+      "saveError": "Couldn't save your language. Please try again."
+    },
+    "password": {
+      "title": "Change password",
+      "description": "You stay logged in here; your other devices are logged out.",
+      "submit": "Change password",
+      "success": "Password changed. Your other sessions were logged out."
     },
     "logout": "Log out"
   }
