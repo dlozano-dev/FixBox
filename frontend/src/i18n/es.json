@@ -1,0 +1,58 @@
+{
+  "app": {
+    "name": "FixBox"
+  },
+  "nav": {
+    "label": "Navegación principal",
+    "home": "Inicio",
+    "calendar": "Calendario",
+    "me": "Yo"
+  },
+  "common": {
+    "comingSoon": "Esta pantalla está en camino.",
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "backHome": "Volver al inicio"
+  },
+  "errors": {
+    "generic": {
+      "title": "Algo ha fallado",
+      "description": "Inténtalo de nuevo. Si sigue pasando, recarga la página."
+    },
+    "notFound": {
+      "title": "Página no encontrada",
+      "description": "La página que buscas no existe o se ha movido."
+    }
+  },
+  "pages": {
+    "login": { "title": "Iniciar sesión" },
+    "register": { "title": "Crear cuenta" },
+    "verifyEmail": { "title": "Verificar email" },
+    "forgotPassword": { "title": "He olvidado mi contraseña" },
+    "resetPassword": { "title": "Restablecer contraseña" },
+    "invite": { "title": "Invitación" },
+    "dashboard": { "title": "Mis coches" },
+    "projectCreate": { "title": "Añadir coche" },
+    "projectOverview": { "title": "Coche" },
+    "projectEdit": { "title": "Editar coche" },
+    "members": { "title": "Miembros" },
+    "expenses": { "title": "Gastos" },
+    "projectCalendar": { "title": "Calendario del coche" },
+    "taskDetail": { "title": "Tarea" },
+    "calendar": { "title": "Calendario" },
+    "profile": { "title": "Yo" }
+  },
+  "profile": {
+    "theme": {
+      "label": "Tema",
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "language": {
+      "label": "Idioma",
+      "en": "English",
+      "es": "Español"
+    }
+  }
+}

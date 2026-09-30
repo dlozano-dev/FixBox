@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* `.dark` on <html> switches the theme (see src/lib/theme.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens (docs/frontend.md §6). Components use these via Tailwind, never raw colors. */
+:root {
+  --background: #fafafa;
+  --surface: #ffffff;
+  --text: #0a0a0a;
+  --text-secondary: #525252;
+  --border: #e5e5e5;
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --surface: #171717;
+  --text: #fafafa;
+  --text-secondary: #a3a3a3;
+  --border: #2e2e2e;
+  --primary: #a78bfa;
+  --primary-foreground: #0a0a0a;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --radius-card: 1rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-text antialiased;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -53,7 +53,7 @@ Inside a feature create only the folders it needs (`pages/`, `components/`, `hoo
 | Form input | React Hook Form (+ Zod schema) |
 | Open sheet/dialog, selected tab | Local `useState` / URL search params |
 | Theme preference | `localStorage` key `fixbox.theme` (System/Light/Dark) |
-| Language | Server (`CurrentUser.language`); `localStorage` fallback when logged out |
+| Language | Server (`CurrentUser.language`); `localStorage` key `fixbox.language` fallback when logged out |
 
 Auth tokens are never stored in JS; the session cookie is HttpOnly.
 

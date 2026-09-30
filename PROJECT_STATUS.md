@@ -1,12 +1,17 @@
 # FixBox Project Status
 
 Current phase: 1 — Foundation
-Current task: FIX-003 — Frontend scaffold.
+Current task: FIX-004 — OpenAPI pipeline.
 Status: TODO
-Last completed: FIX-002 — Backend scaffold (2026-09-30)
-Next: FIX-003 — Frontend scaffold
+Last completed: FIX-003 — Frontend scaffold (2026-09-30)
+Next: FIX-004 — OpenAPI pipeline
 
 ## Notes for the next session
+- Frontend (D-30/D-31): Vite 8, React 19, React Router 8 (`createBrowserRouter`, import from `react-router`), Tailwind 4 (CSS-first config in `src/styles/globals.css`, tokens mapped via `@theme inline` → classes like `bg-surface`, `text-text-secondary`), Vitest 5 + RTL (jsdom). **TypeScript pinned to 5.9** — openapi-typescript (FIX-004) peers on TS ^5. Node ≥ 22.22 (local: v24.19.0 LTS).
+- Frontend checks: `npm run lint` (ESLint + prettier --check), `typecheck`, `test` (11 tests), `build` all pass.
+- Routes live in `src/app/router.tsx` (`routes` is exported for tests via `createMemoryRouter`); every product.md §5 route has a placeholder page in its feature folder using `PlaceholderPage`. No ProtectedRoute yet (FIX-014).
+- `/me` placeholder already has working theme + language switchers (FIX-015 extends it; language must then also be saved via `PUT /users/me/settings`).
+- shadcn: `components.json` exists and the root `tsconfig.json` has the `@/*` path, so `npx shadcn@latest add <component>` writes to `src/components/ui/`. Generated components use shadcn's default token names (`bg-accent`, `ring-ring`, `destructive`…): adapt them to FixBox tokens, as done in `button.tsx`.
 - Docs were consolidated on 2026-09-30 from 13 planning documents; see `docs/decisions.md`.
 - Backend: Spring Boot 4.1.1 / Kotlin 2.3.21 / Gradle 9.8 (D-29). Jackson 3 lives in `tools.jackson.*`; Boot 4 test annotations moved (e.g. `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`).
 - `./gradlew test` (8 tests) passes; `bootRun` starts against Docker MySQL and `/actuator/health` is UP.

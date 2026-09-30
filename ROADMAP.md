@@ -12,7 +12,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 - [x] **FIX-002 — Backend scaffold.** → backend.md, infrastructure.md
   Gradle Kotlin DSL + wrapper, Spring Boot latest stable, Java 21 toolchain, all dependencies from backend.md §1, profiles `local/test/prod`, `FixboxProperties`, Actuator health only, Flyway (no migrations yet), `ErrorCode` / `ApiException` / `GlobalExceptionHandler`, request-id filter, CORS, Security config skeleton (everything under `/api/v1` authenticated except 🌐 routes), `IntegrationTest` base with Testcontainers.
   Done: `.\gradlew.bat bootRun` starts against Docker MySQL; `GET /actuator/health` is UP; a test asserts the error JSON shape for an unknown route.
-- [ ] **FIX-003 — Frontend scaffold.** → frontend.md, product.md §5–6
+- [x] **FIX-003 — Frontend scaffold.** → frontend.md, product.md §5–6
   Vite React TS strict, Tailwind + shadcn init, design tokens light/dark + theme switcher logic, React Router with placeholder pages for every route, AppLayout (bottom nav mobile / sidebar desktop), TanStack Query provider, react-i18next with en/es + parity test, ESLint + Prettier, Vitest, Vite proxy to 8080.
   Done: `npm run dev` shows the layout in both themes and languages; lint, typecheck, test and build pass.
 - [ ] **FIX-004 — OpenAPI pipeline.** → backend.md §8, frontend.md §3

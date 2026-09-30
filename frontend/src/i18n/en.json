@@ -1,0 +1,58 @@
+{
+  "app": {
+    "name": "FixBox"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "calendar": "Calendar",
+    "me": "Me"
+  },
+  "common": {
+    "comingSoon": "This screen is on its way.",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "backHome": "Back to home"
+  },
+  "errors": {
+    "generic": {
+      "title": "Something went wrong",
+      "description": "Please try again. If it keeps happening, reload the page."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "The page you are looking for doesn't exist or was moved."
+    }
+  },
+  "pages": {
+    "login": { "title": "Log in" },
+    "register": { "title": "Create account" },
+    "verifyEmail": { "title": "Verify email" },
+    "forgotPassword": { "title": "Forgot password" },
+    "resetPassword": { "title": "Reset password" },
+    "invite": { "title": "Invitation" },
+    "dashboard": { "title": "My cars" },
+    "projectCreate": { "title": "Add a car" },
+    "projectOverview": { "title": "Car" },
+    "projectEdit": { "title": "Edit car" },
+    "members": { "title": "Members" },
+    "expenses": { "title": "Expenses" },
+    "projectCalendar": { "title": "Car calendar" },
+    "taskDetail": { "title": "Task" },
+    "calendar": { "title": "Calendar" },
+    "profile": { "title": "Me" }
+  },
+  "profile": {
+    "theme": {
+      "label": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": {
+      "label": "Language",
+      "en": "English",
+      "es": "Español"
+    }
+  }
+}
