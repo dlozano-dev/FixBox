@@ -1,8 +1,10 @@
 package com.fixbox.common.error
 
+import io.swagger.v3.oas.annotations.media.Schema
 import org.springframework.http.HttpStatus
 
 /** Mirrors the error table in docs/api.md §2. Adding a code = add it there too. */
+@Schema(enumAsRef = true)
 enum class ErrorCode(val status: HttpStatus, val defaultMessage: String) {
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Request validation failed"),
     MALFORMED_REQUEST(HttpStatus.BAD_REQUEST, "Malformed request"),

@@ -1,0 +1,9 @@
+/** All TanStack Query keys (docs/frontend.md §3). Invalidate by prefix, e.g. `queryKeys.projects()`. */
+export const queryKeys = {
+  projects: () => ["projects"] as const,
+  project: (projectId: string) => ["projects", projectId] as const,
+  projectTasks: (projectId: string, filters: object = {}) =>
+    ["projects", projectId, "tasks", filters] as const,
+  task: (taskId: string) => ["tasks", taskId] as const,
+  calendar: (from: string, to: string) => ["calendar", from, to] as const,
+};

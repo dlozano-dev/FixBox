@@ -58,6 +58,8 @@ dependencies {
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springdocVersion")
+    // springdoc (swagger-core) still uses Jackson 2: this module makes non-null Kotlin properties `required` (D-32).
+    runtimeOnly("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("software.amazon.awssdk:s3")
     implementation("com.bucket4j:bucket4j_jdk17-core:$bucket4jVersion")
     runtimeOnly("com.mysql:mysql-connector-j")
@@ -75,8 +77,23 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-tasks.withType<Test> {
-    useJUnitPlatform()
+tasks.test {
+    // The export writes into the frontend; it only runs through exportOpenApi.
+    useJUnitPlatform { excludeTags("openapi") }
+}
+
+// docs/backend.md §8: regenerate frontend/src/api/openapi.json, then run `npm run api:generate` in frontend/.
+tasks.register<Test>("exportOpenApi") {
+    description = "Exports the OpenAPI spec to frontend/src/api/openapi.json."
+    group = "documentation"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("openapi") }
+    systemProperty(
+        "fixbox.openapi.output",
+        rootProject.layout.projectDirectory.file("../frontend/src/api/openapi.json").asFile.absolutePath,
+    )
+    outputs.upToDateWhen { false }
 }
 
 tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {

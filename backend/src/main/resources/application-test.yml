@@ -16,3 +16,7 @@ fixbox:
     bucket: fixbox-test
     access-key: test
     secret-key: test-secret
+
+springdoc:
+  # Test-only controllers (e.g. ErrorShapeTest) must not end up in the exported spec.
+  paths-to-exclude: /api/v1/test-errors/**

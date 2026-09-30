@@ -61,6 +61,10 @@ management:
       enabled: false
 
 springdoc:
+  # Stable, diffable output for the exported frontend/src/api/openapi.json.
+  writer-with-order-by-keys: true
+  writer-with-default-pretty-printer: true
+  paths-to-match: /api/**
   swagger-ui:
     enabled: false
 

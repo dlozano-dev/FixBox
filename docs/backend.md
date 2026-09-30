@@ -77,6 +77,8 @@ Every secret comes from environment variables (see root `.env.example`). Custom 
 
 springdoc generates the spec. A test `OpenApiExportTest` (tag `openapi`) calls `/v3/api-docs` and writes `frontend/src/api/openapi.json`.
 Command: `./gradlew exportOpenApi` (a `Test` task filtered to that tag). Run it after any API change, then `npm run api:generate` in `frontend/`.
+`test` excludes the `openapi` tag, so normal test runs never touch the frontend. Output is key-sorted, pretty-printed and LF-only (stable diffs); only `/api/**` is documented and test-only controllers are excluded in `application-test.yml`.
+`OpenApiConfig` always publishes `ErrorResponse` + `ErrorCode` (D-33). Non-null Kotlin properties become `required` thanks to the Jackson 2 Kotlin module (D-32); keep DTO nullability accurate, it drives the generated TS types.
 CI fails if the committed `openapi.json` differs from a fresh export. Swagger UI is enabled only in `local`.
 
 ## 9. Testing

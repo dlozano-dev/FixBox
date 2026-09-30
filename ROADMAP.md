@@ -3,7 +3,7 @@
 States: `[ ]` TODO · `[~]` IN_PROGRESS · `[!]` BLOCKED · `[x]` DONE. IDs are never reused.
 Each task lists the docs to read (`→`) and what "done" means. Work top to bottom unless a dependency says otherwise.
 
-## Phase 0 — Setup (David, manual)
+## Phase 0 — Setup
 
 - [X] **FIX-001 — Repo and tools ready.** Private GitHub repo `fixbox` created, this starter pack committed, tools from README installed, `docker compose up -d` works.
 
@@ -15,7 +15,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 - [x] **FIX-003 — Frontend scaffold.** → frontend.md, product.md §5–6
   Vite React TS strict, Tailwind + shadcn init, design tokens light/dark + theme switcher logic, React Router with placeholder pages for every route, AppLayout (bottom nav mobile / sidebar desktop), TanStack Query provider, react-i18next with en/es + parity test, ESLint + Prettier, Vitest, Vite proxy to 8080.
   Done: `npm run dev` shows the layout in both themes and languages; lint, typecheck, test and build pass.
-- [ ] **FIX-004 — OpenAPI pipeline.** → backend.md §8, frontend.md §3
+- [x] **FIX-004 — OpenAPI pipeline.** → backend.md §8, frontend.md §3
   `OpenApiExportTest` + `exportOpenApi` Gradle task, `npm run api:generate`, `api/client.ts` (CSRF, credentials, ApiError), `queryKeys.ts`.
   Done: exported spec committed, generated `schema.d.ts` compiles, client unit-tested with a mocked fetch.
 - [ ] **FIX-005 — CI.** → infrastructure.md §5. Done: workflow green on `main`.

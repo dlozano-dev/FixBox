@@ -38,6 +38,7 @@ Inside a feature create only the folders it needs (`pages/`, `components/`, `hoo
 
 - `api/schema.d.ts` is generated: `npm run api:generate` (openapi-typescript from `api/openapi.json`). **Never edit generated files. Never hand-write types that exist in the schema.**
 - `api/client.ts` wraps openapi-fetch: base URL from `VITE_API_URL` (empty in local dev → same-origin via Vite proxy), `credentials: "include"`, adds `X-XSRF-TOKEN` to non-GET requests, retries once on `CSRF_INVALID`, turns error bodies into a typed `ApiError { code, message, details }`.
+- Hooks call `unwrap(api.GET("/api/v1/…"))`: it returns the data or throws `ApiError`. Call `resetCsrfToken()` after login/logout. `createApiClient({ baseUrl, fetch })` exists for tests.
 - Components never call `fetch` or the client directly. Each feature exposes hooks: `useProject(id)`, `useTask(id)`, `useToggleItem()`…
 - Query keys are centralized in `api/queryKeys.ts`, e.g. `["projects"]`, `["projects", id]`, `["projects", id, "tasks", filters]`, `["tasks", taskId]`, `["calendar", from, to]`.
 - Task/item mutations return `TaskDetail`: `setQueryData(["tasks", id])` with the response, then invalidate the task list and project detail.

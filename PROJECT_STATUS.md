@@ -1,14 +1,18 @@
 # FixBox Project Status
 
 Current phase: 1 — Foundation
-Current task: FIX-004 — OpenAPI pipeline.
+Current task: FIX-005 — CI.
 Status: TODO
-Last completed: FIX-003 — Frontend scaffold (2026-09-30)
-Next: FIX-004 — OpenAPI pipeline
+Last completed: FIX-004 — OpenAPI pipeline (2026-09-30)
+Next: FIX-005 — CI
 
 ## Notes for the next session
+- OpenAPI (FIX-004): `./gradlew exportOpenApi` (runs `OpenApiExportTest`, tag `openapi`, excluded from `test`) → `frontend/src/api/openapi.json`; then `npm run api:generate` → `schema.d.ts`. Both files are committed. Spec has no paths yet, only `ErrorResponse`/`ErrorCode`. For FIX-005 CI: export + `git diff --exit-code frontend/src/api/openapi.json`.
+- `api/client.ts`: `api` (openapi-fetch), `unwrap()` → data or `ApiError { status, code, message, details }`, `resetCsrfToken()` (call after login/logout, FIX-012/014). CSRF token fetched from `/api/v1/auth/csrf` with plain fetch — **FIX-011: once that endpoint is in the spec, replace the inline `{ token: string }` type (TODO in client.ts)**. AUTHENTICATION_REQUIRED redirect is still FIX-014.
+- `api/queryKeys.ts` has the keys from frontend.md §3; add new ones there.
+- Kotlin DTO nullability drives generated TS optionality (D-32): non-null → `required`.
 - Frontend (D-30/D-31): Vite 8, React 19, React Router 8 (`createBrowserRouter`, import from `react-router`), Tailwind 4 (CSS-first config in `src/styles/globals.css`, tokens mapped via `@theme inline` → classes like `bg-surface`, `text-text-secondary`), Vitest 5 + RTL (jsdom). **TypeScript pinned to 5.9** — openapi-typescript (FIX-004) peers on TS ^5. Node ≥ 22.22 (local: v24.19.0 LTS).
-- Frontend checks: `npm run lint` (ESLint + prettier --check), `typecheck`, `test` (11 tests), `build` all pass.
+- Frontend checks: `npm run lint` (ESLint + prettier --check), `typecheck`, `test` (19 tests), `build` all pass.
 - Routes live in `src/app/router.tsx` (`routes` is exported for tests via `createMemoryRouter`); every product.md §5 route has a placeholder page in its feature folder using `PlaceholderPage`. No ProtectedRoute yet (FIX-014).
 - `/me` placeholder already has working theme + language switchers (FIX-015 extends it; language must then also be saved via `PUT /users/me/settings`).
 - shadcn: `components.json` exists and the root `tsconfig.json` has the `@/*` path, so `npx shadcn@latest add <component>` writes to `src/components/ui/`. Generated components use shadcn's default token names (`bg-accent`, `ring-ring`, `destructive`…): adapt them to FixBox tokens, as done in `button.tsx`.
