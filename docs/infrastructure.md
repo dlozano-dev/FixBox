@@ -28,7 +28,7 @@ Root `.env` (git-ignored) is read by Docker Compose; the backend reads the same 
 
 | Variable | Used by | Example (local) |
 |---|---|---|
-| DB_HOST / DB_PORT / DB_NAME / DB_USER / DB_PASSWORD | backend, compose | localhost / 3306 / fixbox / fixbox / fixbox-local-pw |
+| DB_HOST / DB_PORT / DB_NAME / DB_USER / DB_PASSWORD | backend, compose | localhost / 3307 (host port; container listens on 3306) / fixbox / fixbox / fixbox-local-pw |
 | DB_ROOT_PASSWORD | compose | root-local-pw |
 | MAIL_HOST / MAIL_PORT / MAIL_USERNAME / MAIL_PASSWORD / MAIL_FROM | backend | localhost / 1025 / – / – / FixBox <no-reply@fixbox.local> |
 | STORAGE_ENDPOINT / STORAGE_REGION / STORAGE_BUCKET / STORAGE_ACCESS_KEY / STORAGE_SECRET_KEY | backend, compose | http://localhost:9000 / us-east-1 (R2: auto) / fixbox-local / fixbox / fixbox-local-secret |

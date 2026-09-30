@@ -9,7 +9,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 
 ## Phase 1 — Foundation
 
-- [ ] **FIX-002 — Backend scaffold.** → backend.md, infrastructure.md
+- [x] **FIX-002 — Backend scaffold.** → backend.md, infrastructure.md
   Gradle Kotlin DSL + wrapper, Spring Boot latest stable, Java 21 toolchain, all dependencies from backend.md §1, profiles `local/test/prod`, `FixboxProperties`, Actuator health only, Flyway (no migrations yet), `ErrorCode` / `ApiException` / `GlobalExceptionHandler`, request-id filter, CORS, Security config skeleton (everything under `/api/v1` authenticated except 🌐 routes), `IntegrationTest` base with Testcontainers.
   Done: `.\gradlew.bat bootRun` starts against Docker MySQL; `GET /actuator/health` is UP; a test asserts the error JSON shape for an unknown route.
 - [ ] **FIX-003 — Frontend scaffold.** → frontend.md, product.md §5–6

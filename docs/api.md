@@ -27,7 +27,7 @@ The frontend decides behavior by `code`, never by `message`. `details` is only f
 | Code | HTTP | When |
 |---|---|---|
 | VALIDATION_ERROR | 400 | Bean validation failed |
-| MALFORMED_REQUEST | 400 | Unreadable JSON, bad enum, bad UUID |
+| MALFORMED_REQUEST | 400 | Unreadable JSON, bad enum, bad UUID, missing parameter, unsupported method or content type |
 | INVALID_TOKEN | 400 | Verification/reset token unknown, used or expired |
 | CURRENT_PASSWORD_INVALID | 400 | Change password with wrong current password |
 | AUTHENTICATION_REQUIRED | 401 | No/expired session |
@@ -36,6 +36,7 @@ The frontend decides behavior by `code`, never by `message`. `details` is only f
 | CSRF_INVALID | 403 | Missing/wrong CSRF token |
 | PROJECT_OWNER_REQUIRED | 403 | Member tried an owner-only action |
 | TASK_PARTICIPANT_REQUIRED | 403 | Start/stop/complete by a non-participant |
+| NOT_FOUND | 404 | Unknown route (authenticated caller) |
 | PROJECT_NOT_FOUND | 404 | Missing project **or caller is not a member** |
 | TASK_NOT_FOUND / TASK_ITEM_NOT_FOUND / EXPENSE_NOT_FOUND / MEMBER_NOT_FOUND / INVITATION_NOT_FOUND | 404 | |
 | USERNAME_TAKEN / EMAIL_TAKEN | 409 | Registration conflict |

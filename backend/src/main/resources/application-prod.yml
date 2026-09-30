@@ -1,0 +1,6 @@
+# Production. Every value comes from the host's environment variables; no defaults.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

@@ -34,3 +34,5 @@ The 13 original planning documents ("Car Project Manager" steps 0–12) are **su
 | D-25 | 2026-09-30 | CSRF token via `GET /auth/csrf` + `X-XSRF-TOKEN` header | Works across `app.` / `api.` subdomains |
 | D-26 | 2026-09-30 | Single currency **EUR**, no currency columns | Multi-currency is out of scope |
 | D-27 | 2026-09-30 | Invitation links reusable until expiry (7 days) or revoke | From the domain model |
+| D-28 | 2026-09-30 | Generic error code **`NOT_FOUND`** (404) for unknown routes; unsupported method/content type map to `MALFORMED_REQUEST` | The error table had no code for an authenticated request to a route that doesn't exist; decided with David in FIX-002 |
+| D-29 | 2026-09-30 | Backend on **Spring Boot 4.1** (Jackson 3, Testcontainers 2, springdoc 3, springmockk 5), Kotlin version = the one managed by the Boot BOM, Gradle 9.8 | "Latest stable" at scaffold time; matching versions avoid compatibility surprises |
