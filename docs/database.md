@@ -14,7 +14,7 @@ MySQL 8.4 LTS, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci`. Schema is owned by **Fl
 - Deletes are **hard deletes**; child rows use `ON DELETE CASCADE` as listed. No soft delete in v1.
 - `spring.jpa.hibernate.ddl-auto=validate` in every profile. Never `create`/`update`.
 - Migrations live in `backend/src/main/resources/db/migration/` as `V{n}__{description}.sql`.
-  Never edit a migration that has been committed to `main`; add a new one.
+  Never edit a migration that has been committed to `master`; add a new one.
 
 ## 2. Tables
 

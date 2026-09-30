@@ -18,7 +18,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 - [x] **FIX-004 — OpenAPI pipeline.** → backend.md §8, frontend.md §3
   `OpenApiExportTest` + `exportOpenApi` Gradle task, `npm run api:generate`, `api/client.ts` (CSRF, credentials, ApiError), `queryKeys.ts`.
   Done: exported spec committed, generated `schema.d.ts` compiles, client unit-tested with a mocked fetch.
-- [~] **FIX-005 — CI.** → infrastructure.md §5. Done: workflow green on `main`.
+- [~] **FIX-005 — CI.** → infrastructure.md §5. Done: workflow green on `master`.
 
 ## Phase 2 — Auth
 
@@ -72,7 +72,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 
 - [ ] **FIX-080 — Quality pass.** Seeder covers all features, Playwright happy path (register → verify → create car → task → items → schedule → complete; invite → accept), Lighthouse mobile ≥ 90 on dashboard and car overview, accessibility check.
 - [ ] **FIX-081 — Hosting decision.** → infrastructure.md §6. Compare current options, write decision in `docs/decisions.md`, backend `Dockerfile`. Needs David's approval (money).
-- [ ] **FIX-082 — Deploy.** Domain, Cloudflare DNS, managed MySQL, R2 bucket + CORS, SMTP, secrets, deploy workflow on push to `main`.
+- [ ] **FIX-082 — Deploy.** Domain, Cloudflare DNS, managed MySQL, R2 bucket + CORS, SMTP, secrets, deploy workflow on push to `master`.
 - [ ] **FIX-083 — Production hardening.** Cookie/CORS/CSRF checks on the live site, security headers, backups verified, uptime check on `/actuator/health`.
 
 ## Backlog (v2 — not scheduled)
