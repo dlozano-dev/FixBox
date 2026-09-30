@@ -217,6 +217,133 @@
         "tags" : [ "auth-controller" ]
       }
     },
+    "/api/v1/projects" : {
+      "get" : {
+        "operationId" : "list",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProjectSummary"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "project-controller" ]
+      },
+      "post" : {
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProjectInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectDetail"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "project-controller" ]
+      }
+    },
+    "/api/v1/projects/{projectId}" : {
+      "delete" : {
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "project-controller" ]
+      },
+      "get" : {
+        "operationId" : "get",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "project-controller" ]
+      },
+      "put" : {
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProjectInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "project-controller" ]
+      }
+    },
     "/api/v1/users/me/settings" : {
       "put" : {
         "operationId" : "updateSettings",
@@ -264,6 +391,21 @@
           }
         },
         "required" : [ "currentPassword", "newPassword" ]
+      },
+      "CostSummary" : {
+        "type" : "object",
+        "properties" : {
+          "expensesTotal" : {
+            "type" : "number"
+          },
+          "initialCost" : {
+            "type" : "number"
+          },
+          "totalInvested" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "expensesTotal", "initialCost", "totalInvested" ]
       },
       "CsrfToken" : {
         "type" : "object",
@@ -387,6 +529,213 @@
         },
         "required" : [ "email", "password" ]
       },
+      "ProjectDetail" : {
+        "type" : "object",
+        "properties" : {
+          "bodyType" : {
+            "type" : [ "string", "null" ]
+          },
+          "brand" : {
+            "type" : "string"
+          },
+          "chassis" : {
+            "type" : [ "string", "null" ]
+          },
+          "colorHex" : {
+            "type" : [ "string", "null" ]
+          },
+          "costSummary" : {
+            "$ref" : "#/components/schemas/CostSummary"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "displacementCc" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "fuelType" : {
+            "type" : "string",
+            "enum" : [ "PETROL", "DIESEL", "HYBRID", "ELECTRIC", "LPG", "OTHER" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "images" : {
+            "$ref" : "#/components/schemas/ProjectImages"
+          },
+          "initialCost" : {
+            "type" : [ "number", "null" ]
+          },
+          "memberCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "mileageKm" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "myRole" : {
+            "type" : "string",
+            "enum" : [ "OWNER", "MEMBER" ]
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "owner" : {
+            "$ref" : "#/components/schemas/UserRef"
+          },
+          "powerHp" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "taskCounts" : {
+            "$ref" : "#/components/schemas/TaskCounts"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : [ "string", "null" ]
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "brand", "costSummary", "createdAt", "fuelType", "id", "images", "memberCount", "model", "myRole", "owner", "taskCounts", "updatedAt", "year" ]
+      },
+      "ProjectImages" : {
+        "type" : "object",
+        "properties" : {
+          "ENGINE" : {
+            "$ref" : "#/components/schemas/ImageUrls"
+          },
+          "EXTERIOR" : {
+            "$ref" : "#/components/schemas/ImageUrls"
+          },
+          "INTERIOR" : {
+            "$ref" : "#/components/schemas/ImageUrls"
+          },
+          "MAIN" : {
+            "$ref" : "#/components/schemas/ImageUrls"
+          }
+        }
+      },
+      "ProjectInput" : {
+        "type" : "object",
+        "properties" : {
+          "bodyType" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "brand" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "chassis" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "colorHex" : {
+            "type" : [ "string", "null" ],
+            "pattern" : "^#[0-9A-Fa-f]{6}$"
+          },
+          "displacementCc" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "fuelType" : {
+            "type" : "string",
+            "enum" : [ "PETROL", "DIESEL", "HYBRID", "ELECTRIC", "LPG", "OTHER" ]
+          },
+          "initialCost" : {
+            "type" : [ "number", "null" ],
+            "minimum" : 0
+          },
+          "mileageKm" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "model" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "notes" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 5000,
+            "minLength" : 0
+          },
+          "powerHp" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "version" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "brand", "fuelType", "model", "year" ]
+      },
+      "ProjectSummary" : {
+        "type" : "object",
+        "properties" : {
+          "brand" : {
+            "type" : "string"
+          },
+          "colorHex" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mainImage" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ImageUrls"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "myRole" : {
+            "type" : "string",
+            "enum" : [ "OWNER", "MEMBER" ]
+          },
+          "openTaskCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "version" : {
+            "type" : [ "string", "null" ]
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "brand", "id", "model", "myRole", "openTaskCount", "year" ]
+      },
       "RegisterRequest" : {
         "type" : "object",
         "properties" : {
@@ -442,6 +791,32 @@
         },
         "required" : [ "newPassword", "token" ]
       },
+      "TaskCounts" : {
+        "type" : "object",
+        "properties" : {
+          "COMPLETED" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "IN_PROGRESS" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "READY" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "SCHEDULED" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "TODO" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "COMPLETED", "IN_PROGRESS", "READY", "SCHEDULED", "TODO" ]
+      },
       "UpdateSettingsRequest" : {
         "type" : "object",
         "properties" : {
@@ -451,6 +826,22 @@
           }
         },
         "required" : [ "language" ]
+      },
+      "UserRef" : {
+        "type" : "object",
+        "properties" : {
+          "avatarThumbUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "username" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "username" ]
       },
       "VerifyEmailRequest" : {
         "type" : "object",

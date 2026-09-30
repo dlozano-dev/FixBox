@@ -18,3 +18,11 @@ data class CurrentUserDto(
 data class UpdateSettingsRequest(
     val language: Language,
 )
+
+/** Another user as shown next to cars, tasks and members (docs/api.md §3). */
+data class UserRef(
+    val id: UUID,
+    val username: String,
+    /** Null until an avatar is uploaded (FIX-061). */
+    val avatarThumbUrl: String?,
+)

@@ -110,6 +110,9 @@ ProjectDetail = ProjectInput & { id; myRole; owner: UserRef;
 | PUT `/projects/{projectId}` | owner | `ProjectInput` | `ProjectDetail` |
 | DELETE `/projects/{projectId}` | owner | – | 204 |
 
+Validation: brand/model required ≤ 60, version/chassis ≤ 60, bodyType ≤ 40, notes ≤ 5000, year 1900..next year, numbers ≥ 0, colorHex `#RRGGBB` (returned uppercase), initialCost ≥ 0 with ≤ 2 decimals. Strings are trimmed; blank optional strings become null (D-38).
+`images` only contains uploaded slots. `openTaskCount` counts tasks that are not COMPLETED.
+
 ### Images
 | Method & path | Who | Body | Response |
 |---|---|---|---|

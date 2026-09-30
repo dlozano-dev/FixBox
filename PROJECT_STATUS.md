@@ -1,12 +1,13 @@
 # FixBox Project Status
 
-Current phase: 1 — Foundation
+Current phase: 3 — Cars
 Current task: —
 Status: IDLE
-Last completed: FIX-015 — Profile page `/me` (2026-09-30)
-Next: FIX-020 — Projects API
+Last completed: FIX-020 — Projects API (2026-10-01)
+Next: FIX-021 — Frontend cars
 
 ## Notes for the next session
+- Projects (FIX-020): `V3__projects_and_members.sql`; package `project/` (`ProjectEntity`/`ProjectMemberEntity` hold plain UUID FKs, no JPA relations; `ProjectAccess.requireMember/requireOwner`; `ProjectService`; `ProjectMapper.kt` with `toSummary`, `toDetail`, `updateFrom`). `ProjectDetail.images` is `{}`, task counts / `openTaskCount` are 0, `expensesTotal` 0 — TODOs marked for FIX-030/060/070. `UserRef` + `toUserRef()` live in `user/`. `@CarYear` validator gets the `Clock` injected. Input rules D-38. Generated TS: `ProjectInput`, `ProjectSummary`, `ProjectDetail`, `ProjectImages`, `TaskCounts`, `CostSummary`, `UserRef`. Test `support/Browser` now has `get`/`delete`. `projects.owner_id` has no ON DELETE CASCADE, so tests must delete projects before users. 56 backend tests.
 - Frontend auth (FIX-014): `features/auth/hooks.ts` (`useMe`, `useLogin`, `useLogout`, `useRegister`, `useVerifyEmail`, `useResendVerification`, `useForgotPassword`, `useResetPassword`, `setSessionUser`), `ProtectedRoute`/`GuestRoute` (D-37), `schemas.ts` (Zod, messages are i18n keys), `redirect.ts`. Shared: `components/FormField.tsx`, `components/FormAlert.tsx`, `components/ui/input.tsx` + `label.tsx`, `lib/apiErrors.ts` (`errorMessageKey`, `applyValidationErrors`; add codes to `CODES_WITH_MESSAGE` + `errors.codes.*`). `app/queryClient.ts` holds the global 401 handling. Tests: `test/renderApp.tsx` + `test/mockApi.ts`; 36 frontend tests.
 - Profile (FIX-015): `PUT /api/v1/users/me/settings` lives in `user/UserController` + `UserService` (`UpdateSettingsRequest { language }`, unknown/missing language = MALFORMED_REQUEST). Frontend: `useUpdateSettings` (writes `me` cache) and `useChangePassword` in `features/auth/hooks.ts`, `changePasswordSchema`; `ProfilePage` switches the language at once and reverts on save error; `features/profile/components/ChangePasswordForm.tsx` (CURRENT_PASSWORD_INVALID on the field). User card shows initials until FIX-062 adds avatars. Test `support/Browser` now has `put(...)`. 48 backend / 42 frontend tests.
 - Manual check (FIX-015, 360 px light + 500 px dark): language saved as ES and applied after reload over localStorage, wrong current password on the field, change password → success, current session kept. David's IDE backend on :8080 was an older build, so the check ran on a second bootRun (:8081, `CORS_ALLOWED_ORIGINS=http://localhost:5174`) + Vite on :5174. Test user deleted afterwards.
@@ -41,4 +42,4 @@ Next: FIX-020 — Projects API
 ## If a task is left IN_PROGRESS, record here:
 (nothing)
 
-Last updated: 2026-09-30
+Last updated: 2026-10-01

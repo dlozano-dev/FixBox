@@ -27,9 +27,13 @@ class Browser(private val mockMvc: MockMvc, var sessionId: String? = null) {
 
     fun me() = mockMvc.get("/api/v1/auth/me") { withSession() }
 
+    fun get(path: String) = send(HttpMethod.GET, path, null)
+
     fun post(path: String, json: String? = null) = send(HttpMethod.POST, path, json)
 
     fun put(path: String, json: String? = null) = send(HttpMethod.PUT, path, json)
+
+    fun delete(path: String) = send(HttpMethod.DELETE, path, null)
 
     private fun send(method: HttpMethod, path: String, json: String?): ResultActionsDsl {
         val actions = mockMvc.request(method, path) {

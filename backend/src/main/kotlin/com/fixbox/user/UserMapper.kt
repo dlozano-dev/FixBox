@@ -9,3 +9,6 @@ fun UserEntity.toCurrentUser() = CurrentUserDto(
     emailVerified = emailVerified,
     avatar = null,
 )
+
+// TODO(FIX-061): presign the avatar thumb key.
+fun UserEntity.toUserRef() = UserRef(id = id, username = username, avatarThumbUrl = null)

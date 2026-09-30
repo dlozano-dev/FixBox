@@ -164,6 +164,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put: operations["update"];
+        post?: never;
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/settings": {
         parameters: {
             query?: never;
@@ -187,6 +219,11 @@ export interface components {
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
+        };
+        CostSummary: {
+            expensesTotal: number;
+            initialCost: number;
+            totalInvested: number;
         };
         CsrfToken: {
             headerName?: string;
@@ -230,6 +267,81 @@ export interface components {
             email: string;
             password: string;
         };
+        ProjectDetail: {
+            bodyType?: string | null;
+            brand: string;
+            chassis?: string | null;
+            colorHex?: string | null;
+            costSummary: components["schemas"]["CostSummary"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            displacementCc?: number | null;
+            /** @enum {string} */
+            fuelType: "PETROL" | "DIESEL" | "HYBRID" | "ELECTRIC" | "LPG" | "OTHER";
+            /** Format: uuid */
+            id: string;
+            images: components["schemas"]["ProjectImages"];
+            initialCost?: number | null;
+            /** Format: int64 */
+            memberCount: number;
+            /** Format: int32 */
+            mileageKm?: number | null;
+            model: string;
+            /** @enum {string} */
+            myRole: "OWNER" | "MEMBER";
+            notes?: string | null;
+            owner: components["schemas"]["UserRef"];
+            /** Format: int32 */
+            powerHp?: number | null;
+            taskCounts: components["schemas"]["TaskCounts"];
+            /** Format: date-time */
+            updatedAt: string;
+            version?: string | null;
+            /** Format: int32 */
+            year: number;
+        };
+        ProjectImages: {
+            ENGINE?: components["schemas"]["ImageUrls"];
+            EXTERIOR?: components["schemas"]["ImageUrls"];
+            INTERIOR?: components["schemas"]["ImageUrls"];
+            MAIN?: components["schemas"]["ImageUrls"];
+        };
+        ProjectInput: {
+            bodyType?: string | null;
+            brand: string;
+            chassis?: string | null;
+            colorHex?: string | null;
+            /** Format: int32 */
+            displacementCc?: number | null;
+            /** @enum {string} */
+            fuelType: "PETROL" | "DIESEL" | "HYBRID" | "ELECTRIC" | "LPG" | "OTHER";
+            initialCost?: number | null;
+            /** Format: int32 */
+            mileageKm?: number | null;
+            model: string;
+            notes?: string | null;
+            /** Format: int32 */
+            powerHp?: number | null;
+            version?: string | null;
+            /** Format: int32 */
+            year: number;
+        };
+        ProjectSummary: {
+            brand: string;
+            colorHex?: string | null;
+            /** Format: uuid */
+            id: string;
+            mainImage?: components["schemas"]["ImageUrls"] | null;
+            model: string;
+            /** @enum {string} */
+            myRole: "OWNER" | "MEMBER";
+            /** Format: int64 */
+            openTaskCount: number;
+            version?: string | null;
+            /** Format: int32 */
+            year: number;
+        };
         RegisterRequest: {
             /** Format: email */
             email: string;
@@ -246,9 +358,27 @@ export interface components {
             newPassword: string;
             token: string;
         };
+        TaskCounts: {
+            /** Format: int64 */
+            COMPLETED: number;
+            /** Format: int64 */
+            IN_PROGRESS: number;
+            /** Format: int64 */
+            READY: number;
+            /** Format: int64 */
+            SCHEDULED: number;
+            /** Format: int64 */
+            TODO: number;
+        };
         UpdateSettingsRequest: {
             /** @enum {string} */
             language: "EN" | "ES";
+        };
+        UserRef: {
+            avatarThumbUrl?: string | null;
+            /** Format: uuid */
+            id: string;
+            username: string;
         };
         VerifyEmailRequest: {
             token: string;
@@ -468,6 +598,118 @@ export interface operations {
                 "application/json": components["schemas"]["VerifyEmailRequest"];
             };
         };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProjectSummary"][];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProjectDetail"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProjectDetail"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProjectDetail"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {
