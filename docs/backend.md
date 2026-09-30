@@ -30,6 +30,7 @@ backend/src/main/kotlin/com/fixbox/
 └── dev/             # DevDataSeeder (@Profile("local"))
 ```
 One file per class for entities, controllers and services; DTOs of a feature live together in `XxxDtos.kt`; mapping in `XxxMapper.kt` (plain extension functions).
+Request DTO fields that the API requires are **non-null** Kotlin types (so they are `required` in the spec): a missing field is `MALFORMED_REQUEST`, a present but invalid one is `VALIDATION_ERROR` with `details`.
 
 ## 3. Layer rules
 
@@ -86,6 +87,7 @@ CI fails if the committed `openapi.json` differs from a fresh export. Swagger UI
 - **Unit** (fast, no Spring): `TaskWorkflow`, readiness, permission helpers, mappers with logic.
 - **Integration** (`@SpringBootTest` + Testcontainers MySQL, one shared container via a base class `IntegrationTest`): every endpoint's happy path plus its auth (401), membership (404), owner (403) and validation (400) cases.
 - Must-have cases: non-member cannot see a car; member cannot delete car/task or manage invitations; scheduling a non-ready task fails; unticking an item on a SCHEDULED task removes the schedule; expired/revoked invitations fail; completed task is immutable; password hash never appears in any response.
+- `IntegrationTest` declares a relaxed `@MockkBean EmailService` for every subclass (one shared context); verify sends and capture raw tokens with MockK.
 - Commands: `./gradlew test` (all), `./gradlew test --tests "*TaskWorkflow*"` (focused).
 
 ## 10. Definition of done (backend)

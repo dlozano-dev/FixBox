@@ -7,6 +7,8 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
 import org.springframework.security.config.Customizer
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.crypto.factory.PasswordEncoderFactories
+import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository
@@ -50,6 +52,10 @@ class SecurityConfig {
             }
         return http.build()
     }
+
+    /** BCrypt behind a `{id}` prefix, so the algorithm can change later (D-05). */
+    @Bean
+    fun passwordEncoder(): PasswordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder()
 
     companion object {
         const val CSRF_HEADER = "X-XSRF-TOKEN"

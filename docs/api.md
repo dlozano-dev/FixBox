@@ -66,7 +66,7 @@ ImageConfirm = { storageKey; thumbStorageKey; width: number; height: number }
 | Method & path | Body | Response |
 |---|---|---|
 | GET `/auth/csrf` 🌐 | – | `{ token }` |
-| POST `/auth/register` 🌐 | `{ username, email, password, language? }` | 201, sends verification email |
+| POST `/auth/register` 🌐 | `{ username, email, password, language? }` | 201 (no body), sends verification email |
 | POST `/auth/verify-email` 🌐 | `{ token }` | 204 |
 | POST `/auth/resend-verification` 🌐 | `{ email }` | 204 always |
 | POST `/auth/login` 🌐 | `{ email, password }` | 200 `CurrentUser` + session cookie (session id rotated) |

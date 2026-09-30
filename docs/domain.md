@@ -41,6 +41,7 @@ This file is the single source of truth for behavior. Tables are in `docs/databa
 - Verification token lifetime 24 h. Reset token lifetime 1 h. Tokens are single-use, stored only as SHA-256 hashes.
 - Password reset and password change invalidate all other sessions of that user.
 - Forgot-password and resend-verification always answer 204, whether or not the email exists.
+- Resending the verification email invalidates the user's earlier verification tokens; already verified users get no email.
 - Avatar is optional; UI falls back to initials.
 
 ## 4. Projects (cars)

@@ -3,6 +3,7 @@ import type { components, paths } from "./schema";
 
 export type ErrorCode = components["schemas"]["ErrorCode"];
 type ErrorResponse = components["schemas"]["ErrorResponse"];
+type CsrfTokenResponse = components["schemas"]["CsrfTokenResponse"];
 
 /** An error response from the API. Behavior is decided by `code`, never by `message` (docs/api.md §2). */
 export class ApiError extends Error {
@@ -72,8 +73,7 @@ export function createApiClient<P extends {} = paths>({
         new Request(baseUrl + CSRF_PATH, { credentials: "include" }),
       );
       if (!response.ok) throw ApiError.from(response.status, await readJson(response));
-      // TODO(FIX-011): use the generated type once GET /auth/csrf is in the spec.
-      const body = (await response.json()) as { token: string };
+      const body = (await response.json()) as CsrfTokenResponse;
       return body.token;
     })().catch((error: unknown) => {
       csrfToken = null;
