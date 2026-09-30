@@ -3,12 +3,16 @@
 Current phase: 1 — Foundation
 Current task: —
 Status: IDLE
-Last completed: FIX-011 — Register + verify email (2026-09-30)
-Next: FIX-012 — Login, logout, session, me
+Last completed: FIX-012 — Login, logout, session, me (2026-09-30)
+Next: FIX-013 — Password reset + change password
 
 ## Notes for the next session
+- Sessions (FIX-012): `V2__spring_session.sql`; the temporary autoconfigure excludes are gone. Session principal = user id string → `authentication.userId()`. For FIX-013 "invalidate other sessions": `FindByIndexNameSessionRepository.findByPrincipalName(userId.toString())` and delete all except the current `session.id`. Login flow lives in `AuthController.login` + `AuthService.login`. Cookie flags are set in `config/SessionConfig.kt`.
+- Rate limiting: `RateLimiter.check(RateLimit.X, clientIp, email)`; the enum has LOGIN/REGISTER/RESEND_VERIFICATION only — FIX-013 adds FORGOT_PASSWORD (5/h) and RESET_PASSWORD (limit not in docs: ask David or reuse 5/h), FIX-050 INVITATION_ACCEPT (20/h). `IntegrationTest` resets buckets before each test.
+- `AuthSessionTest` has a `Browser` helper (keeps `FIXBOX_SESSION` cookie + CSRF token, like the SPA); reuse it for FIX-013 tests.
+- Generated TS: nullable DTO fields come out as optional + nullable (e.g. `avatar?: ImageUrls | null`); treat `undefined` like `null` in the frontend.
+- Manual check done against bootRun + Mailpit: register → 403 before verify → verify via mailed link → login (cookie HttpOnly, SameSite=Lax) → me → logout → 401. The test user was deleted afterwards, so `users` is empty for the FIX-022 seeder.
 - Auth (FIX-011): `V1` creates `users` + `auth_tokens`. `UserEntity`/`UserRepository` (`findByEmail`, `existsBy…`), `AuthTokenEntity` (`isUsable(now)`), `AuthTokenType.lifetime` (24 h / 1 h), `AuthTokenRepository.invalidateOpenTokens(...)`, `common/security/SecureTokens` (`generate()`, `hash()`); reuse them for reset tokens (FIX-013) and invitations (FIX-050). `AuthService` sends emails **after commit**. `PasswordEncoder` bean (Delegating/BCrypt) is in `SecurityConfig`. UUID ↔ BINARY(16) works without annotations; `BINARY(n)` byte arrays need `@JdbcTypeCode(SqlTypes.BINARY)`.
-- **FIX-012 must add rate limiting to register and resend-verification too** (backend.md §5: register 5/h, resend 5/h); FIX-011 left it out because the roadmap puts rate limiting in FIX-012.
 - `api/client.ts` now uses the generated `CsrfTokenResponse` type.
 - Email (FIX-010): inject `EmailService` and call `sendVerificationEmail(to, username, language, rawToken)` / `sendPasswordResetEmail(...)`; it builds the frontend link and never throws on SMTP failure. `com.fixbox.user.Language` (EN/ES) already exists — reuse it for the `users.language` column in FIX-011. Tested in `SmtpEmailServiceTest` (mocked `JavaMailSender`); a manual send to Mailpit worked.
 - OpenAPI (FIX-004): `./gradlew exportOpenApi` (runs `OpenApiExportTest`, tag `openapi`, excluded from `test`) → `frontend/src/api/openapi.json`; then `npm run api:generate` → `schema.d.ts`. Both files are committed. Spec now has the FIX-011 auth paths. CI checks both are up to date.
@@ -23,8 +27,7 @@ Next: FIX-012 — Login, logout, session, me
 - Docs were consolidated on 2026-09-30 from 13 planning documents; see `docs/decisions.md`.
 - Backend: Spring Boot 4.1.1 / Kotlin 2.3.21 / Gradle 9.8 (D-29). Jackson 3 lives in `tools.jackson.*`; Boot 4 test annotations moved (e.g. `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`).
 - CI (FIX-005): `.github/workflows/ci.yml` runs on every push/PR, any branch (jobs `backend`, `frontend`; see infrastructure.md §5). Green on GitHub. Default branch is `master`. `backend/gradlew` must stay executable in git.
-- `./gradlew test` (25 tests) passes; `bootRun` starts against Docker MySQL and `/actuator/health` is UP.
-- **FIX-012 must remove two temporary excludes** in `backend/src/main/resources/application.yml` (`spring.autoconfigure.exclude`): `JdbcSessionAutoConfiguration` (until V2 creates the session tables; sessions are in-memory until then) and `UserDetailsServiceAutoConfiguration` (default user would log a generated password).
+- `./gradlew test` (34 tests) passes; `bootRun` starts against Docker MySQL and `/actuator/health` is UP.
 - Integration tests extend `com.fixbox.support.IntegrationTest` (MySQL 8.4 Testcontainer via `@ServiceConnection`, MockMvc, relaxed `emailService` MockK mock). Tests clean their own tables (`deleteAll` in `@BeforeEach`/`@AfterEach`).
 - `docker-compose.yml` port mapping fixed to `3307:3306` (MySQL was unreachable from the host before).
 - MinIO image no longer available on Docker Hub; removed from docker-compose. Pick another local S3-compatible storage in FIX-060 and update docs/infrastructure.md. `fixbox.storage.*` properties already exist.

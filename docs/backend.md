@@ -53,13 +53,16 @@ Every service method touching a project-owned resource first resolves the resour
 ## 5. Security configuration
 
 - Session: Spring Session JDBC, cookie `FIXBOX_SESSION`, HttpOnly, SameSite=Lax, Secure when `fixbox.cookie-secure=true` (prod). Timeout 30 days. Session id changes on login.
+  The cookie is configured in `SessionConfig` (a `DefaultCookieSerializerCustomizer`), not `server.servlet.session.cookie.*`: Boot only applies those with an embedded server, so MockMvc tests would not see them.
 - Login is a normal `@PostMapping` in `AuthController` that authenticates with `AuthenticationManager` and saves the `SecurityContext` via `HttpSessionSecurityContextRepository` (no form login, no HTTP basic).
+  It then applies the `SessionAuthenticationStrategy` bean (new session id + new CSRF token). The password is checked before `EMAIL_NOT_VERIFIED`, so that code only reaches someone who knows the password.
+- The session principal is the **user id** as a string (`authentication.userId()` in `common/security/CurrentUser.kt`); Spring Session indexes `PRINCIPAL_NAME` by it.
 - CSRF: `HttpSessionCsrfTokenRepository` + `CsrfTokenRequestAttributeHandler` (plain token), header `X-XSRF-TOKEN`, exposed by `GET /api/v1/auth/csrf`.
 - 401/403 from Spring Security are written in the standard error JSON (custom `AuthenticationEntryPoint` / `AccessDeniedHandler`).
 - CORS: allowed origins from `fixbox.cors.allowed-origins`, credentials allowed, never `*`.
 - Invalidate other sessions after password change/reset with `FindByIndexNameSessionRepository`.
 - Tokens (verification, reset, invitation): `SecureRandom` 32 bytes, base64url; store SHA-256 only; never log them.
-- Rate limits (Bucket4j, in memory, per IP and per email where relevant): login 10/min, register 5/h, forgot/resend 5/h, invitation accept 20/h.
+- Rate limits (Bucket4j, in memory, per IP and per email where relevant): login 10/min, register 5/h, forgot/resend 5/h, invitation accept 20/h. `auth/RateLimiter` + `RateLimit` enum; the IP is `request.remoteAddr` (behind a proxy in prod this needs forwarded-header handling, see FIX-082/083).
 - Never log passwords, tokens, session ids, or storage credentials.
 
 ## 6. Configuration

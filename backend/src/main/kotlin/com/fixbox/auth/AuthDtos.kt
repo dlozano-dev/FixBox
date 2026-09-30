@@ -33,3 +33,10 @@ data class ResendVerificationRequest(
     @field:NotBlank @field:Email @field:Size(max = 255)
     val email: String,
 )
+
+data class LoginRequest(
+    @field:NotBlank @field:Size(max = 255)
+    val email: String,
+    @field:NotBlank @field:Size(max = 128)
+    val password: String,
+)

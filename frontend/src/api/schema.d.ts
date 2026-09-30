@@ -20,6 +20,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/register": {
         parameters: {
             query?: never;
@@ -80,6 +128,16 @@ export interface components {
         CsrfTokenResponse: {
             token: string;
         };
+        CurrentUser: {
+            avatar?: components["schemas"]["ImageUrls"] | null;
+            email: string;
+            emailVerified: boolean;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            language: "EN" | "ES";
+            username: string;
+        };
         /** @enum {string} */
         ErrorCode: "VALIDATION_ERROR" | "MALFORMED_REQUEST" | "INVALID_TOKEN" | "CURRENT_PASSWORD_INVALID" | "AUTHENTICATION_REQUIRED" | "INVALID_CREDENTIALS" | "EMAIL_NOT_VERIFIED" | "CSRF_INVALID" | "PROJECT_OWNER_REQUIRED" | "TASK_PARTICIPANT_REQUIRED" | "NOT_FOUND" | "PROJECT_NOT_FOUND" | "TASK_NOT_FOUND" | "TASK_ITEM_NOT_FOUND" | "EXPENSE_NOT_FOUND" | "MEMBER_NOT_FOUND" | "INVITATION_NOT_FOUND" | "USERNAME_TAKEN" | "EMAIL_TAKEN" | "INVITATION_EXPIRED" | "INVITATION_REVOKED" | "OWNER_CANNOT_LEAVE" | "TASK_COMPLETED" | "TASK_NOT_READY" | "TASK_INVALID_TRANSITION" | "IMAGE_UPLOAD_INVALID" | "RATE_LIMITED" | "INTERNAL_ERROR";
         ErrorResponse: {
@@ -91,6 +149,14 @@ export interface components {
             path: string;
             /** Format: date-time */
             timestamp: string;
+        };
+        ImageUrls: {
+            thumbUrl: string;
+            url: string;
+        };
+        LoginRequest: {
+            email: string;
+            password: string;
         };
         RegisterRequest: {
             /** Format: email */
@@ -134,6 +200,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CsrfTokenResponse"];
+                };
+            };
+        };
+    };
+    login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CurrentUser"];
+                };
+            };
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CurrentUser"];
                 };
             };
         };

@@ -3,13 +3,6 @@
 spring:
   application:
     name: fixbox
-  autoconfigure:
-    exclude:
-      # TODO(FIX-012): remove when V2__spring_session.sql adds the session tables.
-      # Until then sessions are plain in-memory servlet sessions.
-      - org.springframework.boot.session.jdbc.autoconfigure.JdbcSessionAutoConfiguration
-      # No generated default user (it logs a password); FIX-012 adds the real UserDetailsService.
-      - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   datasource:
     url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?serverTimezone=UTC&characterEncoding=UTF-8
     username: ${DB_USER}
@@ -39,11 +32,7 @@ server:
   servlet:
     session:
       timeout: 30d
-      cookie:
-        name: FIXBOX_SESSION
-        http-only: true
-        same-site: lax
-        secure: ${fixbox.cookie-secure}
+      # Cookie name/flags are set in SessionConfig (Spring Session's cookie serializer).
   error:
     include-stacktrace: never
     include-message: never
