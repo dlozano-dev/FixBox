@@ -1,0 +1,203 @@
+# FixBox — API Contract
+
+Read this when: adding/changing an endpoint or calling one from the frontend.
+Rules and permissions behind each endpoint are in `docs/domain.md`. The **generated OpenAPI file**
+(`frontend/src/api/openapi.json`) is the machine-readable version of this document; if they disagree, fix one of them in the same change.
+
+## 1. Conventions
+
+- Base path **`/api/v1`**. JSON everywhere. Resource bodies are returned directly (no `data` wrapper).
+- IDs are UUID strings. Instants are ISO-8601 UTC (`2026-10-04T08:00:00Z`). Plain dates are `YYYY-MM-DD`.
+- Money: JSON numbers with 2 decimals, EUR.
+- Updates use **PUT with the full editable object** (no PATCH, so "absent vs null" never matters). Small toggles have their own endpoint.
+- Mutations on a task or its items return the full `TaskDetail`, so the client can replace its cache in one step.
+- Pagination: `?page=0&size=20` (max 100) → `{ "items": [], "page": 0, "size": 20, "totalItems": 0, "totalPages": 0 }`.
+- Auth: session cookie `FIXBOX_SESSION` (HttpOnly, SameSite=Lax, Secure in production). Every endpoint requires a session except those marked 🌐.
+- CSRF: every non-GET request sends header `X-XSRF-TOKEN` with the token from `GET /auth/csrf`. Refetch the token after login/logout, and once on a `CSRF_INVALID` error.
+- Health: `GET /actuator/health` 🌐 (outside `/api/v1`).
+
+## 2. Errors
+
+```json
+{ "code": "VALIDATION_ERROR", "message": "Request validation failed",
+  "details": { "title": "must not be blank" }, "path": "/api/v1/projects/…/tasks", "timestamp": "2026-10-01T10:00:00Z" }
+```
+The frontend decides behavior by `code`, never by `message`. `details` is only filled for `VALIDATION_ERROR`.
+
+| Code | HTTP | When |
+|---|---|---|
+| VALIDATION_ERROR | 400 | Bean validation failed |
+| MALFORMED_REQUEST | 400 | Unreadable JSON, bad enum, bad UUID |
+| INVALID_TOKEN | 400 | Verification/reset token unknown, used or expired |
+| CURRENT_PASSWORD_INVALID | 400 | Change password with wrong current password |
+| AUTHENTICATION_REQUIRED | 401 | No/expired session |
+| INVALID_CREDENTIALS | 401 | Wrong email or password |
+| EMAIL_NOT_VERIFIED | 403 | Login before verification |
+| CSRF_INVALID | 403 | Missing/wrong CSRF token |
+| PROJECT_OWNER_REQUIRED | 403 | Member tried an owner-only action |
+| TASK_PARTICIPANT_REQUIRED | 403 | Start/stop/complete by a non-participant |
+| PROJECT_NOT_FOUND | 404 | Missing project **or caller is not a member** |
+| TASK_NOT_FOUND / TASK_ITEM_NOT_FOUND / EXPENSE_NOT_FOUND / MEMBER_NOT_FOUND / INVITATION_NOT_FOUND | 404 | |
+| USERNAME_TAKEN / EMAIL_TAKEN | 409 | Registration conflict |
+| INVITATION_EXPIRED / INVITATION_REVOKED | 422 | |
+| OWNER_CANNOT_LEAVE | 422 | Owner leaving the car or a task |
+| TASK_COMPLETED | 422 | Any change to a completed task |
+| TASK_NOT_READY | 422 | Scheduling a task that is not READY |
+| TASK_INVALID_TRANSITION | 422 | Any other illegal status change |
+| IMAGE_UPLOAD_INVALID | 422 | Uploaded object missing, too big, wrong type or wrong key |
+| RATE_LIMITED | 429 | Too many auth attempts |
+| INTERNAL_ERROR | 500 | Unexpected; no stack trace in body |
+
+Adding a code = add it to this table and to the backend `ErrorCode` enum in the same change.
+
+## 3. Shared shapes
+
+```ts
+ImageUrls   = { url: string; thumbUrl: string }            // presigned GET, valid 1 h
+UserRef     = { id: string; username: string; avatarThumbUrl: string | null }
+CurrentUser = { id; username; email; language: "EN"|"ES"; emailVerified: boolean; avatar: ImageUrls | null }
+UploadTarget = { storageKey; uploadUrl; thumbStorageKey; thumbUploadUrl; expiresAt }   // presigned PUT, valid 10 min
+ImageConfirm = { storageKey; thumbStorageKey; width: number; height: number }
+```
+
+## 4. Auth
+
+| Method & path | Body | Response |
+|---|---|---|
+| GET `/auth/csrf` 🌐 | – | `{ token }` |
+| POST `/auth/register` 🌐 | `{ username, email, password, language? }` | 201, sends verification email |
+| POST `/auth/verify-email` 🌐 | `{ token }` | 204 |
+| POST `/auth/resend-verification` 🌐 | `{ email }` | 204 always |
+| POST `/auth/login` 🌐 | `{ email, password }` | 200 `CurrentUser` + session cookie (session id rotated) |
+| POST `/auth/logout` | – | 204 |
+| GET `/auth/me` | – | 200 `CurrentUser` or 401 |
+| POST `/auth/forgot-password` 🌐 | `{ email }` | 204 always |
+| POST `/auth/reset-password` 🌐 | `{ token, newPassword }` | 204, other sessions invalidated |
+| POST `/auth/change-password` | `{ currentPassword, newPassword }` | 204, other sessions invalidated |
+
+Rate limited (per IP + per email): login, register, resend-verification, forgot-password, reset-password, invitation accept.
+
+## 5. Current user
+
+| Method & path | Body | Response |
+|---|---|---|
+| PUT `/users/me/settings` | `{ language }` | `CurrentUser` |
+| POST `/users/me/avatar/upload-url` | – | `UploadTarget` |
+| PUT `/users/me/avatar` | `ImageConfirm` | `CurrentUser` |
+| DELETE `/users/me/avatar` | – | 204 |
+
+## 6. Projects (cars)
+
+```ts
+ProjectInput = { brand; model; version?; year; powerHp?; displacementCc?; fuelType; chassis?; bodyType?;
+                 mileageKm?; colorHex?; initialCost?; notes? }
+ProjectSummary = { id; brand; model; version; year; colorHex; myRole: "OWNER"|"MEMBER";
+                   mainImage: ImageUrls | null; openTaskCount: number }
+ProjectDetail = ProjectInput & { id; myRole; owner: UserRef;
+                   images: { MAIN?: ImageUrls; EXTERIOR?: ImageUrls; INTERIOR?: ImageUrls; ENGINE?: ImageUrls };
+                   memberCount: number;
+                   taskCounts: { TODO: number; READY: number; SCHEDULED: number; IN_PROGRESS: number; COMPLETED: number };
+                   costSummary: { initialCost: number; expensesTotal: number; totalInvested: number };
+                   createdAt; updatedAt }
+```
+
+| Method & path | Who | Body | Response |
+|---|---|---|---|
+| GET `/projects` | any | – | `ProjectSummary[]` (all cars I own or joined, newest first) |
+| POST `/projects` | any | `ProjectInput` | 201 `ProjectDetail` |
+| GET `/projects/{projectId}` | member | – | `ProjectDetail` |
+| PUT `/projects/{projectId}` | owner | `ProjectInput` | `ProjectDetail` |
+| DELETE `/projects/{projectId}` | owner | – | 204 |
+
+### Images
+| Method & path | Who | Body | Response |
+|---|---|---|---|
+| POST `/projects/{projectId}/images/{slot}/upload-url` | owner | – | `UploadTarget` |
+| PUT `/projects/{projectId}/images/{slot}` | owner | `ImageConfirm` | `ImageUrls` |
+| DELETE `/projects/{projectId}/images/{slot}` | owner | – | 204 |
+
+Upload flow: get `UploadTarget` → browser PUTs both WebP files to the presigned URLs → confirm with PUT.
+The backend checks that the keys were issued for this project/slot, the objects exist, are `image/webp`, full ≤ 5 MB, thumb ≤ 1 MB.
+
+## 7. Members and invitations
+
+| Method & path | Who | Body | Response |
+|---|---|---|---|
+| GET `/projects/{projectId}/members` | member | – | `{ user: UserRef; role; joinedAt }[]` (owner first) |
+| DELETE `/projects/{projectId}/members/{userId}` | owner | – | 204 (target must be MEMBER) |
+| POST `/projects/{projectId}/leave` | member | – | 204 (`OWNER_CANNOT_LEAVE` for owner) |
+| GET `/projects/{projectId}/invitations` | owner | – | `{ id; createdAt; expiresAt }[]` active only |
+| POST `/projects/{projectId}/invitations` | owner | – | 201 `{ id; url; expiresAt }` (url shown only now) |
+| DELETE `/projects/{projectId}/invitations/{invitationId}` | owner | – | 204 (revoke) |
+| GET `/invitations/{token}` 🌐 | anyone | – | `{ project: { brand; model; year; mainImageThumbUrl }; owner: { username }; expiresAt; alreadyMember: boolean \| null }` |
+| POST `/invitations/{token}/accept` | any | – | `{ projectId }` (idempotent) |
+
+## 8. Tasks
+
+```ts
+TaskInput   = { category; title; description?; priority?; estimatedDurationMinutes? }
+TaskSummary = { id; projectId; category; title; priority; status; sortOrder;
+                itemCount; availableItemCount; participants: UserRef[];
+                scheduledStartAt: string | null; scheduledDurationMinutes: number | null }
+TaskItem    = { id; type: "PART"|"TOOL"; name; quantity; unitPrice; url; notes; available; sortOrder }
+TaskDetail  = TaskSummary & { description; estimatedDurationMinutes; items: TaskItem[];
+                estimatedPartsCost: number;
+                project: { id; brand; model; colorHex; myRole };
+                allowedActions: ("EDIT"|"DELETE"|"SCHEDULE"|"UNSCHEDULE"|"START"|"STOP"|"COMPLETE"|"JOIN"|"LEAVE")[];
+                createdBy: UserRef; createdAt; updatedAt }
+```
+`allowedActions` is computed by the backend for the current user; the UI shows buttons from it and never re-derives the rules.
+
+| Method & path | Who | Body | Response |
+|---|---|---|---|
+| GET `/projects/{projectId}/tasks?category=&status=&page=&size=` | member | – | `Page<TaskSummary>`; default excludes COMPLETED; `status` accepts a comma list; ordered by `category, sortOrder` (by `updatedAt desc` when only COMPLETED); default size 50 |
+| POST `/projects/{projectId}/tasks` | member | `TaskInput` | 201 `TaskDetail` |
+| PUT `/projects/{projectId}/tasks/order` | member | `{ category; taskIds: string[] }` (all tasks of that category) | 204 |
+| GET `/tasks/{taskId}` | member | – | `TaskDetail` |
+| PUT `/tasks/{taskId}` | member | `TaskInput` (changing category appends to the end) | `TaskDetail` |
+| DELETE `/tasks/{taskId}` | owner | – | 204 |
+
+### Items
+| Method & path | Who | Body | Response |
+|---|---|---|---|
+| POST `/tasks/{taskId}/items` | member | `{ type; name; quantity?; unitPrice?; url?; notes?; available? }` | 201 `TaskDetail` |
+| PUT `/task-items/{itemId}` | member | same as POST | `TaskDetail` |
+| PUT `/task-items/{itemId}/available` | member | `{ available: boolean }` | `TaskDetail` |
+| DELETE `/task-items/{itemId}` | member | – | `TaskDetail` |
+
+### Workflow and participants
+| Method & path | Who | Body | Response |
+|---|---|---|---|
+| POST `/tasks/{taskId}/schedule` | member | `{ startAt; durationMinutes }` (READY → SCHEDULED, or reschedule) | `TaskDetail` |
+| DELETE `/tasks/{taskId}/schedule` | member | – (SCHEDULED → READY) | `TaskDetail` |
+| POST `/tasks/{taskId}/start` | participant | – | `TaskDetail` |
+| POST `/tasks/{taskId}/stop` | participant | – | `TaskDetail` |
+| POST `/tasks/{taskId}/complete` | participant | – | `TaskDetail` |
+| POST `/tasks/{taskId}/participants/me` | member | – | `TaskDetail` |
+| DELETE `/tasks/{taskId}/participants/me` | member | – | `TaskDetail` |
+
+## 9. Calendar
+
+```ts
+CalendarEvent = { taskId; title; status; category; startAt; durationMinutes;
+                  project: { id; brand; model; colorHex } }
+```
+| Method & path | Who | Response |
+|---|---|---|
+| GET `/calendar?from=&to=` | any | `CalendarEvent[]` for all my cars |
+| GET `/projects/{projectId}/calendar?from=&to=` | member | `CalendarEvent[]` for one car |
+
+`from` and `to` are instants, `from < to`, range ≤ 62 days, else `VALIDATION_ERROR`. Returns tasks with a schedule whose start is in `[from, to)`.
+
+## 10. Expenses
+
+```ts
+ExpenseInput = { description; amount; expenseDate; notes?; taskId? }
+Expense      = ExpenseInput & { id; task: { id; title } | null; createdBy: UserRef; createdAt }
+```
+| Method & path | Who | Response |
+|---|---|---|
+| GET `/projects/{projectId}/expenses?page=&size=` | member | `Page<Expense>` ordered by `expenseDate desc, createdAt desc` |
+| POST `/projects/{projectId}/expenses` | owner | 201 `Expense` |
+| PUT `/expenses/{expenseId}` | owner | `Expense` |
+| DELETE `/expenses/{expenseId}` | owner | 204 |

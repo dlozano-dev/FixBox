@@ -1,0 +1,36 @@
+# FixBox — Decision Log
+
+Read this when: something in older notes or your own assumptions contradicts the docs, or before changing an architectural choice.
+Newest at the bottom. To change a decision, add a new entry that supersedes the old one; don't edit history.
+
+The 13 original planning documents ("Car Project Manager" steps 0–12) are **superseded** by `docs/`. They are not in this repo on purpose.
+
+| # | Date | Decision | Why |
+|---|---|---|---|
+| D-01 | 2026-09-30 | Product name **FixBox**; "project" in code = "car" in UI | Final name |
+| D-02 | 2026-09-30 | **MySQL 8.4** (not PostgreSQL) | Later docs converged on MySQL; both are fine |
+| D-03 | 2026-09-30 | API prefix **`/api/v1`** | Cheap now, protects the future iOS client |
+| D-04 | 2026-09-30 | **Server-side sessions** (Spring Session JDBC), HttpOnly cookie, no JWT/refresh tokens | Simplest secure option for web; token auth for mobile can be added later behind the same user model |
+| D-05 | 2026-09-30 | **BCrypt** via `DelegatingPasswordEncoder` | Built into Spring Security, can migrate algorithm later |
+| D-06 | 2026-09-30 | One **`task_items`** table with type PART/TOOL; **no personal tool inventory** in v1 | Same shape and behavior; inventory added complexity for little value |
+| D-07 | 2026-09-30 | READY is **computed** by the backend; no "mark ready" endpoint | Single source of truth for readiness |
+| D-08 | 2026-09-30 | **Any task participant** can start, stop and complete; owner is always a participant | Matches the product requirement that members complete tasks; step-2 owner-only rule dropped |
+| D-09 | 2026-09-30 | Schedule = `startAt + durationMinutes`, stored on the task row | No separate table needed for 0..1 schedule |
+| D-10 | 2026-09-30 | v1 includes expenses, category images, dark mode. **Comments, maintenance, public profiles, PWA, notifications, `.ics`** are backlog | Fit the timeline; category images and dark mode requested by David |
+| D-11 | 2026-09-30 | No Zustand/Redux; TanStack Query + local state | No global client state needed |
+| D-12 | 2026-09-30 | Frontend types **generated from OpenAPI** (openapi-typescript + openapi-fetch) | Frontend and backend can't drift |
+| D-13 | 2026-09-30 | UI kit: **Tailwind + shadcn/ui** | Owned source components, fast to build |
+| D-14 | 2026-09-30 | **Flat** task routes (`/tasks/{id}`, `/task-items/{id}`, `/expenses/{id}`) | Shorter URLs; access still checked through the parent project |
+| D-15 | 2026-09-30 | Flyway migrations in `backend/src/main/resources/db/migration` (no root `database/` folder) | Flyway default, one less config |
+| D-16 | 2026-09-30 | Backend packages **flat per feature** | Less boilerplate for a small app |
+| D-17 | 2026-09-30 | Main image **optional**, placeholder until uploaded | Upload needs the project id; avoids a two-step create |
+| D-18 | 2026-09-30 | Total invested = **initial cost + expenses**; part prices are an informational task estimate | Avoids double counting |
+| D-19 | 2026-09-30 | Browser crops and resizes to WebP **full + thumb**; backend only validates | Presigned direct upload means the backend never sees the bytes |
+| D-20 | 2026-09-30 | Live updates by **polling every 15 s** (TanStack Query) | Zero infrastructure; enough for 3 users |
+| D-21 | 2026-09-30 | Email in v1 (verification + reset). Local: **Mailpit**; prod: free SMTP tier | Required by auth flows |
+| D-22 | 2026-09-30 | **Hard delete** with DB cascades; no soft delete in v1 | Soft delete adds a filter to every query for no current need |
+| D-23 | 2026-09-30 | Updates via **PUT full object**; availability toggle has its own endpoint | Avoids PATCH null/absent ambiguity in Kotlin |
+| D-24 | 2026-09-30 | Images private, served with **presigned GET URLs**; local storage = **MinIO** | Same S3 code for local and R2; nothing public by accident |
+| D-25 | 2026-09-30 | CSRF token via `GET /auth/csrf` + `X-XSRF-TOKEN` header | Works across `app.` / `api.` subdomains |
+| D-26 | 2026-09-30 | Single currency **EUR**, no currency columns | Multi-currency is out of scope |
+| D-27 | 2026-09-30 | Invitation links reusable until expiry (7 days) or revoke | From the domain model |
