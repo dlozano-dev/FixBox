@@ -2,7 +2,7 @@
 
 Current phase: 1 — Foundation
 Current task: FIX-005 — CI.
-Status: TODO
+Status: IN_PROGRESS (waiting for first green run on GitHub)
 Last completed: FIX-004 — OpenAPI pipeline (2026-09-30)
 Next: FIX-005 — CI
 
@@ -25,10 +25,10 @@ Next: FIX-005 — CI
 - MinIO image no longer available on Docker Hub; removed from docker-compose. Pick another local S3-compatible storage in FIX-060 and update docs/infrastructure.md. `fixbox.storage.*` properties already exist.
 
 ## If a task is left IN_PROGRESS, record here:
-Completed: –
-Remaining: –
-Files changed: –
-Tests: –
-Next action: –
+Completed: `.github/workflows/ci.yml` (push + PR; jobs `backend`: JDK 21 Temurin, setup-gradle, `./gradlew test`, `exportOpenApi` + diff on openapi.json; `frontend`: Node lts/*, `npm ci`, `api:generate` + diff on schema.d.ts, lint, typecheck, test, build). `backend/gradlew` marked executable in git (was 100644 → would fail on Linux runners). All steps run locally with no diff.
+Remaining: push to GitHub and confirm both jobs are green (push from this session failed: GitHub auth). Default branch is `master`, not `main`; the workflow runs on every branch.
+Files changed: `.github/workflows/ci.yml`, `backend/gradlew` (mode only).
+Tests: backend `./gradlew test exportOpenApi` OK; frontend lint/typecheck/test (19)/build OK.
+Next action: David pushes `master`; if CI is green mark FIX-005 `[x]` and move on to FIX-010. If red, fix from the Actions log.
 
 Last updated: 2026-09-30

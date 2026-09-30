@@ -18,7 +18,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 - [x] **FIX-004 — OpenAPI pipeline.** → backend.md §8, frontend.md §3
   `OpenApiExportTest` + `exportOpenApi` Gradle task, `npm run api:generate`, `api/client.ts` (CSRF, credentials, ApiError), `queryKeys.ts`.
   Done: exported spec committed, generated `schema.d.ts` compiles, client unit-tested with a mocked fetch.
-- [ ] **FIX-005 — CI.** → infrastructure.md §5. Done: workflow green on `main`.
+- [~] **FIX-005 — CI.** → infrastructure.md §5. Done: workflow green on `main`.
 
 ## Phase 2 — Auth
 
