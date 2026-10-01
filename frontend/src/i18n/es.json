@@ -266,7 +266,8 @@
       "members_one": "{{count}} miembro",
       "members_other": "{{count}} miembros",
       "categories": "Categorías de tareas"
-    }
+    },
+    "calendar": "Calendario"
   },
   "tasks": {
     "category": {
@@ -441,6 +442,34 @@
       "title": "¿Completar «{{title}}»?",
       "description": "Una tarea completada ya no se puede editar ni reabrir.",
       "confirm": "Completar tarea"
+    }
+  },
+  "calendar": {
+    "view": {
+      "label": "Vista del calendario",
+      "month": "Mes",
+      "week": "Semana"
+    },
+    "previous": {
+      "month": "Mes anterior",
+      "week": "Semana anterior"
+    },
+    "next": {
+      "month": "Mes siguiente",
+      "week": "Semana siguiente"
+    },
+    "today": "Hoy",
+    "dayLabel_one": "{{date}}, {{count}} tarea",
+    "dayLabel_other": "{{date}}, {{count}} tareas",
+    "more_one": "+{{count}} más",
+    "more_other": "+{{count}} más",
+    "emptyDay": "Nada programado",
+    "upcoming": {
+      "title": "Próximas tareas",
+      "openCalendar": "Calendario",
+      "empty_one": "Nada programado para el próximo día.",
+      "empty_other": "Nada programado para los próximos {{count}} días.",
+      "error": "No se pudieron cargar las próximas tareas."
     }
   }
 }

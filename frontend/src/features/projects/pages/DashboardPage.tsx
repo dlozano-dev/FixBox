@@ -4,10 +4,11 @@ import { Link } from "react-router";
 import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
+import { UpcomingTasks } from "@/features/calendar/components/UpcomingTasks";
 import { ProjectCard } from "../components/ProjectCard";
 import { useProjects } from "../hooks";
 
-// "Upcoming" scheduled tasks are added in FIX-043.
+// My cars, then the tasks scheduled in the next 14 days.
 export default function DashboardPage() {
   const { t } = useTranslation();
   const projects = useProjects();
@@ -47,13 +48,16 @@ export default function DashboardPage() {
           </Button>
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {projects.data.map((project) => (
-            <li key={project.id}>
-              <ProjectCard project={project} />
-            </li>
-          ))}
-        </ul>
+        <div className="space-y-8">
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {projects.data.map((project) => (
+              <li key={project.id}>
+                <ProjectCard project={project} />
+              </li>
+            ))}
+          </ul>
+          <UpcomingTasks />
+        </div>
       )}
     </>
   );

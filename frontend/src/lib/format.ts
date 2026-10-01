@@ -23,3 +23,32 @@ export function formatDateTime(instant: string): string {
     minute: "2-digit",
   }).format(new Date(instant));
 }
+
+function dateFormat(options: Intl.DateTimeFormatOptions) {
+  return new Intl.DateTimeFormat(i18n.resolvedLanguage, options);
+}
+
+/** Start–end times of an event, e.g. "10:00 – 12:00". */
+export function formatTimeRange(start: Date, end: Date): string {
+  return dateFormat({ hour: "2-digit", minute: "2-digit" }).formatRange(start, end);
+}
+
+/** e.g. "October 2026". */
+export function formatMonthYear(date: Date): string {
+  return dateFormat({ month: "long", year: "numeric" }).format(date);
+}
+
+/** First and last day of a range, e.g. "Sep 28 – Oct 4, 2026". */
+export function formatDayRange(first: Date, last: Date): string {
+  return dateFormat({ month: "short", day: "numeric", year: "numeric" }).formatRange(first, last);
+}
+
+/** e.g. "Mon". */
+export function formatWeekdayShort(date: Date): string {
+  return dateFormat({ weekday: "short" }).format(date);
+}
+
+/** e.g. "Monday, October 5". */
+export function formatDayLong(date: Date): string {
+  return dateFormat({ weekday: "long", month: "long", day: "numeric" }).format(date);
+}

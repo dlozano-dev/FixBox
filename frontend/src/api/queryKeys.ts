@@ -12,4 +12,7 @@ export const queryKeys = {
   /** Prefix of every calendar range. */
   calendars: () => ["calendar"] as const,
   calendar: (from: string, to: string) => ["calendar", from, to] as const,
+  /** One car's calendar; under the same prefix so task mutations refresh it too. */
+  projectCalendar: (projectId: string, from: string, to: string) =>
+    ["calendar", from, to, projectId] as const,
 };

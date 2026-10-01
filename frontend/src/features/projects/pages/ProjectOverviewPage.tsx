@@ -1,4 +1,4 @@
-import { Cog, Pencil, Sofa, Users, Wrench, type LucideIcon } from "lucide-react";
+import { CalendarDays, Cog, Pencil, Sofa, Users, Wrench, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import type { components } from "@/api/schema";
@@ -44,14 +44,22 @@ export default function ProjectOverviewPage() {
             {[car.year, car.version].filter(Boolean).join(" · ")}
           </p>
         </div>
-        {car.myRole === "OWNER" ? (
-          <Button asChild variant="outline">
-            <Link to={`/projects/${projectId}/edit`}>
-              <Pencil aria-hidden />
-              {t("projects.edit")}
+        <div className="flex shrink-0 gap-2">
+          <Button asChild variant="outline" className="w-11 px-0 sm:w-auto sm:px-3">
+            <Link to={`/projects/${projectId}/calendar`}>
+              <CalendarDays aria-hidden />
+              <span className="sr-only sm:not-sr-only">{t("projects.calendar")}</span>
             </Link>
           </Button>
-        ) : null}
+          {car.myRole === "OWNER" ? (
+            <Button asChild variant="outline">
+              <Link to={`/projects/${projectId}/edit`}>
+                <Pencil aria-hidden />
+                {t("projects.edit")}
+              </Link>
+            </Button>
+          ) : null}
+        </div>
       </header>
 
       <CarImagePlaceholder className="rounded-2xl border" />

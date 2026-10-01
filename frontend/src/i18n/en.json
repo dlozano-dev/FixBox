@@ -266,7 +266,8 @@
       "members_one": "{{count}} member",
       "members_other": "{{count}} members",
       "categories": "Task categories"
-    }
+    },
+    "calendar": "Calendar"
   },
   "tasks": {
     "category": {
@@ -441,6 +442,34 @@
       "title": "Complete “{{title}}”?",
       "description": "A completed task can't be edited or reopened anymore.",
       "confirm": "Complete task"
+    }
+  },
+  "calendar": {
+    "view": {
+      "label": "Calendar view",
+      "month": "Month",
+      "week": "Week"
+    },
+    "previous": {
+      "month": "Previous month",
+      "week": "Previous week"
+    },
+    "next": {
+      "month": "Next month",
+      "week": "Next week"
+    },
+    "today": "Today",
+    "dayLabel_one": "{{date}}, {{count}} task",
+    "dayLabel_other": "{{date}}, {{count}} tasks",
+    "more_one": "+{{count}} more",
+    "more_other": "+{{count}} more",
+    "emptyDay": "Nothing scheduled",
+    "upcoming": {
+      "title": "Upcoming",
+      "openCalendar": "Calendar",
+      "empty_one": "Nothing scheduled for the next {{count}} day.",
+      "empty_other": "Nothing scheduled for the next {{count}} days.",
+      "error": "Couldn't load the upcoming tasks."
     }
   }
 }
