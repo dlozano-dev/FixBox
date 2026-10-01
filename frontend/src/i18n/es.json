@@ -15,7 +15,8 @@
     "backHome": "Volver al inicio",
     "cancel": "Cancelar",
     "optional": "Opcional",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "notifications": "Notificaciones"
   },
   "errors": {
     "generic": {
@@ -36,7 +37,11 @@
       "VALIDATION_ERROR": "Revisa los campos marcados.",
       "CURRENT_PASSWORD_INVALID": "La contraseña actual no es correcta.",
       "PROJECT_NOT_FOUND": "Este coche no existe o no eres miembro.",
-      "PROJECT_OWNER_REQUIRED": "Solo el propietario del coche puede hacer esto."
+      "PROJECT_OWNER_REQUIRED": "Solo el propietario del coche puede hacer esto.",
+      "TASK_NOT_FOUND": "Esta tarea no existe o no eres miembro de su coche.",
+      "TASK_ITEM_NOT_FOUND": "Este elemento ya no existe.",
+      "TASK_COMPLETED": "Esta tarea está completada y no se puede cambiar.",
+      "OWNER_CANNOT_LEAVE": "El propietario del coche participa siempre en sus tareas."
     }
   },
   "auth": {
@@ -282,16 +287,21 @@
       "title": "Título",
       "priority": "Prioridad",
       "estimate": "Estimación (min)",
-      "description": "Descripción"
+      "description": "Descripción",
+      "category": "Categoría"
     },
     "placeholders": {
-      "title": "p. ej. Cambiar pastillas de freno delanteras"
+      "title": "p. ej. Cambiar pastillas de freno delanteras",
+      "description": "Añade notas, pasos o lo que sea útil…"
     },
     "validation": {
       "required": "Este campo es obligatorio.",
       "tooLong": "Es demasiado largo.",
       "invalid": "Revisa este valor.",
-      "estimate": "Introduce minutos enteros, de 1 a 10080 (una semana)."
+      "estimate": "Introduce minutos enteros, de 1 a 10080 (una semana).",
+      "quantity": "Introduce un número mayor que 0, con hasta 2 decimales.",
+      "money": "Introduce un importe como 12,50.",
+      "url": "Introduce un enlace que empiece por http:// o https://."
     },
     "filter": {
       "label": "Filtrar por estado",
@@ -319,6 +329,80 @@
       "title": "Nueva tarea",
       "description": "Se añade al final de {{category}}.",
       "submit": "Añadir tarea"
+    },
+    "detail": {
+      "details": "Datos de la tarea",
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "saveError": "No se han podido guardar los cambios. Se mantienen aquí; edita de nuevo para reintentar.",
+      "missing": "Falta: {{names}}",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min"
+    },
+    "notFound": {
+      "title": "Tarea no encontrada",
+      "description": "Esta tarea no existe o no eres miembro de su coche."
+    },
+    "items": {
+      "section": {
+        "PART": "Piezas",
+        "TOOL": "Herramientas"
+      },
+      "empty": {
+        "PART": "Aún no hace falta ninguna pieza.",
+        "TOOL": "Aún no hace falta ninguna herramienta."
+      },
+      "addButton": {
+        "PART": "Añadir pieza",
+        "TOOL": "Añadir herramienta"
+      },
+      "addTitle": {
+        "PART": "Nueva pieza",
+        "TOOL": "Nueva herramienta"
+      },
+      "editTitle": {
+        "PART": "Editar pieza",
+        "TOOL": "Editar herramienta"
+      },
+      "sheetDescription": "Márcala como disponible cuando la tengas.",
+      "type": {
+        "PART": "Pieza",
+        "TOOL": "Herramienta"
+      },
+      "fields": {
+        "name": "Nombre",
+        "quantity": "Cantidad",
+        "unitPrice": "Precio unitario (€)",
+        "url": "Enlace",
+        "notes": "Notas",
+        "type": "Tipo",
+        "available": "Disponible"
+      },
+      "quantity": "× {{value}}",
+      "each": "{{price}} c/u",
+      "availableLabel": "{{name}} disponible",
+      "edit": "Editar «{{name}}»",
+      "add": "Añadir",
+      "save": "Guardar",
+      "delete": "Eliminar",
+      "confirmDelete": "Pulsa otra vez para eliminar",
+      "estimatedCost": "Coste estimado de piezas",
+      "toggleError": "No se ha podido actualizar el elemento."
+    },
+    "participants": {
+      "title": "Participantes",
+      "join": "Unirme",
+      "leave": "Salir",
+      "you": "{{name}} (tú)",
+      "empty": "Todavía no se ha unido nadie.",
+      "joinError": "No te has podido unir a la tarea.",
+      "leaveError": "No has podido salir de la tarea."
+    },
+    "delete": {
+      "button": "Eliminar tarea",
+      "title": "¿Eliminar «{{title}}»?",
+      "description": "La tarea y sus piezas y herramientas se eliminan para todos. No se puede deshacer.",
+      "confirm": "Eliminar tarea"
     }
   }
 }

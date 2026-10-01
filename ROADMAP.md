@@ -41,7 +41,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 - [x] **FIX-031 — Items + readiness.** `TaskWorkflow.kt` with unit tests for every transition in domain.md §9; item endpoints; recalculation in the same transaction.
 - [x] **FIX-032 — Participants.** Join/leave, owner cannot leave, removal on member leave (hook ready for FIX-051).
 - [x] **FIX-033 — Frontend task list.** Category tabs, task cards, status filter incl. Completed, drag or up/down reorder, create task sheet.
-- [ ] **FIX-034 — Frontend task detail.** Inline autosave, items checklist (optimistic), add/edit/delete item sheet, "Missing: …" reason, estimated parts cost, participants join/leave, action buttons from `allowedActions`.
+- [x] **FIX-034 — Frontend task detail.** Inline autosave, items checklist (optimistic), add/edit/delete item sheet, "Missing: …" reason, estimated parts cost, participants join/leave, action buttons from `allowedActions`.
 
 ## Phase 5 — Scheduling and calendar
 

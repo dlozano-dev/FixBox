@@ -42,7 +42,7 @@ Inside a feature create only the folders it needs (`pages/`, `components/`, `hoo
 - Components never call `fetch` or the client directly. Each feature exposes hooks: `useProject(id)`, `useTask(id)`, `useToggleItem()`…
 - Query keys are centralized in `api/queryKeys.ts`, e.g. `["projects"]`, `["projects", id]`, `["projects", id, "tasks", filters]`, `["tasks", taskId]`, `["calendar", from, to]`.
 - Task/item mutations return `TaskDetail`: `setQueryData(["tasks", id])` with the response, then invalidate the task list and project detail.
-- **Optimistic updates** only for: item availability toggle, join/leave task. Roll back on error with a toast.
+- **Optimistic updates** only for: item availability toggle, join/leave task (`useToggleTaskItem`, `useSetParticipation`). Roll back on error with a toast (`useToast()` from `components/ui/toast.tsx`, provider in `app/providers.tsx`). While several run at once only the last response is stored.
 - **Live updates**: `refetchInterval: 15_000` on the project detail, task list and task detail queries, `refetchIntervalInBackground: false`, plus refetch on window focus.
 - On `AUTHENTICATION_REQUIRED` anywhere → clear the query cache and go to `/login?next=<current path>`. Implemented in `app/queryClient.ts` (Query/MutationCache `onError` → `setSessionUser(null)`) + `features/auth/ProtectedRoute.tsx`; `?next=` only accepts same-app paths (`safeNextPath`).
 - Session state is the `queryKeys.me()` query (`useMe`: `CurrentUser` or `null`, never retried). Login/logout go through `setSessionUser`, which drops every other cached query. The user's saved language is applied when `me` loads.
@@ -62,7 +62,7 @@ Auth tokens are never stored in JS; the session cookie is HttpOnly.
 ## 5. Forms and validation
 
 Zod schemas mirror the backend constraints for UX only; the backend stays authoritative. Map `VALIDATION_ERROR.details` onto form fields.
-Inline edits on the task page autosave with a 600 ms debounce and show a subtle "Saved" state; failed saves show an error and keep the input.
+Inline edits on the task page autosave with a 600 ms debounce and show a subtle "Saved" state; failed saves show an error and keep the input. Invalid values are not sent; leaving the page within the debounce still saves (`TaskInlineFields`).
 
 ## 6. Design system
 

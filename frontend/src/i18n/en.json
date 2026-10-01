@@ -15,7 +15,8 @@
     "backHome": "Back to home",
     "cancel": "Cancel",
     "optional": "Optional",
-    "close": "Close"
+    "close": "Close",
+    "notifications": "Notifications"
   },
   "errors": {
     "generic": {
@@ -36,7 +37,11 @@
       "VALIDATION_ERROR": "Please check the highlighted fields.",
       "CURRENT_PASSWORD_INVALID": "Your current password is wrong.",
       "PROJECT_NOT_FOUND": "This car doesn't exist or you're not a member.",
-      "PROJECT_OWNER_REQUIRED": "Only the car's owner can do this."
+      "PROJECT_OWNER_REQUIRED": "Only the car's owner can do this.",
+      "TASK_NOT_FOUND": "This task doesn't exist or you're not a member of its car.",
+      "TASK_ITEM_NOT_FOUND": "This item doesn't exist anymore.",
+      "TASK_COMPLETED": "This task is completed and can't be changed.",
+      "OWNER_CANNOT_LEAVE": "The car's owner always takes part in its tasks."
     }
   },
   "auth": {
@@ -282,16 +287,21 @@
       "title": "Title",
       "priority": "Priority",
       "estimate": "Estimate (min)",
-      "description": "Description"
+      "description": "Description",
+      "category": "Category"
     },
     "placeholders": {
-      "title": "e.g. Replace front brake pads"
+      "title": "e.g. Replace front brake pads",
+      "description": "Add notes, steps or anything useful…"
     },
     "validation": {
       "required": "This field is required.",
       "tooLong": "This is too long.",
       "invalid": "Check this value.",
-      "estimate": "Enter whole minutes, from 1 to 10080 (one week)."
+      "estimate": "Enter whole minutes, from 1 to 10080 (one week).",
+      "quantity": "Enter a number above 0, with up to 2 decimals.",
+      "money": "Enter an amount like 12.50.",
+      "url": "Enter a link starting with http:// or https://."
     },
     "filter": {
       "label": "Filter by status",
@@ -319,6 +329,80 @@
       "title": "New task",
       "description": "It's added at the end of {{category}}.",
       "submit": "Add task"
+    },
+    "detail": {
+      "details": "Task details",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "saveError": "Couldn't save your changes. They're kept here; edit again to retry.",
+      "missing": "Missing: {{names}}",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min"
+    },
+    "notFound": {
+      "title": "Task not found",
+      "description": "This task doesn't exist or you're not a member of its car."
+    },
+    "items": {
+      "section": {
+        "PART": "Parts",
+        "TOOL": "Tools"
+      },
+      "empty": {
+        "PART": "No parts needed yet.",
+        "TOOL": "No tools needed yet."
+      },
+      "addButton": {
+        "PART": "Add part",
+        "TOOL": "Add tool"
+      },
+      "addTitle": {
+        "PART": "New part",
+        "TOOL": "New tool"
+      },
+      "editTitle": {
+        "PART": "Edit part",
+        "TOOL": "Edit tool"
+      },
+      "sheetDescription": "Tick it as available once you have it.",
+      "type": {
+        "PART": "Part",
+        "TOOL": "Tool"
+      },
+      "fields": {
+        "name": "Name",
+        "quantity": "Quantity",
+        "unitPrice": "Unit price (€)",
+        "url": "Link",
+        "notes": "Notes",
+        "type": "Type",
+        "available": "Available"
+      },
+      "quantity": "× {{value}}",
+      "each": "{{price}} each",
+      "availableLabel": "{{name}} available",
+      "edit": "Edit “{{name}}”",
+      "add": "Add",
+      "save": "Save",
+      "delete": "Delete",
+      "confirmDelete": "Tap again to delete",
+      "estimatedCost": "Estimated parts cost",
+      "toggleError": "Couldn't update the item."
+    },
+    "participants": {
+      "title": "Participants",
+      "join": "Join",
+      "leave": "Leave",
+      "you": "{{name}} (you)",
+      "empty": "Nobody has joined yet.",
+      "joinError": "Couldn't join the task.",
+      "leaveError": "Couldn't leave the task."
+    },
+    "delete": {
+      "button": "Delete task",
+      "title": "Delete “{{title}}”?",
+      "description": "The task and its parts and tools are deleted for everyone. This can't be undone.",
+      "confirm": "Delete task"
     }
   }
 }

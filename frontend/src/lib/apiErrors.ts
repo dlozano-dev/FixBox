@@ -13,6 +13,10 @@ const CODES_WITH_MESSAGE: ErrorCode[] = [
   "PROJECT_NOT_FOUND",
   "PROJECT_OWNER_REQUIRED",
   "VALIDATION_ERROR",
+  "TASK_NOT_FOUND",
+  "TASK_ITEM_NOT_FOUND",
+  "TASK_COMPLETED",
+  "OWNER_CANNOT_LEAVE",
 ];
 
 export function errorMessageKey(error: unknown): string {

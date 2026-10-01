@@ -67,3 +67,166 @@ export function useReorderTasks(projectId: string) {
       queryClient.invalidateQueries({ queryKey: queryKeys.projectTaskLists(projectId) }),
   });
 }
+
+export type TaskItem = Schemas["TaskItem"];
+export type TaskItemInput = Schemas["TaskItemInput"];
+export type TaskItemType = TaskItem["type"];
+export type TaskAction = TaskDetail["allowedActions"][number];
+type UserRef = Schemas["UserRef"];
+
+export function useTask(taskId: string) {
+  return useQuery({
+    queryKey: queryKeys.task(taskId),
+    queryFn: () => unwrap(api.GET("/api/v1/tasks/{taskId}", { params: { path: { taskId } } })),
+  });
+}
+
+/**
+ * Every task/item mutation answers with the fresh `TaskDetail` (frontend.md §3): store it, then
+ * refresh the car's detail (task counts) and its task lists.
+ */
+function useStoreTaskDetail() {
+  const queryClient = useQueryClient();
+  return (task: TaskDetail) => {
+    queryClient.setQueryData(queryKeys.task(task.id), task);
+    void queryClient.invalidateQueries({ queryKey: queryKeys.project(task.projectId) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.projects(), exact: true });
+  };
+}
+
+/** Saves the inline edits of a task (full `TaskInput`; changing category appends to the end). */
+export function useUpdateTask(taskId: string) {
+  const store = useStoreTaskDetail();
+  return useMutation({
+    mutationFn: (body: TaskInput) =>
+      unwrap(api.PUT("/api/v1/tasks/{taskId}", { params: { path: { taskId } }, body })),
+    onSuccess: store,
+  });
+}
+
+export function useDeleteTask(taskId: string, projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      unwrap(api.DELETE("/api/v1/tasks/{taskId}", { params: { path: { taskId } } })),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: queryKeys.task(taskId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.project(projectId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.projects(), exact: true });
+    },
+  });
+}
+
+export function useAddTaskItem(taskId: string) {
+  const store = useStoreTaskDetail();
+  return useMutation({
+    mutationFn: (body: TaskItemInput) =>
+      unwrap(api.POST("/api/v1/tasks/{taskId}/items", { params: { path: { taskId } }, body })),
+    onSuccess: store,
+  });
+}
+
+export function useUpdateTaskItem() {
+  const store = useStoreTaskDetail();
+  return useMutation({
+    mutationFn: ({ itemId, body }: { itemId: string; body: TaskItemInput }) =>
+      unwrap(api.PUT("/api/v1/task-items/{itemId}", { params: { path: { itemId } }, body })),
+    onSuccess: store,
+  });
+}
+
+export function useDeleteTaskItem() {
+  const store = useStoreTaskDetail();
+  return useMutation({
+    mutationFn: (itemId: string) =>
+      unwrap(api.DELETE("/api/v1/task-items/{itemId}", { params: { path: { itemId } } })),
+    onSuccess: store,
+  });
+}
+
+/**
+ * Optimistically patches the cached task, runs `mutationFn`, rolls back on error. While several of
+ * these run at once only the last response is stored, so a fast second tick isn't undone by the
+ * first answer.
+ */
+function useOptimisticTaskMutation<T>(
+  taskId: string,
+  kind: string,
+  mutationFn: (variables: T) => Promise<TaskDetail>,
+  patch: (task: TaskDetail, variables: T) => TaskDetail,
+) {
+  const queryClient = useQueryClient();
+  const store = useStoreTaskDetail();
+  const mutationKey = ["tasks", taskId, kind];
+  const key = queryKeys.task(taskId);
+  return useMutation({
+    mutationKey,
+    mutationFn,
+    onMutate: async (variables: T) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<TaskDetail>(key);
+      if (previous) queryClient.setQueryData(key, patch(previous, variables));
+      return { previous };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+    },
+    onSuccess: (task) => {
+      if (queryClient.isMutating({ mutationKey }) === 1) store(task);
+    },
+    onSettled: () => {
+      if (queryClient.isMutating({ mutationKey }) === 1) {
+        void queryClient.invalidateQueries({ queryKey: key });
+      }
+    },
+  });
+}
+
+/** Ticks an item as available or not; the checkbox flips at once (frontend.md §3). */
+export function useToggleTaskItem(taskId: string) {
+  return useOptimisticTaskMutation(
+    taskId,
+    "toggle-item",
+    ({ itemId, available }: { itemId: string; available: boolean }) =>
+      unwrap(
+        api.PUT("/api/v1/task-items/{itemId}/available", {
+          params: { path: { itemId } },
+          body: { available },
+        }),
+      ),
+    // Only the checkbox and the counter; the status is the backend's to recalculate.
+    (task, { itemId, available }) => {
+      const items = task.items.map((item) => (item.id === itemId ? { ...item, available } : item));
+      return {
+        ...task,
+        items,
+        availableItemCount: items.filter((item) => item.available).length,
+      };
+    },
+  );
+}
+
+/** Joins (`true`) or leaves (`false`) the task as `me`; the participant list changes at once. */
+export function useSetParticipation(taskId: string, me: UserRef) {
+  return useOptimisticTaskMutation(
+    taskId,
+    "participation",
+    (join: boolean) => {
+      const options = { params: { path: { taskId } } };
+      return unwrap(
+        join
+          ? api.POST("/api/v1/tasks/{taskId}/participants/me", options)
+          : api.DELETE("/api/v1/tasks/{taskId}/participants/me", options),
+      );
+    },
+    (task, join) => ({
+      ...task,
+      participants: join
+        ? [...task.participants.filter((user) => user.id !== me.id), me]
+        : task.participants.filter((user) => user.id !== me.id),
+      allowedActions: task.allowedActions.map((action) =>
+        action === "JOIN" && join ? "LEAVE" : action === "LEAVE" && !join ? "JOIN" : action,
+      ),
+    }),
+  );
+}
