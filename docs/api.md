@@ -136,6 +136,9 @@ The backend checks that the keys were issued for this project/slot, the objects 
 | GET `/invitations/{token}` 🌐 | anyone | – | `{ project: { brand; model; year; mainImageThumbUrl }; owner: { username }; expiresAt; alreadyMember: boolean \| null }` |
 | POST `/invitations/{token}/accept` | any | – | `{ projectId }` (idempotent) |
 
+Preview and accept: unknown token → `INVITATION_NOT_FOUND`, revoked → `INVITATION_REVOKED` (before expired), expired → `INVITATION_EXPIRED`; accept is rate limited (20/h per IP). Revoke is idempotent; an id from another car → `INVITATION_NOT_FOUND` (D-48).
+Generated TS: `InvitationSummary`, `CreatedInvitation`, `InvitationPreview` (`InvitationProject`, `InvitationOwner`), `AcceptedInvitation`.
+
 ## 8. Tasks
 
 ```ts

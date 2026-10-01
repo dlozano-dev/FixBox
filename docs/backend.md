@@ -62,7 +62,7 @@ Every service method touching a project-owned resource first resolves the resour
 - CORS: allowed origins from `fixbox.cors.allowed-origins`, credentials allowed, never `*`.
 - Invalidate other sessions after password change/reset with `FindByIndexNameSessionRepository` (`auth/SessionInvalidator`, called by the controller after the password transaction commits; the caller's own session is kept).
 - Tokens (verification, reset, invitation): `SecureRandom` 32 bytes, base64url; store SHA-256 only; never log them.
-- Rate limits (Bucket4j, in memory, per IP and per email where relevant): login 10/min, register 5/h, forgot/resend 5/h, reset-password 5/h per IP (D-34), invitation accept 20/h. `auth/RateLimiter` + `RateLimit` enum; the IP is `request.remoteAddr` (behind a proxy in prod this needs forwarded-header handling, see FIX-082/083).
+- Rate limits (Bucket4j, in memory, per IP and per email where relevant): login 10/min, register 5/h, forgot/resend 5/h, reset-password 5/h per IP (D-34), invitation accept 20/h per IP (D-48). `auth/RateLimiter` + `RateLimit` enum; the IP is `request.remoteAddr` (behind a proxy in prod this needs forwarded-header handling, see FIX-082/083).
 - Never log passwords, tokens, session ids, or storage credentials.
 
 ## 6. Configuration
