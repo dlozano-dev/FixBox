@@ -184,6 +184,8 @@ Body = `TaskItemInput`. Validation (D-40): name required ≤ 200 (trimmed); `qua
 | POST `/tasks/{taskId}/participants/me` | member | – | `TaskDetail` |
 | DELETE `/tasks/{taskId}/participants/me` | member | – | `TaskDetail` |
 
+Workflow (D-44): `POST /schedule` body is `ScheduleTaskRequest { startAt; durationMinutes }`, both required (missing or unreadable → `MALFORMED_REQUEST`), `durationMinutes` 15..1440 (`VALIDATION_ERROR`), past dates allowed. Schedule only from READY or SCHEDULED (reschedule replaces it); TODO → `TASK_NOT_READY`; unschedule only from SCHEDULED; start from READY/SCHEDULED; stop/complete from IN_PROGRESS; anything else → `TASK_INVALID_TRANSITION`. Checks run in this order: member (`TASK_NOT_FOUND`), completed (`TASK_COMPLETED`), participant for start/stop/complete (`TASK_PARTICIPANT_REQUIRED`), then the transition. Every transition bumps the task's `updatedAt`.
+
 Join/leave (D-41): both idempotent (joining again or leaving a task you are not in is a success); the owner leaving → `OWNER_CANNOT_LEAVE`; a COMPLETED task → `TASK_COMPLETED`; neither bumps the task's `updatedAt`. Non-members get `TASK_NOT_FOUND`.
 
 ## 9. Calendar

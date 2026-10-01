@@ -28,10 +28,11 @@ import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
 import java.time.Clock
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 /**
  * Demo data for local development (docs/database.md §5). Runs only when `users` is empty.
- * Later tasks extend it with tasks, items, schedules and expenses.
+ * FIX-070 extends it with expenses.
  */
 @Component
 @Profile("local")
@@ -94,7 +95,8 @@ class DevDataSeeder(
         )
         members.save(ProjectMemberEntity(projectId = civic.id, userId = friend.id, role = ProjectRole.MEMBER, joinedAt = now))
 
-        // TODO(FIX-040): IN_PROGRESS / COMPLETED tasks and schedules this week.
+        // Schedules this week go through TaskWorkflow, like the workflow endpoints (domain.md §9 §10).
+        val today = now.truncatedTo(ChronoUnit.DAYS)
         task(e280, TaskCategory.EXTERIOR, "Fix rust on the rear wheel arches", demo, now, TaskPriority.HIGH).withItems(
             now,
             Item(TaskItemType.PART, "Rust converter", available = true, unitPrice = "14.95"),
@@ -104,13 +106,22 @@ class DevDataSeeder(
         task(e280, TaskCategory.EXTERIOR, "Polish the headlights", demo, now, TaskPriority.LOW).withItems(
             now,
             Item(TaskItemType.PART, "Headlight restoration kit", available = true, unitPrice = "24.99"),
-        )
+        ).scheduled(today.plus(1, ChronoUnit.DAYS).plus(16, ChronoUnit.HOURS), 60)
         task(e280, TaskCategory.INTERIOR, "Repair the driver seat bolster", demo, now)
         task(e280, TaskCategory.ENGINE, "Replace the spark plugs", demo, now, estimatedDurationMinutes = 90).withItems(
             now,
             Item(TaskItemType.PART, "Spark plug", available = true, quantity = "6", unitPrice = "8.25"),
             Item(TaskItemType.TOOL, "Spark plug socket 16 mm", available = true),
-        )
+        ).scheduled(today.plus(3, ChronoUnit.DAYS).plus(9, ChronoUnit.HOURS), 90)
+        task(e280, TaskCategory.ENGINE, "Change the engine oil", demo, now, estimatedDurationMinutes = 60).withItems(
+            now,
+            Item(TaskItemType.PART, "Engine oil 5W-40 (litre)", available = true, quantity = "8", unitPrice = "7.90"),
+            Item(TaskItemType.PART, "Oil filter", available = true, unitPrice = "11.40"),
+        ).also {
+            TaskWorkflow.start(it)
+            TaskWorkflow.complete(it)
+            tasks.save(it)
+        }
         task(civic, TaskCategory.ENGINE, "Change the timing belt", friend, now, TaskPriority.HIGH, 240).withItems(
             now,
             Item(TaskItemType.PART, "Timing belt kit", available = true, unitPrice = "89.90"),
@@ -118,6 +129,11 @@ class DevDataSeeder(
             Item(TaskItemType.TOOL, "Torque wrench", available = true),
         )
         task(civic, TaskCategory.INTERIOR, "Replace the gear knob", demo, now, TaskPriority.LOW)
+            .scheduled(today.plus(10, ChronoUnit.HOURS), 30)
+            .also {
+                TaskWorkflow.start(it)
+                tasks.save(it)
+            }
 
         log.info("Seeded demo data: users {}, {}; cars {}, {}", demo.username, friend.username, e280.model, civic.model)
         return true
@@ -184,6 +200,11 @@ class DevDataSeeder(
             )
         }
         TaskWorkflow.recalculate(this, list.map { it.available })
+        return tasks.save(this)
+    }
+
+    private fun TaskEntity.scheduled(startAt: Instant, durationMinutes: Int): TaskEntity {
+        TaskWorkflow.schedule(this, startAt, durationMinutes)
         return tasks.save(this)
     }
 

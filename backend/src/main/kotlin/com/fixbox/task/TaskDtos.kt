@@ -61,6 +61,16 @@ data class TaskItemAvailabilityRequest(
     val available: Boolean,
 )
 
+/** Body of `POST /tasks/{taskId}/schedule`: schedule or reschedule; past dates are allowed (domain.md §10). */
+data class ScheduleTaskRequest(
+    val startAt: Instant,
+    @field:Min(MIN_SCHEDULE_DURATION_MINUTES) @field:Max(MAX_SCHEDULE_DURATION_MINUTES)
+    val durationMinutes: Int,
+)
+
+const val MIN_SCHEDULE_DURATION_MINUTES = 15L
+const val MAX_SCHEDULE_DURATION_MINUTES = 1440L
+
 data class TaskSummary(
     val id: UUID,
     val projectId: UUID,

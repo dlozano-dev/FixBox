@@ -97,8 +97,14 @@ class DevDataSeederTest : IntegrationTest() {
             all.filter { it.status == TaskStatus.TODO }.map { it.title }.toSet(),
             "tasks with a missing item are TODO",
         )
-        assertTrue(all.all { it.status == TaskStatus.TODO || it.status == TaskStatus.READY })
-        assertEquals(9, items.count())
+        assertEquals(TaskStatus.entries.toSet(), all.map { it.status }.toSet(), "every status is covered")
+        assertEquals(
+            setOf("Polish the headlights", "Replace the spark plugs", "Replace the gear knob"),
+            all.filter { it.scheduledStartAt != null }.map { it.title }.toSet(),
+            "a few schedules this week",
+        )
+        assertEquals(TaskStatus.IN_PROGRESS, all.single { it.title == "Replace the gear knob" }.status)
+        assertEquals(11, items.count())
         val owned = participants.findWithUsers(all.map { it.id }).groupBy({ it.taskId }, { it.user.id })
         assertTrue(all.all { demo.id in owned[it.id].orEmpty() }, "the owner participates in every task")
         val timingBelt = all.single { it.createdBy == friend.id }

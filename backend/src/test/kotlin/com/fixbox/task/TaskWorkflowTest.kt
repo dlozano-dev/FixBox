@@ -21,7 +21,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Readiness, item recalculation and `allowedActions` (domain.md §9 §11 §13). */
+/** Readiness, item recalculation, workflow transitions and `allowedActions` (domain.md §9 §10 §11 §13, D-44). */
 class TaskWorkflowTest {
 
     @Test
@@ -103,22 +103,117 @@ class TaskWorkflowTest {
         assertEquals(ErrorCode.TASK_COMPLETED, error.code)
     }
 
-    private fun recalculated(status: TaskStatus, availability: List<Boolean>, scheduled: Boolean = false): TaskEntity {
-        val task = TaskEntity(
-            projectId = UUID.randomUUID(),
-            category = TaskCategory.ENGINE,
-            title = "Task",
-            status = status,
-            sortOrder = 0,
-            scheduledStartAt = if (scheduled) START_AT else null,
-            scheduledDurationMinutes = if (scheduled) 60 else null,
-            createdBy = UUID.randomUUID(),
-            createdAt = START_AT,
-            updatedAt = START_AT,
-        )
-        TaskWorkflow.recalculate(task, availability)
-        return task
+    @Test
+    fun `schedule moves READY to SCHEDULED and reschedules a SCHEDULED task`() {
+        val later = START_AT.plusSeconds(3600)
+        val scheduled = task(TaskStatus.READY).apply { TaskWorkflow.schedule(this, START_AT, 90) }
+        assertEquals(TaskStatus.SCHEDULED, scheduled.status)
+        assertEquals(START_AT, scheduled.scheduledStartAt)
+        assertEquals(90, scheduled.scheduledDurationMinutes)
+
+        TaskWorkflow.schedule(scheduled, later, 30)
+        assertEquals(TaskStatus.SCHEDULED, scheduled.status)
+        assertEquals(later, scheduled.scheduledStartAt)
+        assertEquals(30, scheduled.scheduledDurationMinutes)
     }
+
+    @Test
+    fun `schedule rejects TODO as not ready, IN_PROGRESS as invalid and COMPLETED`() {
+        assertRejected(ErrorCode.TASK_NOT_READY, TaskStatus.TODO) { TaskWorkflow.schedule(it, START_AT, 60) }
+        assertRejected(ErrorCode.TASK_INVALID_TRANSITION, TaskStatus.IN_PROGRESS, scheduled = true) {
+            TaskWorkflow.schedule(it, START_AT.plusSeconds(60), 30)
+        }
+        assertRejected(ErrorCode.TASK_COMPLETED, TaskStatus.COMPLETED) { TaskWorkflow.schedule(it, START_AT, 60) }
+    }
+
+    @Test
+    fun `unschedule moves SCHEDULED to READY and deletes the schedule`() {
+        val task = task(TaskStatus.SCHEDULED, scheduled = true).apply { TaskWorkflow.unschedule(this) }
+        assertEquals(TaskStatus.READY, task.status)
+        assertUnscheduled(task)
+
+        for (from in listOf(TaskStatus.TODO, TaskStatus.READY, TaskStatus.IN_PROGRESS)) {
+            assertRejected(ErrorCode.TASK_INVALID_TRANSITION, from) { TaskWorkflow.unschedule(it) }
+        }
+        assertRejected(ErrorCode.TASK_COMPLETED, TaskStatus.COMPLETED) { TaskWorkflow.unschedule(it) }
+    }
+
+    @Test
+    fun `start moves READY and SCHEDULED to IN_PROGRESS and keeps the schedule`() {
+        val fromReady = task(TaskStatus.READY).apply { TaskWorkflow.start(this) }
+        assertEquals(TaskStatus.IN_PROGRESS, fromReady.status)
+        assertUnscheduled(fromReady)
+
+        val fromScheduled = task(TaskStatus.SCHEDULED, scheduled = true).apply { TaskWorkflow.start(this) }
+        assertEquals(TaskStatus.IN_PROGRESS, fromScheduled.status)
+        assertEquals(START_AT, fromScheduled.scheduledStartAt)
+        assertEquals(60, fromScheduled.scheduledDurationMinutes)
+
+        for (from in listOf(TaskStatus.TODO, TaskStatus.IN_PROGRESS)) {
+            assertRejected(ErrorCode.TASK_INVALID_TRANSITION, from) { TaskWorkflow.start(it) }
+        }
+        assertRejected(ErrorCode.TASK_COMPLETED, TaskStatus.COMPLETED) { TaskWorkflow.start(it) }
+    }
+
+    @Test
+    fun `stop recalculates TODO or READY and deletes the schedule`() {
+        val ready = task(TaskStatus.IN_PROGRESS, scheduled = true).apply { TaskWorkflow.stop(this, listOf(true)) }
+        assertEquals(TaskStatus.READY, ready.status)
+        assertUnscheduled(ready)
+
+        val todo = task(TaskStatus.IN_PROGRESS, scheduled = true).apply { TaskWorkflow.stop(this, listOf(true, false)) }
+        assertEquals(TaskStatus.TODO, todo.status)
+        assertUnscheduled(todo)
+
+        assertEquals(TaskStatus.READY, task(TaskStatus.IN_PROGRESS).apply { TaskWorkflow.stop(this, emptyList()) }.status)
+
+        for (from in listOf(TaskStatus.TODO, TaskStatus.READY, TaskStatus.SCHEDULED)) {
+            assertRejected(ErrorCode.TASK_INVALID_TRANSITION, from) { TaskWorkflow.stop(it, emptyList()) }
+        }
+        assertRejected(ErrorCode.TASK_COMPLETED, TaskStatus.COMPLETED) { TaskWorkflow.stop(it, emptyList()) }
+    }
+
+    @Test
+    fun `complete moves IN_PROGRESS to COMPLETED and clears the schedule`() {
+        val task = task(TaskStatus.IN_PROGRESS, scheduled = true).apply { TaskWorkflow.complete(this) }
+        assertEquals(TaskStatus.COMPLETED, task.status)
+        assertUnscheduled(task)
+
+        for (from in listOf(TaskStatus.TODO, TaskStatus.READY, TaskStatus.SCHEDULED)) {
+            assertRejected(ErrorCode.TASK_INVALID_TRANSITION, from) { TaskWorkflow.complete(it) }
+        }
+        assertRejected(ErrorCode.TASK_COMPLETED, TaskStatus.COMPLETED) { TaskWorkflow.complete(it) }
+    }
+
+    /** The task is left exactly as it was when a transition is rejected. */
+    private fun assertRejected(code: ErrorCode, from: TaskStatus, scheduled: Boolean = false, transition: (TaskEntity) -> Unit) {
+        val task = task(from, scheduled)
+        val error = assertFailsWith<ApiException> { transition(task) }
+        assertEquals(code, error.code, "from $from")
+        assertEquals(from, task.status)
+        assertEquals(if (scheduled) START_AT else null, task.scheduledStartAt)
+    }
+
+    private fun assertUnscheduled(task: TaskEntity) {
+        assertNull(task.scheduledStartAt)
+        assertNull(task.scheduledDurationMinutes)
+    }
+
+    private fun recalculated(status: TaskStatus, availability: List<Boolean>, scheduled: Boolean = false): TaskEntity =
+        task(status, scheduled).apply { TaskWorkflow.recalculate(this, availability) }
+
+    private fun task(status: TaskStatus, scheduled: Boolean = false) = TaskEntity(
+        projectId = UUID.randomUUID(),
+        category = TaskCategory.ENGINE,
+        title = "Task",
+        status = status,
+        sortOrder = 0,
+        scheduledStartAt = if (scheduled) START_AT else null,
+        scheduledDurationMinutes = if (scheduled) 60 else null,
+        createdBy = UUID.randomUUID(),
+        createdAt = START_AT,
+        updatedAt = START_AT,
+    )
 
     private companion object {
         val START_AT: Instant = Instant.parse("2026-10-04T08:00:00Z")

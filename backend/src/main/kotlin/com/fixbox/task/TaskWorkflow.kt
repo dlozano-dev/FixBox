@@ -3,11 +3,14 @@ package com.fixbox.task
 import com.fixbox.common.error.ApiException
 import com.fixbox.common.error.ErrorCode
 import com.fixbox.project.ProjectRole
+import java.time.Instant
 
 /**
  * The task status machine (domain.md §9) and what a user may do with a task (domain.md §13).
  * Services call these functions and nothing else decides a status.
- * Readiness, item recalculation and `allowedActions` live here; FIX-040 adds the workflow transitions.
+ * Readiness, item recalculation, the workflow transitions and `allowedActions` live here.
+ * Transitions mutate the entity and throw `TASK_COMPLETED` on a completed task, `TASK_NOT_READY` when scheduling
+ * a TODO task and `TASK_INVALID_TRANSITION` for anything else the machine does not allow (D-44).
  */
 object TaskWorkflow {
 
@@ -28,12 +31,61 @@ object TaskWorkflow {
             TaskStatus.TODO, TaskStatus.READY -> task.status = if (ready) TaskStatus.READY else TaskStatus.TODO
             TaskStatus.SCHEDULED -> if (!ready) {
                 task.status = TaskStatus.TODO
-                task.scheduledStartAt = null
-                task.scheduledDurationMinutes = null
+                clearSchedule(task)
             }
             TaskStatus.IN_PROGRESS -> Unit
             TaskStatus.COMPLETED -> throw ApiException(ErrorCode.TASK_COMPLETED)
         }
+    }
+
+    /** READY → SCHEDULED, or reschedule a SCHEDULED task (the schedule is replaced, no history; domain.md §10). */
+    fun schedule(task: TaskEntity, startAt: Instant, durationMinutes: Int) {
+        when (task.status) {
+            TaskStatus.READY, TaskStatus.SCHEDULED -> Unit
+            TaskStatus.TODO -> throw ApiException(ErrorCode.TASK_NOT_READY)
+            TaskStatus.IN_PROGRESS -> throw ApiException(ErrorCode.TASK_INVALID_TRANSITION)
+            TaskStatus.COMPLETED -> throw ApiException(ErrorCode.TASK_COMPLETED)
+        }
+        task.status = TaskStatus.SCHEDULED
+        task.scheduledStartAt = startAt
+        task.scheduledDurationMinutes = durationMinutes
+    }
+
+    /** SCHEDULED → READY, schedule deleted. */
+    fun unschedule(task: TaskEntity) {
+        requireStatus(task, TaskStatus.SCHEDULED)
+        task.status = TaskStatus.READY
+        clearSchedule(task)
+    }
+
+    /** READY | SCHEDULED → IN_PROGRESS; an existing schedule is kept. */
+    fun start(task: TaskEntity) {
+        requireStatus(task, TaskStatus.READY, TaskStatus.SCHEDULED)
+        task.status = TaskStatus.IN_PROGRESS
+    }
+
+    /** IN_PROGRESS → TODO or READY from the items, schedule deleted. [itemAvailability] = the task's items. */
+    fun stop(task: TaskEntity, itemAvailability: Collection<Boolean>) {
+        requireStatus(task, TaskStatus.IN_PROGRESS)
+        task.status = if (isReady(itemAvailability)) TaskStatus.READY else TaskStatus.TODO
+        clearSchedule(task)
+    }
+
+    /** IN_PROGRESS → COMPLETED (terminal), schedule cleared. */
+    fun complete(task: TaskEntity) {
+        requireStatus(task, TaskStatus.IN_PROGRESS)
+        task.status = TaskStatus.COMPLETED
+        clearSchedule(task)
+    }
+
+    private fun requireStatus(task: TaskEntity, vararg from: TaskStatus) {
+        if (task.status == TaskStatus.COMPLETED) throw ApiException(ErrorCode.TASK_COMPLETED)
+        if (task.status !in from) throw ApiException(ErrorCode.TASK_INVALID_TRANSITION)
+    }
+
+    private fun clearSchedule(task: TaskEntity) {
+        task.scheduledStartAt = null
+        task.scheduledDurationMinutes = null
     }
 
     fun allowedActions(status: TaskStatus, role: ProjectRole, isParticipant: Boolean): List<TaskAction> {
