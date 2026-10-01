@@ -6,6 +6,7 @@ import com.fixbox.project.ProjectRepository
 import com.fixbox.project.ProjectRole
 import com.fixbox.support.Browser
 import com.fixbox.task.TaskCategory
+import com.fixbox.task.TaskItemRepository
 import com.fixbox.task.TaskParticipantRepository
 import com.fixbox.task.TaskRepository
 import com.fixbox.task.TaskStatus
@@ -40,6 +41,9 @@ class DevDataSeederTest : IntegrationTest() {
     private lateinit var tasks: TaskRepository
 
     @Autowired
+    private lateinit var items: TaskItemRepository
+
+    @Autowired
     private lateinit var participants: TaskParticipantRepository
 
     @Autowired
@@ -51,7 +55,7 @@ class DevDataSeederTest : IntegrationTest() {
     @Autowired
     private lateinit var jdbc: JdbcTemplate
 
-    private val seeder by lazy { DevDataSeeder(users, projects, members, tasks, participants, passwordEncoder, clock) }
+    private val seeder by lazy { DevDataSeeder(users, projects, members, tasks, items, participants, passwordEncoder, clock) }
 
     @BeforeEach
     @AfterEach
@@ -88,7 +92,13 @@ class DevDataSeederTest : IntegrationTest() {
         val all = tasks.findAll()
         assertEquals(setOf(e280.id, civic.id), all.map { it.projectId }.toSet())
         assertEquals(TaskCategory.entries.toSet(), all.filter { it.projectId == e280.id }.map { it.category }.toSet())
-        assertTrue(all.all { it.status == TaskStatus.READY })
+        assertEquals(
+            setOf("Fix rust on the rear wheel arches", "Change the timing belt"),
+            all.filter { it.status == TaskStatus.TODO }.map { it.title }.toSet(),
+            "tasks with a missing item are TODO",
+        )
+        assertTrue(all.all { it.status == TaskStatus.TODO || it.status == TaskStatus.READY })
+        assertEquals(9, items.count())
         val owned = participants.findWithUsers(all.map { it.id }).groupBy({ it.taskId }, { it.user.id })
         assertTrue(all.all { demo.id in owned[it.id].orEmpty() }, "the owner participates in every task")
         val timingBelt = all.single { it.createdBy == friend.id }

@@ -387,7 +387,7 @@ class TaskApiTest : IntegrationTest() {
         tasks.save(task)
     }
 
-    /** Items get their endpoints in FIX-031; insert them directly. */
+    /** Inserted directly so these tests do not depend on the item endpoints (TaskItemApiTest covers those). */
     private fun addItem(
         taskId: UUID,
         available: Boolean,

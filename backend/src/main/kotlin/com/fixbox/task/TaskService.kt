@@ -124,20 +124,20 @@ class TaskService(
     }
 
     /** Non-members get TASK_NOT_FOUND, like for a missing task, so the task's existence is not revealed (D-39). */
-    private fun loadForMember(taskId: UUID, userId: UUID): Pair<TaskEntity, ProjectMemberEntity> {
+    internal fun loadForMember(taskId: UUID, userId: UUID): Pair<TaskEntity, ProjectMemberEntity> {
         val task = tasks.findById(taskId).orElse(null)
         val membership = task?.let { access.findMember(it.projectId, userId) }
             ?: throw ApiException(ErrorCode.TASK_NOT_FOUND)
         return task to membership
     }
 
-    private fun loadProject(projectId: UUID): ProjectEntity =
+    internal fun loadProject(projectId: UUID): ProjectEntity =
         projects.findById(projectId).orElseThrow { ApiException(ErrorCode.PROJECT_NOT_FOUND) }
 
     private fun nextSortOrder(projectId: UUID, category: TaskCategory): Int =
         (tasks.findMaxSortOrder(projectId, category) ?: -1) + 1
 
-    private fun detail(task: TaskEntity, project: ProjectEntity, membership: ProjectMemberEntity): TaskDetail {
+    internal fun detail(task: TaskEntity, project: ProjectEntity, membership: ProjectMemberEntity): TaskDetail {
         val people = participants.findWithUsers(listOf(task.id)).map { it.user }
         val creator = users.findById(task.createdBy).orElseThrow { IllegalStateException("Creator of ${task.id} missing") }
         val isParticipant = people.any { it.id == membership.userId }

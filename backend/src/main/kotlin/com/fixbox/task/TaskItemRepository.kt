@@ -10,6 +10,9 @@ interface TaskItemRepository : JpaRepository<TaskItemEntity, UUID> {
     @Query("select i from TaskItemEntity i where i.taskId = :taskId order by i.type, i.sortOrder, i.createdAt")
     fun findForTask(taskId: UUID): List<TaskItemEntity>
 
+    @Query("select max(i.sortOrder) from TaskItemEntity i where i.taskId = :taskId and i.type = :type")
+    fun findMaxSortOrder(taskId: UUID, type: TaskItemType): Int?
+
     /** Item and available-item counts per task, for list rows. Tasks without items are left out. */
     @Query(
         """select new com.fixbox.task.ItemCounts(i.taskId, count(i), sum(case when i.available = true then 1L else 0L end))

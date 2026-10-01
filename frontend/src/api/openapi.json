@@ -238,7 +238,7 @@
         "tags" : [ "project-controller" ]
       },
       "post" : {
-        "operationId" : "create",
+        "operationId" : "create_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -266,7 +266,7 @@
     },
     "/api/v1/projects/{projectId}" : {
       "delete" : {
-        "operationId" : "delete_1",
+        "operationId" : "delete_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "projectId",
@@ -309,7 +309,7 @@
         "tags" : [ "project-controller" ]
       },
       "put" : {
-        "operationId" : "update_1",
+        "operationId" : "update_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "projectId",
@@ -411,7 +411,7 @@
         "tags" : [ "task-controller" ]
       },
       "post" : {
-        "operationId" : "create_1",
+        "operationId" : "create_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "projectId",
@@ -474,6 +474,105 @@
           }
         },
         "tags" : [ "task-controller" ]
+      }
+    },
+    "/api/v1/task-items/{itemId}" : {
+      "delete" : {
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "task-item-controller" ]
+      },
+      "put" : {
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TaskItemInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "task-item-controller" ]
+      }
+    },
+    "/api/v1/task-items/{itemId}/available" : {
+      "put" : {
+        "operationId" : "setAvailable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TaskItemAvailabilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "task-item-controller" ]
       }
     },
     "/api/v1/tasks/{taskId}" : {
@@ -554,6 +653,43 @@
           }
         },
         "tags" : [ "task-controller" ]
+      }
+    },
+    "/api/v1/tasks/{taskId}/items" : {
+      "post" : {
+        "operationId" : "create",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "taskId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TaskItemInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskDetail"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "task-item-controller" ]
       }
     },
     "/api/v1/users/me/settings" : {
@@ -1231,6 +1367,52 @@
           }
         },
         "required" : [ "available", "id", "name", "quantity", "sortOrder", "type" ]
+      },
+      "TaskItemAvailabilityRequest" : {
+        "type" : "object",
+        "properties" : {
+          "available" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "available" ]
+      },
+      "TaskItemInput" : {
+        "type" : "object",
+        "properties" : {
+          "available" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "notes" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 5000,
+            "minLength" : 0
+          },
+          "quantity" : {
+            "type" : [ "number", "null" ],
+            "exclusiveMinimum" : 0
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PART", "TOOL" ]
+          },
+          "unitPrice" : {
+            "type" : [ "number", "null" ],
+            "minimum" : 0
+          },
+          "url" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2048,
+            "minLength" : 0,
+            "pattern" : "^\\s*$|^\\s*(?i:https?)://\\S+\\s*$"
+          }
+        },
+        "required" : [ "name", "type" ]
       },
       "TaskProject" : {
         "type" : "object",

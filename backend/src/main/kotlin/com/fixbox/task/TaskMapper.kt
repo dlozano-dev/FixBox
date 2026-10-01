@@ -82,3 +82,13 @@ fun TaskEntity.updateFrom(input: TaskInput) {
     priority = input.priority ?: TaskPriority.MEDIUM
     estimatedDurationMinutes = input.estimatedDurationMinutes
 }
+
+/** Copies the editable fields of the (already validated) input; type changes and `sortOrder` are handled by the service. */
+fun TaskItemEntity.updateFrom(input: TaskItemInput) {
+    name = input.name.trim()
+    quantity = input.quantity ?: BigDecimal.ONE
+    unitPrice = input.unitPrice
+    url = input.url?.trim()?.ifEmpty { null }
+    notes = input.notes?.trim()?.ifEmpty { null }
+    available = input.available ?: false
+}

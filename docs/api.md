@@ -171,6 +171,8 @@ Routes addressed by `/tasks/{taskId}` answer `TASK_NOT_FOUND` to non-members, li
 | PUT `/task-items/{itemId}/available` | member | `{ available: boolean }` | `TaskDetail` |
 | DELETE `/task-items/{itemId}` | member | – | `TaskDetail` |
 
+Body = `TaskItemInput`. Validation (D-40): name required ≤ 200 (trimmed); `quantity` > 0 with ≤ 2 decimals (missing → 1); `unitPrice` ≥ 0 with ≤ 2 decimals; `url` http/https only, ≤ 2048; `notes` ≤ 5000; blank optional strings → null. `PUT` is the full object: missing `available` → false, missing `unitPrice`/`url`/`notes` → null. New items go to the end of their type; changing `type` appends to the end of the new type. Every item change recalculates the task status (domain.md §9) and bumps the task's `updatedAt`. Items of a COMPLETED task → `TASK_COMPLETED`. `/task-items/{itemId}` routes answer `TASK_ITEM_NOT_FOUND` to non-members. `{ available }` is required on the toggle (missing → `MALFORMED_REQUEST`).
+
 ### Workflow and participants
 | Method & path | Who | Body | Response |
 |---|---|---|---|

@@ -3,10 +3,12 @@
 Current phase: 4 — Tasks
 Current task: —
 Status: IDLE
-Last completed: FIX-030 — Tasks API (2026-10-01)
-Next: FIX-031 — Items + readiness
+Last completed: FIX-031 — Items + readiness (2026-10-01)
+Next: FIX-032 — Participants
 
 ## Notes for the next session
+- Items (FIX-031): `TaskItemController` + `TaskItemService` (POST `/tasks/{id}/items`, PUT `/task-items/{id}`, PUT `/task-items/{id}/available`, DELETE `/task-items/{id}`; all return `TaskDetail`). `TaskWorkflow.recalculate(task, itemAvailability)` mutates the entity (TODO↔READY, SCHEDULED→TODO clears the schedule, IN_PROGRESS unchanged, COMPLETED throws `TASK_COMPLETED`); the service calls it after `items.findForTask` (that query flushes the pending item change) and bumps `task.updatedAt`. `TaskService.loadForMember`, `loadProject`, `detail` are now `internal` so other task services reuse them (FIX-032 participants can do the same). `TaskItemRepository.findMaxSortOrder(taskId, type)`; `TaskItemEntity.updateFrom(TaskItemInput)` in `TaskMapper.kt`. D-40 has the item validation/normalization rules. Generated TS: `TaskItemInput`, `TaskItemAvailabilityRequest`.
+- Seeder now has 9 items: E280 rust and Civic timing belt are TODO (one missing part each), the rest READY; `DevDataSeeder` constructor gained `items`. FIX-040 adds IN_PROGRESS/COMPLETED and schedules. 93 backend tests.
 - Tasks (FIX-030): `V4__tasks_items_participants.sql` creates all three tables (plus CHECKs incl. the schedule invariant). Package `task/`: entities with plain UUID FKs, `TaskRepository` (`findForList` CASE-orders categories in enum order, `findForListByUpdatedAt` for only-COMPLETED, `findMaxSortOrder`, `countByStatus`, `countOpenByProject`), `TaskItemRepository` (`findForTask` = PART then TOOL by sortOrder, `countByTask`), `TaskParticipantRepository.findWithUsers`. `TaskWorkflow` (object) has `isReady`, `initialStatus`, `allowedActions(status, role, isParticipant)`; FIX-031 adds recalculation there, FIX-040 the transitions. `TaskService.loadForMember` gives non-members TASK_NOT_FOUND (D-39); `detail()` builds `TaskDetail` (reuse it for item/workflow responses). `ProjectAccess.findMember` added. `ApiException` now takes optional `details` (used for reorder `taskIds`). `common/web/PageResponse` + `Page.toPageResponse(items)`. `ProjectDetail.taskCounts` / `openTaskCount` are real now.
 - D-39: reorder takes exactly the open tasks of the category; description ≤ 5000; estimate 1..10080; size ≤ 100.
 - Generated TS: `TaskInput`, `TaskSummary`, `TaskDetail`, `TaskItem`, `TaskProject`, `ReorderTasksRequest`, `PageResponseTaskSummary`; enums inline (`TaskCategory` etc. are string unions in the schemas). openapi-fetch sends `status` as repeated params, which Spring accepts.

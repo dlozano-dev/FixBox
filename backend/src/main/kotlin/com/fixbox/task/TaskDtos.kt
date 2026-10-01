@@ -2,9 +2,12 @@ package com.fixbox.task
 
 import com.fixbox.project.ProjectRole
 import com.fixbox.user.UserRef
+import jakarta.validation.constraints.DecimalMin
+import jakarta.validation.constraints.Digits
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import java.math.BigDecimal
 import java.time.Instant
@@ -31,6 +34,31 @@ const val MAX_ESTIMATED_DURATION_MINUTES = 10080L
 data class ReorderTasksRequest(
     val category: TaskCategory,
     val taskIds: List<UUID>,
+)
+
+/**
+ * Create/update body of a task item (full object, docs/api.md §8). Strings are trimmed and blank optional strings
+ * become null; a missing `quantity` is 1 and a missing `available` is false, on PUT too (D-40).
+ */
+data class TaskItemInput(
+    val type: TaskItemType,
+    @field:NotBlank @field:Size(max = 200)
+    val name: String,
+    @field:DecimalMin(value = "0", inclusive = false) @field:Digits(integer = 8, fraction = 2)
+    val quantity: BigDecimal? = null,
+    @field:DecimalMin("0") @field:Digits(integer = 10, fraction = 2)
+    val unitPrice: BigDecimal? = null,
+    @field:Size(max = 2048)
+    @field:Pattern(regexp = "^\\s*$|^\\s*(?i:https?)://\\S+\\s*$", message = "must be an http or https URL")
+    val url: String? = null,
+    @field:Size(max = DESCRIPTION_MAX_LENGTH)
+    val notes: String? = null,
+    val available: Boolean? = null,
+)
+
+/** Body of `PUT /task-items/{itemId}/available`. */
+data class TaskItemAvailabilityRequest(
+    val available: Boolean,
 )
 
 data class TaskSummary(

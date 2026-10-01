@@ -8,6 +8,9 @@ import com.fixbox.project.ProjectRepository
 import com.fixbox.project.ProjectRole
 import com.fixbox.task.TaskCategory
 import com.fixbox.task.TaskEntity
+import com.fixbox.task.TaskItemEntity
+import com.fixbox.task.TaskItemRepository
+import com.fixbox.task.TaskItemType
 import com.fixbox.task.TaskParticipantEntity
 import com.fixbox.task.TaskParticipantRepository
 import com.fixbox.task.TaskPriority
@@ -22,6 +25,7 @@ import org.springframework.context.annotation.Profile
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
 import java.time.Clock
 import java.time.Instant
 
@@ -36,6 +40,7 @@ class DevDataSeeder(
     private val projects: ProjectRepository,
     private val members: ProjectMemberRepository,
     private val tasks: TaskRepository,
+    private val items: TaskItemRepository,
     private val participants: TaskParticipantRepository,
     private val passwordEncoder: PasswordEncoder,
     private val clock: Clock,
@@ -89,12 +94,29 @@ class DevDataSeeder(
         )
         members.save(ProjectMemberEntity(projectId = civic.id, userId = friend.id, role = ProjectRole.MEMBER, joinedAt = now))
 
-        // TODO(FIX-031/FIX-040): items, every status and schedules this week. For now all tasks are READY (no items).
-        task(e280, TaskCategory.EXTERIOR, "Fix rust on the rear wheel arches", demo, now, TaskPriority.HIGH)
-        task(e280, TaskCategory.EXTERIOR, "Polish the headlights", demo, now, TaskPriority.LOW)
+        // TODO(FIX-040): IN_PROGRESS / COMPLETED tasks and schedules this week.
+        task(e280, TaskCategory.EXTERIOR, "Fix rust on the rear wheel arches", demo, now, TaskPriority.HIGH).withItems(
+            now,
+            Item(TaskItemType.PART, "Rust converter", available = true, unitPrice = "14.95"),
+            Item(TaskItemType.PART, "Body filler", available = false, unitPrice = "12.50"),
+            Item(TaskItemType.TOOL, "Angle grinder", available = true),
+        )
+        task(e280, TaskCategory.EXTERIOR, "Polish the headlights", demo, now, TaskPriority.LOW).withItems(
+            now,
+            Item(TaskItemType.PART, "Headlight restoration kit", available = true, unitPrice = "24.99"),
+        )
         task(e280, TaskCategory.INTERIOR, "Repair the driver seat bolster", demo, now)
-        task(e280, TaskCategory.ENGINE, "Replace the spark plugs", demo, now, estimatedDurationMinutes = 90)
-        task(civic, TaskCategory.ENGINE, "Change the timing belt", friend, now, TaskPriority.HIGH, 240)
+        task(e280, TaskCategory.ENGINE, "Replace the spark plugs", demo, now, estimatedDurationMinutes = 90).withItems(
+            now,
+            Item(TaskItemType.PART, "Spark plug", available = true, quantity = "6", unitPrice = "8.25"),
+            Item(TaskItemType.TOOL, "Spark plug socket 16 mm", available = true),
+        )
+        task(civic, TaskCategory.ENGINE, "Change the timing belt", friend, now, TaskPriority.HIGH, 240).withItems(
+            now,
+            Item(TaskItemType.PART, "Timing belt kit", available = true, unitPrice = "89.90"),
+            Item(TaskItemType.PART, "Water pump", available = false, unitPrice = "45.00"),
+            Item(TaskItemType.TOOL, "Torque wrench", available = true),
+        )
         task(civic, TaskCategory.INTERIOR, "Replace the gear knob", demo, now, TaskPriority.LOW)
 
         log.info("Seeded demo data: users {}, {}; cars {}, {}", demo.username, friend.username, e280.model, civic.model)
@@ -142,6 +164,36 @@ class DevDataSeeder(
         }
         return task
     }
+
+    /** Adds the items in order and recalculates the status, like the item endpoints do (domain.md §9). */
+    private fun TaskEntity.withItems(now: Instant, vararg list: Item): TaskEntity {
+        val sortOrders = mutableMapOf<TaskItemType, Int>()
+        for (item in list) {
+            items.save(
+                TaskItemEntity(
+                    taskId = id,
+                    type = item.type,
+                    name = item.name,
+                    quantity = BigDecimal(item.quantity),
+                    unitPrice = item.unitPrice?.let(::BigDecimal),
+                    available = item.available,
+                    sortOrder = sortOrders.merge(item.type, 0) { old, _ -> old + 1 }!!,
+                    createdAt = now,
+                    updatedAt = now,
+                ),
+            )
+        }
+        TaskWorkflow.recalculate(this, list.map { it.available })
+        return tasks.save(this)
+    }
+
+    private class Item(
+        val type: TaskItemType,
+        val name: String,
+        val available: Boolean,
+        val quantity: String = "1",
+        val unitPrice: String? = null,
+    )
 
     private fun car(project: ProjectEntity): ProjectEntity {
         projects.save(project)
