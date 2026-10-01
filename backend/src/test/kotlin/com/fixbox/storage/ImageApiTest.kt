@@ -149,7 +149,7 @@ class ImageApiTest : IntegrationTest() {
         upload(big, thumb = ByteArray(1024 * 1024 + 1))
         browser.put(slotPath(ImageSlot.EXTERIOR), confirm(big)).andExpectError(422, "IMAGE_UPLOAD_INVALID")
 
-        browser.put(slotPath(ImageSlot.EXTERIOR), confirm(target, width = 2049)).andExpectError(400, "VALIDATION_ERROR")
+        browser.put(slotPath(ImageSlot.EXTERIOR), confirm(target, width = 3841)).andExpectError(400, "VALIDATION_ERROR")
         browser.post("/api/v1/projects/${car.id}/images/WHEELS/upload-url").andExpectError(400, "MALFORMED_REQUEST")
         assertEquals(0, projectImages.count())
     }

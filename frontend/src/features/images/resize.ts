@@ -1,6 +1,7 @@
 /** Image sizes from docs/frontend.md §7: longest side and WebP quality of each uploaded file. */
-export const FULL = { maxSide: 2048, quality: 0.85 } as const;
-export const THUMB = { maxSide: 512, quality: 0.8 } as const;
+// D-56: full up to UHD (3840 px), thumb sharp on 3× phone screens in cards and previews.
+export const FULL = { maxSide: 3840, quality: 0.9 } as const;
+export const THUMB = { maxSide: 1024, quality: 0.8 } as const;
 /** Fills the parts of a zoomed-out crop that the photo does not cover (D-55). */
 export const CROP_BACKGROUND = "#000000";
 

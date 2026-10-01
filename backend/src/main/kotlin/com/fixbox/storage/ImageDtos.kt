@@ -13,7 +13,7 @@ data class UploadTarget(
     val expiresAt: Instant,
 )
 
-/** Confirms an upload of an [UploadTarget]; width/height are the full image's (longest side ≤ 2048 px, domain.md §5). */
+/** Confirms an upload of an [UploadTarget]; width/height are the full image's (longest side ≤ 3840 px = UHD, domain.md §5, D-56). */
 data class ImageConfirm(
     val storageKey: String,
     val thumbStorageKey: String,
@@ -21,4 +21,4 @@ data class ImageConfirm(
     @field:Min(1) @field:Max(IMAGE_MAX_SIDE_PX) val height: Int,
 )
 
-const val IMAGE_MAX_SIDE_PX = 2048L
+const val IMAGE_MAX_SIDE_PX = 3840L

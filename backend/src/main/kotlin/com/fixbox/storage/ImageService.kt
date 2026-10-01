@@ -91,7 +91,7 @@ class ImageService(
 
     private companion object {
         const val WEBP = "image/webp"
-        const val FULL_MAX_BYTES = 5L * 1024 * 1024
+        const val FULL_MAX_BYTES = 10L * 1024 * 1024
         const val THUMB_MAX_BYTES = 1L * 1024 * 1024
         const val MAX_CACHED_URLS = 10_000
         val MIN_REMAINING_VALIDITY: Duration = Duration.ofMinutes(30)

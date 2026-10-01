@@ -569,7 +569,8 @@
       "back": "Atrás",
       "upload": "Subir",
       "uploading": "Progreso de la subida",
-      "progress": "Subiendo… {{percent}} %"
+      "progress": "Subiendo… {{percent}} %",
+      "preparing": "Preparando…"
     },
     "errors": {
       "webpUnsupported": "Este navegador no puede preparar la imagen. Prueba con otro navegador.",

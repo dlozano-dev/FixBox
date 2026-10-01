@@ -569,7 +569,8 @@
       "back": "Back",
       "upload": "Upload",
       "uploading": "Upload progress",
-      "progress": "Uploading… {{percent}}%"
+      "progress": "Uploading… {{percent}}%",
+      "preparing": "Preparing…"
     },
     "errors": {
       "webpUnsupported": "This browser can't prepare the image. Please try another browser.",

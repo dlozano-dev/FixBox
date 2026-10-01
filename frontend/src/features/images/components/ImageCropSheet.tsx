@@ -186,7 +186,7 @@ export function ImageCropSheet({
                 {t("common.cancel")}
               </Button>
               <Button disabled={busy || !area} onClick={() => void next()}>
-                {t("images.crop.next")}
+                {t(busy ? "images.crop.preparing" : "images.crop.next")}
               </Button>
             </>
           )}

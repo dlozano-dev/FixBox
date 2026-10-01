@@ -59,7 +59,7 @@ Fields: brand*, model*, version, year*, powerHp, displacementCc, fuelType*, chas
 
 - 4 slots per project: MAIN, EXTERIOR, INTERIOR, ENGINE. At most one image per slot.
 - Category tabs use the EXTERIOR / INTERIOR / ENGINE images; missing → icon placeholder.
-- The browser crops and resizes, then uploads two WebP files directly to storage: `full` (longest side ≤ 2048 px) and `thumb` (longest side ≤ 512 px).
+- The browser crops and resizes, then uploads two WebP files directly to storage: `full` (longest side ≤ 3840 px, UHD) and `thumb` (longest side ≤ 1024 px); D-56.
 - Replacing an image deletes the previous objects after the new one is confirmed.
 - User avatars follow the same flow (one slot, square crop).
 

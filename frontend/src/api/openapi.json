@@ -1586,7 +1586,7 @@
           "height" : {
             "type" : "integer",
             "format" : "int32",
-            "maximum" : 2048,
+            "maximum" : 3840,
             "minimum" : 1
           },
           "storageKey" : {
@@ -1598,7 +1598,7 @@
           "width" : {
             "type" : "integer",
             "format" : "int32",
-            "maximum" : 2048,
+            "maximum" : 3840,
             "minimum" : 1
           }
         },

@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import { fitWithin, FULL, imagePlacement, THUMB, zoomToFit } from "./resize";
 
 describe("fitWithin", () => {
+  it("keeps a 16:9 crop of a 12 MP phone photo at UHD (D-56)", () => {
+    expect(fitWithin(4032, 2268, FULL.maxSide)).toEqual({ width: 3840, height: 2160 });
+  });
+
   it("scales the longest side down to the limit and keeps the ratio", () => {
-    expect(fitWithin(4000, 2250, FULL.maxSide)).toEqual({ width: 2048, height: 1152 });
-    expect(fitWithin(3000, 4000, THUMB.maxSide)).toEqual({ width: 384, height: 512 });
+    expect(fitWithin(8000, 4500, FULL.maxSide)).toEqual({ width: 3840, height: 2160 });
+    expect(fitWithin(3000, 4000, THUMB.maxSide)).toEqual({ width: 768, height: 1024 });
   });
 
   it("never scales up", () => {
@@ -12,7 +16,7 @@ describe("fitWithin", () => {
   });
 
   it("keeps at least one pixel", () => {
-    expect(fitWithin(10000, 1, THUMB.maxSide)).toEqual({ width: 512, height: 1 });
+    expect(fitWithin(10000, 1, THUMB.maxSide)).toEqual({ width: 1024, height: 1 });
   });
 });
 

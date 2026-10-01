@@ -84,7 +84,7 @@ Inline edits on the task page autosave with a 600 ms debounce and show a subtle 
 
 ## 7. Images
 
-`features/images`: pick file → `react-easy-crop` (aspect 16:9 for MAIN, 4:3 for category slots, 1:1 for avatar) → canvas → two WebP blobs (full ≤ 2048 px longest side, quality 0.85; thumb ≤ 512 px, quality 0.8) → request `UploadTarget` → PUT both files → confirm → invalidate project/me queries.
+`features/images`: pick file → `react-easy-crop` (aspect 16:9 for MAIN, 4:3 for category slots, 1:1 for avatar) → canvas → two WebP blobs (full ≤ 3840 px longest side (UHD), quality 0.9; thumb ≤ 1024 px, quality 0.8; D-56) → request `UploadTarget` → PUT both files → confirm → invalidate project/me queries.
 Show a preview before upload and progress while uploading.
 Files: `resize.ts` (`fitWithin`, `zoomToFit`, `imagePlacement`, `cropToWebp`; zoom-out fill + WASM WebP fallback in D-55), `webpWasm.ts` (lazy `@jsquash/webp`), `upload.ts` (`putFile`: XHR PUT with `Content-Type: image/webp` + progress), `hooks.ts` (`useUploadProjectImage`, `useDeleteProjectImage`, `useUploadAvatar`, `useDeleteAvatar`), `components/ImageCropSheet` (crop → preview → upload), `ImageUploadControls` (Upload/Change + confirmed Remove), `ProjectImagesSection` (4 slots on the car edit page). UI details in D-54.
 

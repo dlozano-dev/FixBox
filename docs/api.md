@@ -58,7 +58,7 @@ ImageUrls   = { url: string; thumbUrl: string }            // presigned GET, sig
 UserRef     = { id: string; username: string; avatarThumbUrl: string | null }
 CurrentUser = { id; username; email; language: "EN"|"ES"; emailVerified: boolean; avatar: ImageUrls | null }
 UploadTarget = { storageKey; uploadUrl; thumbStorageKey; thumbUploadUrl; expiresAt }   // presigned PUT, valid 10 min
-ImageConfirm = { storageKey; thumbStorageKey; width: number; height: number }   // width/height of the full image, 1..2048
+ImageConfirm = { storageKey; thumbStorageKey; width: number; height: number }   // width/height of the full image, 1..3840 (UHD, D-56)
 ```
 
 ## 4. Auth
@@ -123,7 +123,7 @@ Validation: brand/model required ≤ 60, version/chassis ≤ 60, bodyType ≤ 40
 | DELETE `/projects/{projectId}/images/{slot}` | owner | – | 204 |
 
 Upload flow: get `UploadTarget` → browser PUTs both WebP files to the presigned URLs → confirm with PUT.
-The backend checks that the keys were issued for this project/slot (`projects/{projectId}/{slot}/{uuid}.webp` + the same `{uuid}_thumb.webp`), the objects exist, are `image/webp`, full ≤ 5 MB, thumb ≤ 1 MB; otherwise `IMAGE_UPLOAD_INVALID`.
+The backend checks that the keys were issued for this project/slot (`projects/{projectId}/{slot}/{uuid}.webp` + the same `{uuid}_thumb.webp`), the objects exist, are `image/webp`, full ≤ 10 MB, thumb ≤ 1 MB; otherwise `IMAGE_UPLOAD_INVALID`.
 Confirming replaces the slot's image and deletes the old objects after commit; confirming the slot's current keys again is a no-op. DELETE is idempotent (204 for an empty slot). Unknown slot → `MALFORMED_REQUEST`.
 
 ## 7. Members and invitations
