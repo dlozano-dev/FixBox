@@ -5,7 +5,7 @@ Read this when: writing or reviewing code in `frontend/`. Screens and UX rules a
 ## 1. Stack
 
 React · TypeScript (strict) · Vite · React Router · TanStack Query · Tailwind CSS · shadcn/ui (components copied into the repo)
-Lucide icons · React Hook Form + Zod · react-i18next · openapi-typescript + openapi-fetch · date-fns · react-easy-crop
+Lucide icons · React Hook Form + Zod · react-i18next · openapi-typescript + openapi-fetch · date-fns · react-easy-crop · @jsquash/webp (Safari WebP fallback)
 Tests: Vitest · React Testing Library · Playwright (only for the E2E happy path, FIX-080). Lint: ESLint + Prettier. Package manager: npm.
 
 Not used (needs a decision in `docs/decisions.md` first): Redux, Zustand, Next.js, axios, moment, a big calendar library, CSS-in-JS.
@@ -86,7 +86,7 @@ Inline edits on the task page autosave with a 600 ms debounce and show a subtle 
 
 `features/images`: pick file → `react-easy-crop` (aspect 16:9 for MAIN, 4:3 for category slots, 1:1 for avatar) → canvas → two WebP blobs (full ≤ 2048 px longest side, quality 0.85; thumb ≤ 512 px, quality 0.8) → request `UploadTarget` → PUT both files → confirm → invalidate project/me queries.
 Show a preview before upload and progress while uploading.
-Files: `resize.ts` (`fitWithin`, `clampArea`, `cropToWebp`), `upload.ts` (`putFile`: XHR PUT with `Content-Type: image/webp` + progress), `hooks.ts` (`useUploadProjectImage`, `useDeleteProjectImage`, `useUploadAvatar`, `useDeleteAvatar`), `components/ImageCropSheet` (crop → preview → upload), `ImageUploadControls` (Upload/Change + confirmed Remove), `ProjectImagesSection` (4 slots on the car edit page). UI details in D-54.
+Files: `resize.ts` (`fitWithin`, `zoomToFit`, `imagePlacement`, `cropToWebp`; zoom-out fill + WASM WebP fallback in D-55), `webpWasm.ts` (lazy `@jsquash/webp`), `upload.ts` (`putFile`: XHR PUT with `Content-Type: image/webp` + progress), `hooks.ts` (`useUploadProjectImage`, `useDeleteProjectImage`, `useUploadAvatar`, `useDeleteAvatar`), `components/ImageCropSheet` (crop → preview → upload), `ImageUploadControls` (Upload/Change + confirmed Remove), `ProjectImagesSection` (4 slots on the car edit page). UI details in D-54.
 
 ## 8. i18n
 

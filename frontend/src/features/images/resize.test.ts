@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampArea, fitWithin, FULL, THUMB } from "./resize";
+import { fitWithin, FULL, imagePlacement, THUMB, zoomToFit } from "./resize";
 
 describe("fitWithin", () => {
   it("scales the longest side down to the limit and keeps the ratio", () => {
@@ -16,22 +16,40 @@ describe("fitWithin", () => {
   });
 });
 
-describe("clampArea", () => {
-  it("rounds to whole pixels", () => {
-    expect(clampArea({ x: 10.4, y: 0.6, width: 99.5, height: 50.2 }, 1000, 1000)).toEqual({
-      x: 10,
-      y: 1,
-      width: 100,
-      height: 50,
+describe("zoomToFit", () => {
+  it("lets a portrait phone photo fit a 16:9 frame", () => {
+    // 3:4 photo: the 16:9 frame at zoom 1 only covers 0.42 of its height.
+    expect(zoomToFit(3024, 4032, 16 / 9)).toBeCloseTo(0.421875);
+  });
+
+  it("lets a landscape photo fit a square frame", () => {
+    expect(zoomToFit(4032, 3024, 1)).toBeCloseTo(0.75);
+  });
+
+  it("is 1 when the photo already has the frame's shape", () => {
+    expect(zoomToFit(1920, 1080, 16 / 9)).toBeCloseTo(1);
+  });
+});
+
+describe("imagePlacement", () => {
+  it("maps a crop inside the image to an offset, scaled image", () => {
+    const area = { x: 1000, y: 500, width: 2000, height: 1125 };
+    expect(imagePlacement(area, 4000, 3000, { width: 1000, height: 562.5 })).toEqual({
+      x: -500,
+      y: -250,
+      width: 2000,
+      height: 1500,
     });
   });
 
-  it("keeps the crop inside the image", () => {
-    expect(clampArea({ x: -3, y: 900, width: 1200, height: 300 }, 1000, 1000)).toEqual({
-      x: 0,
-      y: 900,
-      width: 1000,
-      height: 100,
-    });
+  it("centers a zoomed-out portrait photo in a wider frame, leaving background at the sides", () => {
+    // 3024×4032 photo fully inside a 16:9 area 7168 wide, centered horizontally.
+    const area = { x: -2072, y: 0, width: 7168, height: 4032 };
+    const placement = imagePlacement(area, 3024, 4032, { width: 2048, height: 1152 });
+    expect(placement.y).toBe(-0);
+    expect(placement.height).toBeCloseTo(1152);
+    expect(placement.width).toBeCloseTo(864);
+    // Equal background on both sides.
+    expect(placement.x).toBeCloseTo((2048 - 864) / 2);
   });
 });

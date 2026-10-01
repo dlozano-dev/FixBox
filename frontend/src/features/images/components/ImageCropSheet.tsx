@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/sheet";
 import { errorMessageKey } from "@/lib/apiErrors";
 import type { ImageUpload } from "../hooks";
-import { cropToWebp, type CroppedImage, WebpUnsupportedError } from "../resize";
+import { cropToWebp, type CroppedImage, WebpUnsupportedError, zoomToFit } from "../resize";
 import { StorageUploadError } from "../upload";
 
 function imageErrorKey(error: unknown): string {
@@ -43,6 +43,8 @@ export function ImageCropSheet({
   const { t } = useTranslation();
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
+  // Below 1 the whole photo fits the frame (e.g. a portrait photo in 16:9); the rest is background.
+  const [minZoom, setMinZoom] = useState(1);
   const [area, setArea] = useState<Area | null>(null);
   const [result, setResult] = useState<{ image: CroppedImage; previewUrl: string } | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
@@ -112,19 +114,29 @@ export function ImageCropSheet({
                 image={src}
                 crop={crop}
                 zoom={zoom}
+                minZoom={minZoom}
+                // Zoomed out, the photo is smaller than the frame and must be free to move inside it.
+                restrictPosition={zoom >= 1}
                 aspect={aspect}
+                // The frame always fills the box (the box has the frame's shape); only the photo scales.
+                objectFit="cover"
                 cropShape={round ? "round" : "rect"}
                 showGrid={!round}
                 onCropChange={setCrop}
                 onZoomChange={setZoom}
                 onCropComplete={(_, pixels) => setArea(pixels)}
+                onMediaLoaded={(media) =>
+                  setMinZoom(
+                    Math.min(1, zoomToFit(media.naturalWidth, media.naturalHeight, aspect)),
+                  )
+                }
               />
             </div>
             <label className="flex items-center gap-3 text-sm text-text-secondary">
               {t("images.crop.zoom")}
               <input
                 type="range"
-                min={1}
+                min={minZoom}
                 max={3}
                 step={0.05}
                 value={zoom}
