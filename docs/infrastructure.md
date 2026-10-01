@@ -19,14 +19,13 @@ cd backend;  .\gradlew.bat bootRun   # applies Flyway migrations, seeds demo dat
 cd frontend; npm install; npm run dev
 ```
 
-**Testing on a phone (same Wi-Fi).** Run `npm run dev -- --host` and open `http://<PC-LAN-IP>:5173`. Start the backend with the LAN address too, otherwise login fails with a generic error (Spring answers `403 Invalid CORS request` for the unknown origin), images don't load (presigned URLs point at the phone's own `localhost`) and email/invite links open `localhost`:
+**Testing on a phone (same Wi-Fi).** Run `npm run dev -- --host` and open `http://<PC-LAN-IP>:5173`. The Vite proxy drops the browser's `Origin`, so the backend's CORS list doesn't matter in local dev (D-57). Start the backend with the LAN address for storage and links, otherwise image uploads and images fail on the phone (presigned URLs point at the phone's own `localhost`) and email/invite links open `localhost`:
 ```bash
-CORS_ALLOWED_ORIGINS=http://localhost:5173,http://<PC-LAN-IP>:5173 \
 APP_BASE_URL=http://<PC-LAN-IP>:5173 \
 STORAGE_ENDPOINT=http://<PC-LAN-IP>:9000 \
 ./gradlew bootRun
 ```
-(IntelliJ: same three in the run configuration's environment variables.) Windows Firewall must allow inbound 5173 and 9000 on the private network.
+(IntelliJ: same two in the run configuration's environment variables.) Windows Firewall must allow inbound 5173 and 9000 on the private network.
 Reset local data: `docker compose down -v` then `up -d` again.
 Demo login: `demo@fixbox.local` / `Password123` (local profile only).
 All emails sent locally (verification, reset) appear in Mailpit, nothing leaves your machine.
