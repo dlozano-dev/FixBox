@@ -44,7 +44,11 @@
       "OWNER_CANNOT_LEAVE": "El propietario del coche participa siempre en sus tareas.",
       "TASK_NOT_READY": "Esta tarea no está lista: aún faltan piezas o herramientas.",
       "TASK_INVALID_TRANSITION": "No se puede hacer en el estado actual de la tarea. Recarga para ver el último estado.",
-      "TASK_PARTICIPANT_REQUIRED": "Solo los participantes de la tarea pueden hacer esto. Únete primero."
+      "TASK_PARTICIPANT_REQUIRED": "Solo los participantes de la tarea pueden hacer esto. Únete primero.",
+      "MEMBER_NOT_FOUND": "Esta persona ya no es miembro del coche.",
+      "INVITATION_NOT_FOUND": "Este enlace de invitación no existe.",
+      "INVITATION_EXPIRED": "Este enlace de invitación ha caducado.",
+      "INVITATION_REVOKED": "Este enlace de invitación fue revocado."
     }
   },
   "auth": {
@@ -470,6 +474,72 @@
       "empty_one": "Nada programado para el próximo día.",
       "empty_other": "Nada programado para los próximos {{count}} días.",
       "error": "No se pudieron cargar las próximas tareas."
+    }
+  },
+  "members": {
+    "list": {
+      "title": "Personas",
+      "you": "(tú)",
+      "joined": "se unió el {{date}}"
+    },
+    "remove": {
+      "button": "Quitar a {{username}}",
+      "title": "¿Quitar a {{username}}?",
+      "description": "{{username}} perderá el acceso a este coche y saldrá de todas sus tareas. Puedes volver a invitarle más adelante.",
+      "confirm": "Quitar"
+    },
+    "leave": {
+      "button": "Salir del coche",
+      "title": "¿Salir de {{name}}?",
+      "description": "Perderás el acceso a este coche y saldrás de todas sus tareas. Necesitarás una nueva invitación para volver.",
+      "confirm": "Salir"
+    },
+    "invite": {
+      "title": "Enlaces de invitación",
+      "description": "Cualquiera con un enlace puede unirse a este coche hasta que caduque (7 días) o lo revoques.",
+      "create": "Crear enlace de invitación",
+      "ready": "Tu enlace está listo",
+      "linkLabel": "Enlace de invitación",
+      "share": "Compartir",
+      "copy": "Copiar enlace",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar. Selecciona el enlace de arriba y cópialo a mano.",
+      "onlyNow": "Compártelo ahora: el enlace solo se muestra una vez. Válido hasta el {{date}}.",
+      "shareTitle": "Únete a mi {{name}} en FixBox",
+      "shareText": "Ayúdame con mi {{name}} en FixBox:",
+      "activeTitle": "Enlaces activos",
+      "none": "No hay enlaces activos.",
+      "created": "Creado el {{date}}",
+      "expires": "Caduca el {{date}}"
+    },
+    "revoke": {
+      "button": "Revocar el enlace creado el {{date}}",
+      "title": "¿Revocar este enlace?",
+      "description": "Nadie podrá unirse con él. Quienes ya se unieron siguen siendo miembros.",
+      "confirm": "Revocar"
+    },
+    "invitePage": {
+      "title": "Te han invitado",
+      "invitedBy": "{{username}} te ha invitado a trabajar en este coche.",
+      "question": "¿Unirte a este coche?",
+      "join": "Unirme al coche",
+      "notNow": "Ahora no",
+      "alreadyMember": "Ya eres miembro de este coche.",
+      "openCar": "Abrir coche",
+      "loginToJoin": "Inicia sesión o crea una cuenta para unirte. Después volverás aquí.",
+      "expires": "Enlace válido hasta el {{date}}",
+      "INVITATION_NOT_FOUND": {
+        "title": "Invitación no encontrada",
+        "description": "Este enlace no existe. Comprueba que lo copiaste entero o pide uno nuevo."
+      },
+      "INVITATION_EXPIRED": {
+        "title": "Invitación caducada",
+        "description": "Los enlaces de invitación duran 7 días. Pide uno nuevo al dueño del coche."
+      },
+      "INVITATION_REVOKED": {
+        "title": "Invitación revocada",
+        "description": "El dueño del coche revocó este enlace. Pídele uno nuevo."
+      }
     }
   }
 }

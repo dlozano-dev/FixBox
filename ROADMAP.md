@@ -54,7 +54,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 
 - [x] **FIX-050 — Invitations API.** → domain.md §6, api.md §7, database.md (V5). Create, list, revoke, public preview, accept (idempotent, rate limited).
 - [x] **FIX-051 — Members API.** List, remove member, leave car (+ participation cleanup).
-- [ ] **FIX-052 — Frontend collaboration.** Members page, create link + share (Web Share API, copy fallback), revoke, `/invite/:token` page incl. logged-out → login/register → back → accept.
+- [x] **FIX-052 — Frontend collaboration.** Members page, create link + share (Web Share API, copy fallback), revoke, `/invite/:token` page incl. logged-out → login/register → back → accept.
 - [ ] **FIX-053 — Live updates.** Polling config from frontend.md §3; verify two browsers see each other's ticks within ~15 s.
 
 ## Phase 7 — Images

@@ -28,8 +28,8 @@ describe("AppLayout", () => {
   });
 
   it("keeps Home active inside a car", async () => {
-    renderAt("/projects/42/members");
-    expect(await screen.findByRole("heading", { name: "Members" })).toBeInTheDocument();
+    renderAt("/projects/42/expenses");
+    expect(await screen.findByRole("heading", { name: "Expenses" })).toBeInTheDocument();
     screen
       .getAllByRole("link", { name: "Home" })
       .forEach((link) => expect(link).toHaveAttribute("aria-current", "page"));

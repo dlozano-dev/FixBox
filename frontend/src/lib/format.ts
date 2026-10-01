@@ -24,6 +24,11 @@ export function formatDateTime(instant: string): string {
   }).format(new Date(instant));
 }
 
+/** An ISO instant as a date in the browser's timezone, e.g. "Oct 8, 2026". */
+export function formatDate(instant: string): string {
+  return dateFormat({ month: "short", day: "numeric", year: "numeric" }).format(new Date(instant));
+}
+
 function dateFormat(options: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat(i18n.resolvedLanguage, options);
 }

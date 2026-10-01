@@ -8,6 +8,13 @@ export const queryKeys = {
   projectTaskLists: (projectId: string) => ["projects", projectId, "tasks"] as const,
   projectTasks: (projectId: string, filters: object = {}) =>
     ["projects", projectId, "tasks", filters] as const,
+  /** Under the car's prefix, so invalidating the car refreshes them too. */
+  projectMembers: (projectId: string) => ["projects", projectId, "members"] as const,
+  projectInvitations: (projectId: string) => ["projects", projectId, "invitations"] as const,
+  /** Public preview of an invitation link. */
+  invitation: (token: string) => ["invitations", token] as const,
+  /** Prefix of every task detail. */
+  tasks: () => ["tasks"] as const,
   task: (taskId: string) => ["tasks", taskId] as const,
   /** Prefix of every calendar range. */
   calendars: () => ["calendar"] as const,

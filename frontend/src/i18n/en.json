@@ -44,7 +44,11 @@
       "OWNER_CANNOT_LEAVE": "The car's owner always takes part in its tasks.",
       "TASK_NOT_READY": "This task isn't ready: some parts or tools are still missing.",
       "TASK_INVALID_TRANSITION": "This can't be done in the task's current status. Reload to see the latest state.",
-      "TASK_PARTICIPANT_REQUIRED": "Only the task's participants can do this. Join it first."
+      "TASK_PARTICIPANT_REQUIRED": "Only the task's participants can do this. Join it first.",
+      "MEMBER_NOT_FOUND": "This person isn't a member of the car anymore.",
+      "INVITATION_NOT_FOUND": "This invitation link doesn't exist.",
+      "INVITATION_EXPIRED": "This invitation link has expired.",
+      "INVITATION_REVOKED": "This invitation link was revoked."
     }
   },
   "auth": {
@@ -470,6 +474,72 @@
       "empty_one": "Nothing scheduled for the next {{count}} day.",
       "empty_other": "Nothing scheduled for the next {{count}} days.",
       "error": "Couldn't load the upcoming tasks."
+    }
+  },
+  "members": {
+    "list": {
+      "title": "People",
+      "you": "(you)",
+      "joined": "joined {{date}}"
+    },
+    "remove": {
+      "button": "Remove {{username}}",
+      "title": "Remove {{username}}?",
+      "description": "{{username}} will lose access to this car and leave all its tasks. You can invite them again later.",
+      "confirm": "Remove"
+    },
+    "leave": {
+      "button": "Leave car",
+      "title": "Leave {{name}}?",
+      "description": "You'll lose access to this car and leave all its tasks. You'll need a new invitation to come back.",
+      "confirm": "Leave"
+    },
+    "invite": {
+      "title": "Invitation links",
+      "description": "Anyone with a link can join this car until it expires (7 days) or you revoke it.",
+      "create": "Create invitation link",
+      "ready": "Your link is ready",
+      "linkLabel": "Invitation link",
+      "share": "Share",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy. Select the link above and copy it by hand.",
+      "onlyNow": "Share it now: the link is only shown once. Valid until {{date}}.",
+      "shareTitle": "Join my {{name}} on FixBox",
+      "shareText": "Help me work on my {{name}} on FixBox:",
+      "activeTitle": "Active links",
+      "none": "No active links.",
+      "created": "Created {{date}}",
+      "expires": "Expires {{date}}"
+    },
+    "revoke": {
+      "button": "Revoke link created {{date}}",
+      "title": "Revoke this link?",
+      "description": "Nobody will be able to join with it anymore. People who already joined stay members.",
+      "confirm": "Revoke"
+    },
+    "invitePage": {
+      "title": "You're invited",
+      "invitedBy": "{{username}} invited you to work on this car.",
+      "question": "Join this car?",
+      "join": "Join car",
+      "notNow": "Not now",
+      "alreadyMember": "You're already a member of this car.",
+      "openCar": "Open car",
+      "loginToJoin": "Log in or create an account to join. You'll come back here afterwards.",
+      "expires": "Link valid until {{date}}",
+      "INVITATION_NOT_FOUND": {
+        "title": "Invitation not found",
+        "description": "This link doesn't exist. Check that you copied all of it, or ask for a new one."
+      },
+      "INVITATION_EXPIRED": {
+        "title": "Invitation expired",
+        "description": "Invitation links last 7 days. Ask the car's owner for a new one."
+      },
+      "INVITATION_REVOKED": {
+        "title": "Invitation revoked",
+        "description": "The car's owner revoked this link. Ask them for a new one."
+      }
     }
   }
 }

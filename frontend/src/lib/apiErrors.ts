@@ -20,6 +20,10 @@ const CODES_WITH_MESSAGE: ErrorCode[] = [
   "TASK_NOT_READY",
   "TASK_INVALID_TRANSITION",
   "TASK_PARTICIPANT_REQUIRED",
+  "MEMBER_NOT_FOUND",
+  "INVITATION_NOT_FOUND",
+  "INVITATION_EXPIRED",
+  "INVITATION_REVOKED",
 ];
 
 export function errorMessageKey(error: unknown): string {

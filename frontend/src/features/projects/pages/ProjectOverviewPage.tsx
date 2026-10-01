@@ -1,4 +1,13 @@
-import { CalendarDays, Cog, Pencil, Sofa, Users, Wrench, type LucideIcon } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronRight,
+  Cog,
+  Pencil,
+  Sofa,
+  Users,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import type { components } from "@/api/schema";
@@ -68,10 +77,16 @@ export default function ProjectOverviewPage() {
         <VehicleInfo car={car} />
         <div className="space-y-4">
           <CostSummary costs={car.costSummary} />
-          <p className="flex items-center gap-2 rounded-2xl border bg-surface p-4 text-sm text-text-secondary">
+          <Link
+            to={`/projects/${projectId}/members`}
+            className="flex min-h-11 items-center gap-2 rounded-2xl border bg-surface p-4 text-sm text-text-secondary transition-colors hover:bg-primary/5 hover:text-text"
+          >
             <Users className="size-4" aria-hidden />
-            {t("projects.overview.members", { count: car.memberCount })}
-          </p>
+            <span className="flex-1">
+              {t("projects.overview.members", { count: car.memberCount })}
+            </span>
+            <ChevronRight className="size-4" aria-hidden />
+          </Link>
         </div>
       </div>
 

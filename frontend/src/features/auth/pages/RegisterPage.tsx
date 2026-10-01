@@ -48,7 +48,8 @@ export default function RegisterPage() {
     );
   });
 
-  if (sentTo) return <CheckYourEmail email={sentTo} />;
+  const loginLink = next ? `/login?next=${encodeURIComponent(next)}` : "/login";
+  if (sentTo) return <CheckYourEmail email={sentTo} loginLink={loginLink} />;
 
   // Field-level codes are shown on their field; anything else above the form.
   const showFormError =
@@ -57,8 +58,6 @@ export default function RegisterPage() {
       register.error instanceof ApiError &&
       ["USERNAME_TAKEN", "EMAIL_TAKEN", "VALIDATION_ERROR"].includes(register.error.code)
     );
-  const loginLink = next ? `/login?next=${encodeURIComponent(next)}` : "/login";
-
   return (
     <AuthCard
       title={t("pages.register.title")}
@@ -105,14 +104,15 @@ export default function RegisterPage() {
   );
 }
 
-function CheckYourEmail({ email }: { email: string }) {
+/** `loginLink` keeps `?next=`, so e.g. an invitation opens again after verifying and logging in. */
+function CheckYourEmail({ email, loginLink }: { email: string; loginLink: string }) {
   const { t } = useTranslation();
   const resend = useResendVerification();
   return (
     <AuthCard
       title={t("auth.register.sentTitle")}
       footer={
-        <Link to="/login" className="font-medium text-primary hover:underline">
+        <Link to={loginLink} className="font-medium text-primary hover:underline">
           {t("auth.common.goToLogin")}
         </Link>
       }
