@@ -60,7 +60,7 @@ Never commit real values. Never put a secret in a `VITE_*` variable (they are sh
 
 - `EmailService` interface → `SmtpEmailService` (Spring Mail). Emails: verification (link `{app-base-url}/verify-email?token=`), password reset (`/reset-password?token=`). Templates in EN and ES, plain HTML, no external assets: `backend/src/main/resources/email/<name>-<en|es>.html` with `{{username}}` / `{{link}}` placeholders (HTML-escaped, no template engine); subjects in `EmailTemplate`.
 - Send failures are logged (without the link/token) and swallowed, so the auth endpoints answer the same whether or not the mail went out.
-- Local: Mailpit. Production: a free-tier transactional SMTP provider chosen in FIX-081 (compare current free limits at that time).
+- Local: Mailpit. Production: **Brevo** SMTP relay, free tier 300 emails/day (D-61); sender domain verified with SPF/DKIM in Cloudflare DNS.
 
 ## 5. CI (GitHub Actions)
 
@@ -78,5 +78,19 @@ MySQL 8.4     → managed, not publicly reachable, automatic backups
 R2            → images
 Cloudflare    → DNS + TLS
 ```
+Chosen in FIX-081 (D-61, prices checked 2026-10-01):
+| Piece | Service | Cost |
+|---|---|---|
+| API | **Koyeb** eco-small (1 GB RAM), Frankfurt, min 1 instance (always-on), deploys `backend/Dockerfile` from GitHub | ≈ $5.4/month |
+| MySQL | **Aiven for MySQL free plan** (managed, automatic backups, 1 GB disk, 76 connections) | free |
+| Frontend | Cloudflare Pages | free |
+| Images | Cloudflare R2 | free tier |
+| Email | Brevo SMTP (§4) | free tier |
+| Domain | any registrar, DNS on Cloudflare | ≈ 1 €/month |
+
+Aiven free-plan caveats: no SLA, no choice of cloud/region (Aiven may move it), may be powered off after inactivity (notice first, power back on in the console). In FIX-082 check the assigned region: outside the EU → recreate it or upgrade to Hobbyist ($12/month, region choice). FIX-083 adds a nightly `mysqldump` to R2 so a lost free DB costs at most a day of data, and the uptime check catches a power-off.
+
+Image: `backend/Dockerfile` (multi-stage, Gradle `bootJar` → `eclipse-temurin:21-jre`, non-root user `fixbox`, `SPRING_PROFILES_ACTIVE=prod`, heap `MaxRAMPercentage=60`, port 8080). Checked locally: Flyway on an empty DB, `/actuator/health` UP, Swagger/api-docs 404, `Secure` session cookie, ~400 MB in a 512 MB container.
+
 Selection criteria: no cold starts, Docker support, env-var secrets, automatic deploy from GitHub, MySQL 8 available, total target < 10 €/month. Verify current pricing and free tiers when choosing; write the choice in `docs/decisions.md`.
 Rules: Flyway runs on startup and a failed migration stops the app; secrets only in the host's env settings; `COOKIE_SECURE=true`; CORS only for `https://app.<domain>`; Swagger UI disabled; health check on `/actuator/health`.
