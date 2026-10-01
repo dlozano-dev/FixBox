@@ -76,7 +76,7 @@ Inline edits on the task page autosave with a 600 ms debounce and show a subtle 
 - Every data screen has skeleton, empty and error states. No blank screens.
 - Workflow buttons live in `TaskActions` (from `allowedActions`; Complete confirms in an `AlertDialog`), scheduling in `ScheduleSheet` (native date/time inputs, local time; D-46).
 - Calendar (`features/calendar`, D-47): `CalendarScreen` (global + per car) with `MonthView` / `WeekView` built on `date-fns`, weeks start Monday, state in `?view=&date=`; events are `CalendarEventCard` links with the car color as left border. The dashboard shows `UpcomingTasks` (next 14 days).
-- Create/edit forms for tasks and items open in a `Sheet` (`components/ui/sheet.tsx`): bottom sheet on phones, centered panel from `md`. Shared form pieces: `FormField`, `FieldShell` (+ `nativeSelectClass`) in `components/FormField.tsx`; `StatusBadge` and `Avatar` (initials until FIX-062) in `components/`.
+- Create/edit forms for tasks and items open in a `Sheet` (`components/ui/sheet.tsx`): bottom sheet on phones, centered panel from `md`. Shared form pieces: `FormField`, `FieldShell` (+ `nativeSelectClass`) in `components/FormField.tsx`; `StatusBadge`, `Avatar` (avatar thumb, initials fallback) and `CarImage` (image or placeholder) in `components/`.
 - Destructive actions (delete car, …) confirm in an `AlertDialog` (`components/ui/alert-dialog.tsx`); the confirm button stays a plain button so the dialog stays open while pending and shows errors.
 - Collaboration (`features/members`, D-50): `MembersPage` = `MemberList` (owner removes members, a member leaves the car) + owner-only `InvitationLinks` (create → link shown once with Share (Web Share API, only when the browser has it) and Copy, active links with Revoke). Remove / leave / revoke confirm in `ConfirmDialog`. `/invite/:token` (`InvitePage`, public layout): preview, then Join (logged in), "already a member" + Open car, or Log in / Create account with `?next=/invite/:token`.
 - `AppLayout` renders `<ScrollRestoration />`: new screens start at the top, back/forward restores the position.
@@ -86,6 +86,7 @@ Inline edits on the task page autosave with a 600 ms debounce and show a subtle 
 
 `features/images`: pick file → `react-easy-crop` (aspect 16:9 for MAIN, 4:3 for category slots, 1:1 for avatar) → canvas → two WebP blobs (full ≤ 2048 px longest side, quality 0.85; thumb ≤ 512 px, quality 0.8) → request `UploadTarget` → PUT both files → confirm → invalidate project/me queries.
 Show a preview before upload and progress while uploading.
+Files: `resize.ts` (`fitWithin`, `clampArea`, `cropToWebp`), `upload.ts` (`putFile`: XHR PUT with `Content-Type: image/webp` + progress), `hooks.ts` (`useUploadProjectImage`, `useDeleteProjectImage`, `useUploadAvatar`, `useDeleteAvatar`), `components/ImageCropSheet` (crop → preview → upload), `ImageUploadControls` (Upload/Change + confirmed Remove), `ProjectImagesSection` (4 slots on the car edit page). UI details in D-54.
 
 ## 8. i18n
 

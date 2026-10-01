@@ -1,10 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { CarImage } from "@/components/CarImage";
 import type { ProjectSummary } from "../hooks";
 import { CarColorDot } from "./CarColorDot";
-import { CarImagePlaceholder } from "./CarImagePlaceholder";
 
-// TODO(FIX-060): show `mainImage.thumbUrl` (loading="lazy") when there is one.
 export function ProjectCard({ project }: { project: ProjectSummary }) {
   const { t } = useTranslation();
   const subtitle = [project.year, project.version].filter(Boolean).join(" · ");
@@ -13,7 +12,7 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
       to={`/projects/${project.id}`}
       className="group block overflow-hidden rounded-2xl border bg-surface transition-colors outline-none hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-primary/40"
     >
-      <CarImagePlaceholder />
+      <CarImage src={project.mainImage?.thumbUrl} />
       <div className="flex items-start justify-between gap-3 p-4">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-semibold">

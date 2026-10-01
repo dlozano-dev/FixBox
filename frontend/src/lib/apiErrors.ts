@@ -24,6 +24,7 @@ const CODES_WITH_MESSAGE: ErrorCode[] = [
   "INVITATION_NOT_FOUND",
   "INVITATION_EXPIRED",
   "INVITATION_REVOKED",
+  "IMAGE_UPLOAD_INVALID",
 ];
 
 export function errorMessageKey(error: unknown): string {

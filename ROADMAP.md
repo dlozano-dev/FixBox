@@ -61,7 +61,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 
 - [x] **FIX-060 — Storage service.** → infrastructure.md §3, database.md (V6). `ObjectStorage` on SeaweedFS (D-52, MinIO images gone), presign PUT/GET, head, delete; tests against a SeaweedFS Testcontainer.
 - [x] **FIX-061 — Image endpoints.** Project slots + avatar, validation, replacement cleanup, URLs in all DTOs, deletion on car delete.
-- [ ] **FIX-062 — Frontend images.** Cropper, WebP full/thumb, upload progress, car hero, category tab images, avatar on `/me` and everywhere `UserRef` is shown.
+- [x] **FIX-062 — Frontend images.** Cropper, WebP full/thumb, upload progress, car hero, category tab images, avatar on `/me` and everywhere `UserRef` is shown.
 
 ## Phase 8 — Expenses
 

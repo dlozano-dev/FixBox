@@ -11,6 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import type { components } from "@/api/schema";
+import { CarImage } from "@/components/CarImage";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { Button } from "@/components/ui/button";
 import { TaskList } from "@/features/tasks/components/TaskList";
@@ -18,7 +19,6 @@ import type { TaskCategory } from "@/features/tasks/hooks";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CarColorDot } from "../components/CarColorDot";
-import { CarImagePlaceholder } from "../components/CarImagePlaceholder";
 import { ProjectLoadError } from "../components/ProjectLoadError";
 import { useProject, type ProjectDetail } from "../hooks";
 
@@ -29,7 +29,6 @@ const CATEGORIES: { value: TaskCategory; icon: LucideIcon }[] = [
 ];
 
 // Car overview: hero, vehicle info, costs, category tabs and the task list of the selected category.
-// TODO(FIX-060): hero from `images.MAIN`, tab images from the category slots.
 export default function ProjectOverviewPage() {
   const { t } = useTranslation();
   const projectId = useParams().projectId!;
@@ -71,7 +70,7 @@ export default function ProjectOverviewPage() {
         </div>
       </header>
 
-      <CarImagePlaceholder className="rounded-2xl border" />
+      <CarImage src={car.images.MAIN?.url} loading="eager" className="rounded-2xl border" />
 
       <div className="grid gap-4 md:grid-cols-2">
         <VehicleInfo car={car} />
@@ -97,7 +96,7 @@ export default function ProjectOverviewPage() {
         </section>
       ) : null}
 
-      <CategoryTabs projectId={projectId} />
+      <CategoryTabs projectId={projectId} images={car.images} />
     </div>
   );
 }
@@ -164,7 +163,13 @@ function CostSummary({ costs }: { costs: components["schemas"]["CostSummary"] })
 }
 
 /** The selected category lives in `?category=` so it survives reloads and back navigation. */
-function CategoryTabs({ projectId }: { projectId: string }) {
+function CategoryTabs({
+  projectId,
+  images,
+}: {
+  projectId: string;
+  images: ProjectDetail["images"];
+}) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const selected =
@@ -180,6 +185,8 @@ function CategoryTabs({ projectId }: { projectId: string }) {
       { replace: true },
     );
 
+  // Tabs show the category images (4:3) once the car has any; missing ones keep the icon.
+  const withImages = CATEGORIES.some(({ value }) => images[value]);
   return (
     <section>
       <div
@@ -197,13 +204,18 @@ function CategoryTabs({ projectId }: { projectId: string }) {
             aria-controls="category-panel"
             onClick={() => select(value)}
             className={cn(
-              "flex min-h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-2 py-3 text-sm font-medium transition-colors",
+              "flex min-h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border text-sm font-medium transition-colors",
+              withImages ? "p-1.5 pb-2" : "px-2 py-3",
               value === selected
                 ? "border-primary bg-primary/10 text-primary"
                 : "bg-surface text-text-secondary hover:bg-primary/5 hover:text-text",
             )}
           >
-            <Icon className="size-5" aria-hidden />
+            {withImages ? (
+              <CategoryImage src={images[value]?.thumbUrl} icon={Icon} />
+            ) : (
+              <Icon className="size-5" aria-hidden />
+            )}
             {t(`tasks.category.${value}`)}
           </button>
         ))}
@@ -212,5 +224,15 @@ function CategoryTabs({ projectId }: { projectId: string }) {
         <TaskList key={selected} projectId={projectId} category={selected} />
       </div>
     </section>
+  );
+}
+
+function CategoryImage({ src, icon: Icon }: { src?: string; icon: LucideIcon }) {
+  return src ? (
+    <img src={src} alt="" loading="lazy" className="aspect-4/3 w-full rounded-lg object-cover" />
+  ) : (
+    <span className="flex aspect-4/3 w-full items-center justify-center rounded-lg bg-primary/5">
+      <Icon className="size-5" aria-hidden />
+    </span>
   );
 }

@@ -3,13 +3,13 @@ import { useNavigate, useParams } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { ErrorState } from "@/components/ErrorState";
 import { PageSkeleton } from "@/components/PageSkeleton";
+import { ProjectImagesSection } from "@/features/images/components/ProjectImagesSection";
 import { DeleteProjectDialog } from "../components/DeleteProjectDialog";
 import { ProjectForm } from "../components/ProjectForm";
 import { ProjectLoadError } from "../components/ProjectLoadError";
 import { useProject, useUpdateProject } from "../hooks";
 import { toProjectForm } from "../schemas";
 
-// Image slots are added here in FIX-061.
 export default function ProjectEditPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -42,6 +42,7 @@ export default function ProjectEditPage() {
             })
           }
         />
+        <ProjectImagesSection projectId={projectId} images={car.images} />
         <section className="space-y-3 rounded-2xl border border-danger/40 bg-surface p-4">
           <h2 className="font-medium">{t("projects.delete.sectionTitle")}</h2>
           <p className="text-sm text-text-secondary">{t("projects.delete.sectionDescription")}</p>

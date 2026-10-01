@@ -2,13 +2,13 @@ import { CircleX, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { ApiError } from "@/api/client";
+import { CarImage } from "@/components/CarImage";
 import { ErrorState } from "@/components/ErrorState";
 import { FormAlert } from "@/components/FormAlert";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { Button } from "@/components/ui/button";
 import { AuthCard } from "@/features/auth/components/AuthCard";
 import { useMe } from "@/features/auth/hooks";
-import { CarImagePlaceholder } from "@/features/projects/components/CarImagePlaceholder";
 import { errorMessageKey } from "@/lib/apiErrors";
 import { formatDate } from "@/lib/format";
 import { useAcceptInvitation, useInvitationPreview, type InvitationPreview } from "../hooks";
@@ -60,15 +60,7 @@ export default function InvitePage() {
     <AuthCard title={t("members.invitePage.title")}>
       <div className="space-y-4">
         <div className="overflow-hidden rounded-xl border">
-          {project.mainImageThumbUrl ? (
-            <img
-              src={project.mainImageThumbUrl}
-              alt=""
-              className="aspect-video w-full object-cover"
-            />
-          ) : (
-            <CarImagePlaceholder />
-          )}
+          <CarImage src={project.mainImageThumbUrl} loading="eager" />
         </div>
         <div>
           <p className="text-xl font-semibold">

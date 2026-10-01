@@ -1,10 +1,13 @@
 import { Languages, LogOut, Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/app/themeContext";
+import { Avatar } from "@/components/Avatar";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/FormAlert";
 import { useLogout, useMe, useUpdateSettings, type CurrentUser } from "@/features/auth/hooks";
+import { ImageUploadControls } from "@/features/images/components/ImageUploadControls";
+import { useDeleteAvatar, useUploadAvatar } from "@/features/images/hooks";
 import { changeLanguage, LANGUAGES, type Language } from "@/i18n";
 import { THEME_PREFERENCES, type ThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -16,7 +19,6 @@ const THEME_ICONS: Record<ThemePreference, LucideIcon> = {
   dark: Moon,
 };
 
-// Avatar upload comes in FIX-062; until then the initials are shown.
 export default function ProfilePage() {
   const { t, i18n } = useTranslation();
   const { preference, setPreference } = useTheme();
@@ -76,17 +78,28 @@ export default function ProfilePage() {
 }
 
 function UserCard({ user }: { user: CurrentUser }) {
+  const { t } = useTranslation();
+  const upload = useUploadAvatar();
+  const remove = useDeleteAvatar();
   return (
-    <div className="flex items-center gap-4 rounded-2xl border bg-surface p-4">
-      <div
-        className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary uppercase"
-        aria-hidden
-      >
-        {user.username.slice(0, 2)}
-      </div>
-      <div className="min-w-0">
-        <p className="truncate font-semibold">{user.username}</p>
-        <p className="truncate text-sm text-text-secondary">{user.email}</p>
+    <div className="flex items-start gap-4 rounded-2xl border bg-surface p-4">
+      <Avatar
+        user={{ username: user.username, avatarThumbUrl: user.avatar?.thumbUrl }}
+        className="size-16 text-lg ring-0"
+      />
+      <div className="min-w-0 flex-1 space-y-3">
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{user.username}</p>
+          <p className="truncate text-sm text-text-secondary">{user.email}</p>
+        </div>
+        <ImageUploadControls
+          title={t("images.avatar")}
+          aspect={1}
+          round
+          hasImage={user.avatar != null}
+          upload={upload}
+          remove={remove}
+        />
       </div>
     </div>
   );

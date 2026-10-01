@@ -48,7 +48,8 @@
       "MEMBER_NOT_FOUND": "This person isn't a member of the car anymore.",
       "INVITATION_NOT_FOUND": "This invitation link doesn't exist.",
       "INVITATION_EXPIRED": "This invitation link has expired.",
-      "INVITATION_REVOKED": "This invitation link was revoked."
+      "INVITATION_REVOKED": "This invitation link was revoked.",
+      "IMAGE_UPLOAD_INVALID": "The image upload could not be completed. Please try again."
     }
   },
   "auth": {
@@ -540,6 +541,39 @@
         "title": "Invitation revoked",
         "description": "The car's owner revoked this link. Ask them for a new one."
       }
+    }
+  },
+  "images": {
+    "upload": "Upload",
+    "change": "Change",
+    "remove": "Remove",
+    "avatar": "Profile picture",
+    "carTitle": "Images",
+    "carDescription": "A main image for the car and one per category. You can crop each one before uploading.",
+    "slots": {
+      "MAIN": "Main image",
+      "EXTERIOR": "Exterior",
+      "INTERIOR": "Interior",
+      "ENGINE": "Engine"
+    },
+    "removeDialog": {
+      "title": "Remove {{name}}?",
+      "description": "The image is deleted. You can upload a new one at any time."
+    },
+    "crop": {
+      "hint": "Drag to move the image and zoom to fit the frame.",
+      "previewHint": "This is how it will look. Upload it or go back to adjust the crop.",
+      "previewAlt": "Cropped image preview",
+      "zoom": "Zoom",
+      "next": "Next",
+      "back": "Back",
+      "upload": "Upload",
+      "uploading": "Upload progress",
+      "progress": "Uploading… {{percent}}%"
+    },
+    "errors": {
+      "webpUnsupported": "This browser can't prepare the image. Please try another browser.",
+      "uploadFailed": "The upload failed. Check your connection and try again."
     }
   }
 }

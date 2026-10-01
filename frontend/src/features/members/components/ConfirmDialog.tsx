@@ -14,7 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { errorMessageKey } from "@/lib/apiErrors";
 
-/** Remove member, leave car, revoke link: confirm first, stay open while pending and on errors. */
+/** Remove member, leave car, revoke link, remove image: confirm first, stay open while pending and on errors. */
 export function ConfirmDialog({
   trigger,
   title,
@@ -24,6 +24,8 @@ export function ConfirmDialog({
   error,
   onOpen,
   onConfirm,
+  open,
+  onOpenChange,
 }: {
   trigger: ReactNode;
   title: string;
@@ -34,10 +36,19 @@ export function ConfirmDialog({
   /** Called when the dialog opens, e.g. to reset a previous error. */
   onOpen: () => void;
   onConfirm: () => void;
+  /** Optional control, to close the dialog after a success that keeps the trigger mounted. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
   return (
-    <AlertDialog onOpenChange={(open) => (open ? onOpen() : undefined)}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) onOpen();
+        onOpenChange?.(next);
+      }}
+    >
       <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

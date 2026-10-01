@@ -48,7 +48,8 @@
       "MEMBER_NOT_FOUND": "Esta persona ya no es miembro del coche.",
       "INVITATION_NOT_FOUND": "Este enlace de invitación no existe.",
       "INVITATION_EXPIRED": "Este enlace de invitación ha caducado.",
-      "INVITATION_REVOKED": "Este enlace de invitación fue revocado."
+      "INVITATION_REVOKED": "Este enlace de invitación fue revocado.",
+      "IMAGE_UPLOAD_INVALID": "No se pudo completar la subida de la imagen. Inténtalo de nuevo."
     }
   },
   "auth": {
@@ -540,6 +541,39 @@
         "title": "Invitación revocada",
         "description": "El dueño del coche revocó este enlace. Pídele uno nuevo."
       }
+    }
+  },
+  "images": {
+    "upload": "Subir",
+    "change": "Cambiar",
+    "remove": "Quitar",
+    "avatar": "Foto de perfil",
+    "carTitle": "Imágenes",
+    "carDescription": "Una imagen principal del coche y una por categoría. Puedes recortar cada una antes de subirla.",
+    "slots": {
+      "MAIN": "Imagen principal",
+      "EXTERIOR": "Exterior",
+      "INTERIOR": "Interior",
+      "ENGINE": "Motor"
+    },
+    "removeDialog": {
+      "title": "¿Quitar {{name}}?",
+      "description": "La imagen se borra. Puedes subir otra cuando quieras."
+    },
+    "crop": {
+      "hint": "Arrastra para mover la imagen y usa el zoom para encuadrarla.",
+      "previewHint": "Así se verá. Súbela o vuelve para ajustar el recorte.",
+      "previewAlt": "Vista previa de la imagen recortada",
+      "zoom": "Zoom",
+      "next": "Siguiente",
+      "back": "Atrás",
+      "upload": "Subir",
+      "uploading": "Progreso de la subida",
+      "progress": "Subiendo… {{percent}} %"
+    },
+    "errors": {
+      "webpUnsupported": "Este navegador no puede preparar la imagen. Prueba con otro navegador.",
+      "uploadFailed": "La subida falló. Revisa tu conexión e inténtalo de nuevo."
     }
   }
 }
