@@ -2,9 +2,7 @@ package com.fixbox.task
 
 import com.fixbox.project.ProjectEntity
 import com.fixbox.project.ProjectRole
-import com.fixbox.user.UserEntity
 import com.fixbox.user.UserRef
-import com.fixbox.user.toUserRef
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -27,8 +25,8 @@ fun TaskEntity.toDetail(
     project: ProjectEntity,
     myRole: ProjectRole,
     items: List<TaskItemEntity>,
-    participants: List<UserEntity>,
-    createdBy: UserEntity,
+    participants: List<UserRef>,
+    createdBy: UserRef,
     allowedActions: List<TaskAction>,
 ) = TaskDetail(
     id = id,
@@ -40,7 +38,7 @@ fun TaskEntity.toDetail(
     sortOrder = sortOrder,
     itemCount = items.size.toLong(),
     availableItemCount = items.count { it.available }.toLong(),
-    participants = participants.map { it.toUserRef() },
+    participants = participants,
     scheduledStartAt = scheduledStartAt,
     scheduledDurationMinutes = scheduledDurationMinutes,
     description = description,
@@ -58,7 +56,7 @@ fun TaskEntity.toDetail(
         myRole = myRole,
     ),
     allowedActions = allowedActions,
-    createdBy = createdBy.toUserRef(),
+    createdBy = createdBy,
     createdAt = createdAt,
     updatedAt = updatedAt,
 )

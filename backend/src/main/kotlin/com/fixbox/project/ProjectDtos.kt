@@ -54,7 +54,7 @@ data class ProjectSummary(
     val year: Int,
     val colorHex: String?,
     val myRole: ProjectRole,
-    /** Null until a MAIN image is uploaded (FIX-060). */
+    /** Null until a MAIN image is uploaded. */
     val mainImage: ImageUrls?,
     /** Tasks that are not COMPLETED. */
     val openTaskCount: Long,

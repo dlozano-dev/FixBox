@@ -11,7 +11,7 @@ data class CurrentUserDto(
     val email: String,
     val language: Language,
     val emailVerified: Boolean,
-    /** Null until an avatar is uploaded (FIX-061). */
+    /** Null without an avatar. */
     val avatar: ImageUrls?,
 )
 
@@ -23,6 +23,6 @@ data class UpdateSettingsRequest(
 data class UserRef(
     val id: UUID,
     val username: String,
-    /** Null until an avatar is uploaded (FIX-061). */
+    /** Null without an avatar. */
     val avatarThumbUrl: String?,
 )

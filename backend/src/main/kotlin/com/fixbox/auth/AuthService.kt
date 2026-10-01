@@ -4,6 +4,7 @@ import com.fixbox.common.error.ApiException
 import com.fixbox.common.error.ErrorCode
 import com.fixbox.common.security.SecureTokens
 import com.fixbox.email.EmailService
+import com.fixbox.storage.ImageService
 import com.fixbox.user.Language
 import com.fixbox.user.UserEntity
 import com.fixbox.user.CurrentUserDto
@@ -36,6 +37,7 @@ class AuthService(
     private val emailService: EmailService,
     private val authenticationManager: AuthenticationManager,
     private val rateLimiter: RateLimiter,
+    private val images: ImageService,
     private val clock: Clock,
 ) {
 
@@ -106,7 +108,7 @@ class AuthService(
         if (!user.emailVerified) throw ApiException(ErrorCode.EMAIL_NOT_VERIFIED)
         // Only the user id goes into the session: no password hash, no UserDetails to keep serializable.
         val principal = UsernamePasswordAuthenticationToken.authenticated(user.id.toString(), null, emptyList())
-        return LoginResult(principal, user.toCurrentUser())
+        return LoginResult(principal, user.toCurrentUser(images))
     }
 
     /** Always succeeds: the caller must not learn whether the email exists. Unverified users get a link too. */
@@ -152,7 +154,7 @@ class AuthService(
 
     @Transactional(readOnly = true)
     fun me(userId: UUID): CurrentUserDto =
-        users.findById(userId).orElseThrow { ApiException(ErrorCode.AUTHENTICATION_REQUIRED) }.toCurrentUser()
+        users.findById(userId).orElseThrow { ApiException(ErrorCode.AUTHENTICATION_REQUIRED) }.toCurrentUser(images)
 
     private fun sendVerification(user: UserEntity, now: Instant) {
         val raw = createToken(user, AuthTokenType.EMAIL_VERIFICATION, now)

@@ -1,12 +1,11 @@
 package com.fixbox.project
 
-import com.fixbox.user.UserEntity
-import com.fixbox.user.toUserRef
+import com.fixbox.common.web.ImageUrls
+import com.fixbox.user.UserRef
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-// TODO(FIX-060): presign the MAIN image.
-fun ProjectEntity.toSummary(myRole: ProjectRole, openTaskCount: Long) = ProjectSummary(
+fun ProjectEntity.toSummary(myRole: ProjectRole, openTaskCount: Long, mainImage: ImageUrls?) = ProjectSummary(
     id = id,
     brand = brand,
     model = model,
@@ -14,12 +13,18 @@ fun ProjectEntity.toSummary(myRole: ProjectRole, openTaskCount: Long) = ProjectS
     year = year,
     colorHex = colorHex,
     myRole = myRole,
-    mainImage = null,
+    mainImage = mainImage,
     openTaskCount = openTaskCount,
 )
 
-// TODO(FIX-060): images; TODO(FIX-070): expenses total.
-fun ProjectEntity.toDetail(myRole: ProjectRole, owner: UserEntity, memberCount: Long, taskCounts: TaskCounts): ProjectDetail {
+// TODO(FIX-070): expenses total.
+fun ProjectEntity.toDetail(
+    myRole: ProjectRole,
+    owner: UserRef,
+    images: ProjectImages,
+    memberCount: Long,
+    taskCounts: TaskCounts,
+): ProjectDetail {
     val initial = (initialCost ?: BigDecimal.ZERO).money()
     val expensesTotal = BigDecimal.ZERO.money()
     return ProjectDetail(
@@ -38,8 +43,8 @@ fun ProjectEntity.toDetail(myRole: ProjectRole, owner: UserEntity, memberCount: 
         initialCost = initialCost?.money(),
         notes = notes,
         myRole = myRole,
-        owner = owner.toUserRef(),
-        images = ProjectImages(),
+        owner = owner,
+        images = images,
         memberCount = memberCount,
         taskCounts = taskCounts,
         costSummary = CostSummary(

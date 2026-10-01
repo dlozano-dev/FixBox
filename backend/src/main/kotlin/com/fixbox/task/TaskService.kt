@@ -9,6 +9,7 @@ import com.fixbox.project.ProjectEntity
 import com.fixbox.project.ProjectMemberEntity
 import com.fixbox.project.ProjectRepository
 import com.fixbox.project.ProjectRole
+import com.fixbox.storage.ImageService
 import com.fixbox.user.UserRepository
 import com.fixbox.user.toUserRef
 import org.springframework.data.domain.PageRequest
@@ -27,6 +28,7 @@ class TaskService(
     private val projects: ProjectRepository,
     private val users: UserRepository,
     private val access: ProjectAccess,
+    private val images: ImageService,
     private val clock: Clock,
 ) {
 
@@ -52,7 +54,7 @@ class TaskService(
         if (ids.isEmpty()) return result.toPageResponse(emptyList())
 
         val counts = items.countByTask(ids).associateBy { it.taskId }
-        val people = participants.findWithUsers(ids).groupBy({ it.taskId }, { it.user.toUserRef() })
+        val people = participants.findWithUsers(ids).groupBy({ it.taskId }, { it.user.toUserRef(images) })
         return result.toPageResponse(result.content.map { it.toSummary(counts[it.id], people[it.id].orEmpty()) })
     }
 
@@ -145,8 +147,8 @@ class TaskService(
             project = project,
             myRole = membership.role,
             items = items.findForTask(task.id),
-            participants = people,
-            createdBy = creator,
+            participants = people.map { it.toUserRef(images) },
+            createdBy = creator.toUserRef(images),
             allowedActions = TaskWorkflow.allowedActions(task.status, membership.role, isParticipant),
         )
     }

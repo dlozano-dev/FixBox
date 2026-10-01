@@ -6,6 +6,7 @@ import com.fixbox.project.ProjectAccess
 import com.fixbox.project.ProjectMemberEntity
 import com.fixbox.project.ProjectMemberRepository
 import com.fixbox.project.ProjectRole
+import com.fixbox.storage.ImageService
 import com.fixbox.task.TaskParticipantService
 import com.fixbox.user.toUserRef
 import org.springframework.stereotype.Service
@@ -18,13 +19,14 @@ class MemberService(
     private val members: ProjectMemberRepository,
     private val access: ProjectAccess,
     private val participants: TaskParticipantService,
+    private val images: ImageService,
 ) {
 
     @Transactional(readOnly = true)
     fun list(userId: UUID, projectId: UUID): List<ProjectMember> {
         access.requireMember(projectId, userId)
         return members.findWithUsers(projectId).map { (member, user) ->
-            ProjectMember(user = user.toUserRef(), role = member.role, joinedAt = member.joinedAt)
+            ProjectMember(user = user.toUserRef(images), role = member.role, joinedAt = member.joinedAt)
         }
     }
 

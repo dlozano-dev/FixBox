@@ -6,11 +6,14 @@ import com.fixbox.common.error.ApiException
 import com.fixbox.common.error.ErrorCode
 import com.fixbox.common.security.SecureTokens
 import com.fixbox.config.FixboxProperties
+import com.fixbox.project.ImageSlot
 import com.fixbox.project.ProjectAccess
+import com.fixbox.project.ProjectImageRepository
 import com.fixbox.project.ProjectMemberEntity
 import com.fixbox.project.ProjectMemberRepository
 import com.fixbox.project.ProjectRepository
 import com.fixbox.project.ProjectRole
+import com.fixbox.storage.ImageService
 import com.fixbox.user.UserRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -29,6 +32,8 @@ class InvitationService(
     private val access: ProjectAccess,
     private val rateLimiter: RateLimiter,
     private val properties: FixboxProperties,
+    private val projectImages: ProjectImageRepository,
+    private val images: ImageService,
     private val clock: Clock,
 ) {
 
@@ -73,8 +78,13 @@ class InvitationService(
         val owner = users.findById(project.ownerId)
             .orElseThrow { IllegalStateException("Owner of ${project.id} missing") }
         return InvitationPreview(
-            // TODO(FIX-061): presign the main image thumb.
-            project = InvitationProject(brand = project.brand, model = project.model, year = project.year, mainImageThumbUrl = null),
+            project = InvitationProject(
+                brand = project.brand,
+                model = project.model,
+                year = project.year,
+                mainImageThumbUrl = projectImages.findByProjectIdAndSlot(project.id, ImageSlot.MAIN)
+                    ?.let { images.signedUrl(it.thumbKey) },
+            ),
             owner = InvitationOwner(username = owner.username),
             expiresAt = invitation.expiresAt,
             alreadyMember = userId?.let { access.findMember(project.id, it) != null },

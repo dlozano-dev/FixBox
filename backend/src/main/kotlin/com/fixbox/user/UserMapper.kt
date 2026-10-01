@@ -1,14 +1,15 @@
 package com.fixbox.user
 
-// TODO(FIX-061): presign the avatar keys into ImageUrls.
-fun UserEntity.toCurrentUser() = CurrentUserDto(
+import com.fixbox.storage.ImageService
+
+fun UserEntity.toCurrentUser(images: ImageService) = CurrentUserDto(
     id = id,
     username = username,
     email = email,
     language = language,
     emailVerified = emailVerified,
-    avatar = null,
+    avatar = avatarKey?.let { key -> avatarThumbKey?.let { images.urls(key, it) } },
 )
 
-// TODO(FIX-061): presign the avatar thumb key.
-fun UserEntity.toUserRef() = UserRef(id = id, username = username, avatarThumbUrl = null)
+fun UserEntity.toUserRef(images: ImageService) =
+    UserRef(id = id, username = username, avatarThumbUrl = avatarThumbKey?.let(images::signedUrl))

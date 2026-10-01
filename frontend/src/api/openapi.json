@@ -480,6 +480,112 @@
         "tags" : [ "calendar-controller" ]
       }
     },
+    "/api/v1/projects/{projectId}/images/{slot}" : {
+      "delete" : {
+        "operationId" : "delete_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "slot",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "MAIN", "EXTERIOR", "INTERIOR", "ENGINE" ]
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "project-image-controller" ]
+      },
+      "put" : {
+        "operationId" : "confirm",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "slot",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "MAIN", "EXTERIOR", "INTERIOR", "ENGINE" ]
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ImageConfirm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImageUrls"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "project-image-controller" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/images/{slot}/upload-url" : {
+      "post" : {
+        "operationId" : "uploadUrl",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "slot",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "MAIN", "EXTERIOR", "INTERIOR", "ENGINE" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UploadTarget"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "project-image-controller" ]
+      }
+    },
     "/api/v1/projects/{projectId}/invitations" : {
       "get" : {
         "operationId" : "list_2",
@@ -1184,6 +1290,61 @@
         "tags" : [ "task-workflow-controller" ]
       }
     },
+    "/api/v1/users/me/avatar" : {
+      "delete" : {
+        "operationId" : "deleteAvatar",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "user-controller" ]
+      },
+      "put" : {
+        "operationId" : "confirmAvatar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ImageConfirm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CurrentUser"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "user-controller" ]
+      }
+    },
+    "/api/v1/users/me/avatar/upload-url" : {
+      "post" : {
+        "operationId" : "avatarUploadUrl",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UploadTarget"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "user-controller" ]
+      }
+    },
     "/api/v1/users/me/settings" : {
       "put" : {
         "operationId" : "updateSettings",
@@ -1418,6 +1579,30 @@
           }
         },
         "required" : [ "email" ]
+      },
+      "ImageConfirm" : {
+        "type" : "object",
+        "properties" : {
+          "height" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2048,
+            "minimum" : 1
+          },
+          "storageKey" : {
+            "type" : "string"
+          },
+          "thumbStorageKey" : {
+            "type" : "string"
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2048,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "height", "storageKey", "thumbStorageKey", "width" ]
       },
       "ImageUrls" : {
         "type" : "object",
@@ -2169,6 +2354,28 @@
           }
         },
         "required" : [ "language" ]
+      },
+      "UploadTarget" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "storageKey" : {
+            "type" : "string"
+          },
+          "thumbStorageKey" : {
+            "type" : "string"
+          },
+          "thumbUploadUrl" : {
+            "type" : "string"
+          },
+          "uploadUrl" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresAt", "storageKey", "thumbStorageKey", "thumbUploadUrl", "uploadUrl" ]
       },
       "UserRef" : {
         "type" : "object",

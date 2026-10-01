@@ -2,9 +2,11 @@ package com.fixbox.project
 
 import com.fixbox.common.error.ApiException
 import com.fixbox.common.error.ErrorCode
+import com.fixbox.storage.ImageService
 import com.fixbox.task.TaskRepository
 import com.fixbox.task.TaskStatus
 import com.fixbox.user.UserRepository
+import com.fixbox.user.toUserRef
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
@@ -18,7 +20,9 @@ class ProjectService(
     private val members: ProjectMemberRepository,
     private val users: UserRepository,
     private val tasks: TaskRepository,
+    private val projectImages: ProjectImageRepository,
     private val access: ProjectAccess,
+    private val images: ImageService,
     private val clock: Clock,
 ) {
 
@@ -26,8 +30,12 @@ class ProjectService(
     fun list(userId: UUID): List<ProjectSummary> {
         val rows = projects.findAllForUser(userId)
         if (rows.isEmpty()) return emptyList()
-        val openCounts = tasks.countOpenByProject(rows.map { it.project.id }).associate { it.projectId to it.count }
-        return rows.map { it.project.toSummary(it.role, openCounts[it.project.id] ?: 0) }
+        val ids = rows.map { it.project.id }
+        val openCounts = tasks.countOpenByProject(ids).associate { it.projectId to it.count }
+        val mainImages = projectImages.findByProjectIdInAndSlot(ids, ImageSlot.MAIN).associateBy { it.projectId }
+        return rows.map { (project, role) ->
+            project.toSummary(role, openCounts[project.id] ?: 0, mainImages[project.id]?.let { images.urls(it.storageKey, it.thumbKey) })
+        }
     }
 
     @Transactional
@@ -62,12 +70,13 @@ class ProjectService(
         return detail(project, ProjectRole.OWNER)
     }
 
-    /** Hard delete; members, tasks (and later invitations, images, expenses) cascade in the database. */
-    // TODO(FIX-061): delete the image objects from storage after commit.
+    /** Hard delete; rows cascade in the database, the image objects are deleted from storage after commit. */
     @Transactional
     fun delete(userId: UUID, projectId: UUID) {
         access.requireOwner(projectId, userId)
+        val keys = projectImages.findByProjectId(projectId).flatMap { listOf(it.storageKey, it.thumbKey) }
         projects.delete(load(projectId))
+        images.deleteAfterCommit(keys)
     }
 
     private fun load(projectId: UUID): ProjectEntity =
@@ -83,6 +92,13 @@ class ProjectService(
             inProgress = counts[TaskStatus.IN_PROGRESS] ?: 0,
             completed = counts[TaskStatus.COMPLETED] ?: 0,
         )
-        return project.toDetail(myRole, owner, members.countByProjectId(project.id), taskCounts)
+        val slots = projectImages.findByProjectId(project.id).associate { it.slot to images.urls(it.storageKey, it.thumbKey) }
+        val imageUrls = ProjectImages(
+            main = slots[ImageSlot.MAIN],
+            exterior = slots[ImageSlot.EXTERIOR],
+            interior = slots[ImageSlot.INTERIOR],
+            engine = slots[ImageSlot.ENGINE],
+        )
+        return project.toDetail(myRole, owner.toUserRef(images), imageUrls, members.countByProjectId(project.id), taskCounts)
     }
 }
