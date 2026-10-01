@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "@/api/client";
+import { liveQueryOptions } from "@/api/liveQuery";
 import { queryKeys } from "@/api/queryKeys";
 import type { components } from "@/api/schema";
 
@@ -33,6 +34,7 @@ export function useProjectTasks(projectId: string, category: TaskCategory, statu
           },
         }),
       ),
+    ...liveQueryOptions,
   });
 }
 
@@ -78,6 +80,7 @@ export function useTask(taskId: string) {
   return useQuery({
     queryKey: queryKeys.task(taskId),
     queryFn: () => unwrap(api.GET("/api/v1/tasks/{taskId}", { params: { path: { taskId } } })),
+    ...liveQueryOptions,
   });
 }
 

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "@/api/client";
+import { liveQueryOptions } from "@/api/liveQuery";
 import { queryKeys } from "@/api/queryKeys";
 import type { components } from "@/api/schema";
 
@@ -22,6 +23,7 @@ export function useProject(projectId: string) {
     queryKey: queryKeys.project(projectId),
     queryFn: () =>
       unwrap(api.GET("/api/v1/projects/{projectId}", { params: { path: { projectId } } })),
+    ...liveQueryOptions,
   });
 }
 
