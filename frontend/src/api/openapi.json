@@ -255,6 +255,61 @@
         "tags" : [ "calendar-controller" ]
       }
     },
+    "/api/v1/expenses/{expenseId}" : {
+      "delete" : {
+        "operationId" : "delete_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "expenseId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      },
+      "put" : {
+        "operationId" : "update_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "expenseId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExpenseInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Expense"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      }
+    },
     "/api/v1/invitations/{token}" : {
       "get" : {
         "operationId" : "preview",
@@ -480,6 +535,89 @@
         "tags" : [ "calendar-controller" ]
       }
     },
+    "/api/v1/projects/{projectId}/expenses" : {
+      "get" : {
+        "operationId" : "list_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseExpense"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      },
+      "post" : {
+        "operationId" : "create_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExpenseInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Expense"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "expense-controller" ]
+      }
+    },
     "/api/v1/projects/{projectId}/images/{slot}" : {
       "delete" : {
         "operationId" : "delete_3",
@@ -691,7 +829,7 @@
     },
     "/api/v1/projects/{projectId}/members" : {
       "get" : {
-        "operationId" : "list_3",
+        "operationId" : "list_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "projectId",
@@ -1568,6 +1706,88 @@
         },
         "required" : [ "code", "message", "path", "timestamp" ]
       },
+      "Expense" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "$ref" : "#/components/schemas/UserRef"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "expenseDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "task" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ExpenseTask"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "taskId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "amount", "createdAt", "createdBy", "description", "expenseDate", "id" ]
+      },
+      "ExpenseInput" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "expenseDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 5000,
+            "minLength" : 0
+          },
+          "taskId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "amount", "description", "expenseDate" ]
+      },
+      "ExpenseTask" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "title" ]
+      },
       "ForgotPasswordRequest" : {
         "type" : "object",
         "properties" : {
@@ -1696,6 +1916,34 @@
           }
         },
         "required" : [ "email", "password" ]
+      },
+      "PageResponseExpense" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Expense"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
       "PageResponseTaskSummary" : {
         "type" : "object",

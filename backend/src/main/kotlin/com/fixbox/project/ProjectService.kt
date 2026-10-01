@@ -2,6 +2,7 @@ package com.fixbox.project
 
 import com.fixbox.common.error.ApiException
 import com.fixbox.common.error.ErrorCode
+import com.fixbox.expense.ExpenseRepository
 import com.fixbox.storage.ImageService
 import com.fixbox.task.TaskRepository
 import com.fixbox.task.TaskStatus
@@ -21,6 +22,7 @@ class ProjectService(
     private val users: UserRepository,
     private val tasks: TaskRepository,
     private val projectImages: ProjectImageRepository,
+    private val expenses: ExpenseRepository,
     private val access: ProjectAccess,
     private val images: ImageService,
     private val clock: Clock,
@@ -99,6 +101,9 @@ class ProjectService(
             interior = slots[ImageSlot.INTERIOR],
             engine = slots[ImageSlot.ENGINE],
         )
-        return project.toDetail(myRole, owner.toUserRef(images), imageUrls, members.countByProjectId(project.id), taskCounts)
+        return project.toDetail(
+            myRole, owner.toUserRef(images), imageUrls, members.countByProjectId(project.id), taskCounts,
+            expenses.sumAmount(project.id),
+        )
     }
 }

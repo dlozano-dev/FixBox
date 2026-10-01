@@ -1,5 +1,6 @@
 package com.fixbox.dev
 
+import com.fixbox.expense.ExpenseRepository
 import com.fixbox.project.FuelType
 import com.fixbox.project.ProjectMemberRepository
 import com.fixbox.project.ProjectRepository
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.crypto.password.PasswordEncoder
+import java.math.BigDecimal
 import java.time.Clock
 import java.time.Instant
 import kotlin.test.assertEquals
@@ -47,6 +49,9 @@ class DevDataSeederTest : IntegrationTest() {
     private lateinit var participants: TaskParticipantRepository
 
     @Autowired
+    private lateinit var expenses: ExpenseRepository
+
+    @Autowired
     private lateinit var passwordEncoder: PasswordEncoder
 
     @Autowired
@@ -55,7 +60,7 @@ class DevDataSeederTest : IntegrationTest() {
     @Autowired
     private lateinit var jdbc: JdbcTemplate
 
-    private val seeder by lazy { DevDataSeeder(users, projects, members, tasks, items, participants, passwordEncoder, clock) }
+    private val seeder by lazy { DevDataSeeder(users, projects, members, tasks, items, participants, expenses, passwordEncoder, clock) }
 
     @BeforeEach
     @AfterEach
@@ -109,6 +114,12 @@ class DevDataSeederTest : IntegrationTest() {
         assertTrue(all.all { demo.id in owned[it.id].orEmpty() }, "the owner participates in every task")
         val timingBelt = all.single { it.createdBy == friend.id }
         assertEquals(setOf(demo.id, friend.id), owned[timingBelt.id]?.toSet())
+
+        val seeded = expenses.findAll()
+        assertEquals(4, seeded.size)
+        assertTrue(seeded.all { it.createdBy == demo.id }, "expenses are owner-only")
+        assertEquals(timingBelt.id, seeded.single { it.projectId == civic.id }.taskId)
+        assertEquals(BigDecimal("147.15"), expenses.sumAmount(e280.id))
     }
 
     @Test

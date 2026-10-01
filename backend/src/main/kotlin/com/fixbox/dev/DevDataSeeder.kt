@@ -1,5 +1,7 @@
 package com.fixbox.dev
 
+import com.fixbox.expense.ExpenseEntity
+import com.fixbox.expense.ExpenseRepository
 import com.fixbox.project.FuelType
 import com.fixbox.project.ProjectEntity
 import com.fixbox.project.ProjectMemberEntity
@@ -28,11 +30,11 @@ import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 /**
  * Demo data for local development (docs/database.md §5). Runs only when `users` is empty.
- * FIX-070 extends it with expenses.
  */
 @Component
 @Profile("local")
@@ -43,6 +45,7 @@ class DevDataSeeder(
     private val tasks: TaskRepository,
     private val items: TaskItemRepository,
     private val participants: TaskParticipantRepository,
+    private val expenses: ExpenseRepository,
     private val passwordEncoder: PasswordEncoder,
     private val clock: Clock,
 ) : ApplicationRunner {
@@ -97,7 +100,7 @@ class DevDataSeeder(
 
         // Schedules this week go through TaskWorkflow, like the workflow endpoints (domain.md §9 §10).
         val today = now.truncatedTo(ChronoUnit.DAYS)
-        task(e280, TaskCategory.EXTERIOR, "Fix rust on the rear wheel arches", demo, now, TaskPriority.HIGH).withItems(
+        val rust = task(e280, TaskCategory.EXTERIOR, "Fix rust on the rear wheel arches", demo, now, TaskPriority.HIGH).withItems(
             now,
             Item(TaskItemType.PART, "Rust converter", available = true, unitPrice = "14.95"),
             Item(TaskItemType.PART, "Body filler", available = false, unitPrice = "12.50"),
@@ -113,7 +116,7 @@ class DevDataSeeder(
             Item(TaskItemType.PART, "Spark plug", available = true, quantity = "6", unitPrice = "8.25"),
             Item(TaskItemType.TOOL, "Spark plug socket 16 mm", available = true),
         ).scheduled(today.plus(3, ChronoUnit.DAYS).plus(9, ChronoUnit.HOURS), 90)
-        task(e280, TaskCategory.ENGINE, "Change the engine oil", demo, now, estimatedDurationMinutes = 60).withItems(
+        val oil = task(e280, TaskCategory.ENGINE, "Change the engine oil", demo, now, estimatedDurationMinutes = 60).withItems(
             now,
             Item(TaskItemType.PART, "Engine oil 5W-40 (litre)", available = true, quantity = "8", unitPrice = "7.90"),
             Item(TaskItemType.PART, "Oil filter", available = true, unitPrice = "11.40"),
@@ -122,7 +125,7 @@ class DevDataSeeder(
             TaskWorkflow.complete(it)
             tasks.save(it)
         }
-        task(civic, TaskCategory.ENGINE, "Change the timing belt", friend, now, TaskPriority.HIGH, 240).withItems(
+        val timingBelt = task(civic, TaskCategory.ENGINE, "Change the timing belt", friend, now, TaskPriority.HIGH, 240).withItems(
             now,
             Item(TaskItemType.PART, "Timing belt kit", available = true, unitPrice = "89.90"),
             Item(TaskItemType.PART, "Water pump", available = false, unitPrice = "45.00"),
@@ -134,6 +137,13 @@ class DevDataSeeder(
                 TaskWorkflow.start(it)
                 tasks.save(it)
             }
+
+        // Expenses are owner-only, so demo pays for everything (domain.md §13).
+        val date = LocalDate.now(clock)
+        expense(e280, demo, now, "Rust converter and body filler", "27.45", date.minusDays(12), rust)
+        expense(e280, demo, now, "Engine oil and filter", "74.60", date.minusDays(5), oil)
+        expense(e280, demo, now, "Technical inspection (ITV)", "45.10", date.minusDays(30))
+        expense(civic, demo, now, "Timing belt kit", "89.90", date.minusDays(2), timingBelt)
 
         log.info("Seeded demo data: users {}, {}; cars {}, {}", demo.username, friend.username, e280.model, civic.model)
         return true
@@ -206,6 +216,29 @@ class DevDataSeeder(
     private fun TaskEntity.scheduled(startAt: Instant, durationMinutes: Int): TaskEntity {
         TaskWorkflow.schedule(this, startAt, durationMinutes)
         return tasks.save(this)
+    }
+
+    private fun expense(
+        project: ProjectEntity,
+        createdBy: UserEntity,
+        now: Instant,
+        description: String,
+        amount: String,
+        expenseDate: LocalDate,
+        task: TaskEntity? = null,
+    ) {
+        expenses.save(
+            ExpenseEntity(
+                projectId = project.id,
+                taskId = task?.id,
+                description = description,
+                amount = BigDecimal(amount),
+                expenseDate = expenseDate,
+                createdBy = createdBy.id,
+                createdAt = now,
+                updatedAt = now,
+            ),
+        )
     }
 
     private class Item(

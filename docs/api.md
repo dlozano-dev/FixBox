@@ -222,3 +222,6 @@ Expense      = ExpenseInput & { id; task: { id; title } | null; createdBy: UserR
 | POST `/projects/{projectId}/expenses` | owner | 201 `Expense` |
 | PUT `/expenses/{expenseId}` | owner | `Expense` |
 | DELETE `/expenses/{expenseId}` | owner | 204 |
+
+Validation: description required ≤ 200, amount ≥ 0 with ≤ 2 decimals (≤ 10 integer digits), expenseDate `YYYY-MM-DD`, notes ≤ 5000. Strings are trimmed; blank notes become null. Default page size 20.
+`taskId` must be a task of the same car, else `VALIDATION_ERROR` on `taskId`; when the task is deleted the expense stays with `taskId`/`task` null. A member writing gets `PROJECT_OWNER_REQUIRED`; a non-member gets `PROJECT_NOT_FOUND` on `/projects/{id}/expenses` and `EXPENSE_NOT_FOUND` on `/expenses/{id}` (D-58).

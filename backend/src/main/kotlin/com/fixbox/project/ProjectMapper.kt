@@ -17,16 +17,17 @@ fun ProjectEntity.toSummary(myRole: ProjectRole, openTaskCount: Long, mainImage:
     openTaskCount = openTaskCount,
 )
 
-// TODO(FIX-070): expenses total.
+/** [expensesTotal] is the SQL sum of the car's expenses; totalInvested = initialCost + expensesTotal (domain.md §12). */
 fun ProjectEntity.toDetail(
     myRole: ProjectRole,
     owner: UserRef,
     images: ProjectImages,
     memberCount: Long,
     taskCounts: TaskCounts,
+    expensesTotal: BigDecimal,
 ): ProjectDetail {
     val initial = (initialCost ?: BigDecimal.ZERO).money()
-    val expensesTotal = BigDecimal.ZERO.money()
+    val expenses = expensesTotal.money()
     return ProjectDetail(
         id = id,
         brand = brand,
@@ -49,8 +50,8 @@ fun ProjectEntity.toDetail(
         taskCounts = taskCounts,
         costSummary = CostSummary(
             initialCost = initial,
-            expensesTotal = expensesTotal,
-            totalInvested = initial + expensesTotal,
+            expensesTotal = expenses,
+            totalInvested = initial + expenses,
         ),
         createdAt = createdAt,
         updatedAt = updatedAt,
