@@ -201,6 +201,8 @@ CalendarEvent = { taskId; title; status; category; startAt; durationMinutes;
 
 `from` and `to` are instants, `from < to`, range ≤ 62 days, else `VALIDATION_ERROR`. Returns tasks with a schedule whose start is in `[from, to)`.
 
+Details (D-45): events are ordered by `startAt`, then task id; `project.colorHex` may be `null`. A missing or unparsable `from`/`to` → `MALFORMED_REQUEST`; a bad range → `VALIDATION_ERROR` with the message under `details.to`. The per-car endpoint checks membership first (`PROJECT_NOT_FOUND`), then the range. Only the start counts: a task that started before `from` is not returned even if it is still running.
+
 ## 10. Expenses
 
 ```ts

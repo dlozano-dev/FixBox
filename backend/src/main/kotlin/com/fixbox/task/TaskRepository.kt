@@ -3,7 +3,9 @@ package com.fixbox.task
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
+import com.fixbox.project.ProjectEntity
 import org.springframework.data.jpa.repository.Query
+import java.time.Instant
 import java.util.UUID
 
 interface TaskRepository : JpaRepository<TaskEntity, UUID> {
@@ -64,7 +66,20 @@ interface TaskRepository : JpaRepository<TaskEntity, UUID> {
            group by t.projectId""",
     )
     fun countOpenByProject(projectIds: Collection<UUID>): List<ProjectTaskCount>
+
+    /** Calendar: tasks with a schedule starting in `[from, to)` on the user's cars ([projectId] null = all), earliest first. */
+    @Query(
+        """select new com.fixbox.task.ScheduledTask(t, p)
+           from TaskEntity t, ProjectEntity p, ProjectMemberEntity m
+           where t.projectId = p.id and m.projectId = p.id and m.userId = :userId
+             and (:projectId is null or p.id = :projectId)
+             and t.scheduledStartAt >= :from and t.scheduledStartAt < :to
+           order by t.scheduledStartAt, t.id""",
+    )
+    fun findScheduledForUser(userId: UUID, projectId: UUID?, from: Instant, to: Instant): List<ScheduledTask>
 }
+
+data class ScheduledTask(val task: TaskEntity, val project: ProjectEntity)
 
 data class StatusCount(val status: TaskStatus, val count: Long)
 

@@ -217,6 +217,44 @@
         "tags" : [ "auth-controller" ]
       }
     },
+    "/api/v1/calendar" : {
+      "get" : {
+        "operationId" : "all",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CalendarEvent"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "calendar-controller" ]
+      }
+    },
     "/api/v1/projects" : {
       "get" : {
         "operationId" : "list",
@@ -342,6 +380,52 @@
           }
         },
         "tags" : [ "project-controller" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/calendar" : {
+      "get" : {
+        "operationId" : "forProject",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CalendarEvent"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "calendar-controller" ]
       }
     },
     "/api/v1/projects/{projectId}/tasks" : {
@@ -918,6 +1002,57 @@
   },
   "components" : {
     "schemas" : {
+      "CalendarEvent" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string",
+            "enum" : [ "EXTERIOR", "INTERIOR", "ENGINE" ]
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "project" : {
+            "$ref" : "#/components/schemas/CalendarProject"
+          },
+          "startAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "TODO", "READY", "SCHEDULED", "IN_PROGRESS", "COMPLETED" ]
+          },
+          "taskId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "category", "durationMinutes", "project", "startAt", "status", "taskId", "title" ]
+      },
+      "CalendarProject" : {
+        "type" : "object",
+        "properties" : {
+          "brand" : {
+            "type" : "string"
+          },
+          "colorHex" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "model" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "brand", "id", "model" ]
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "properties" : {
