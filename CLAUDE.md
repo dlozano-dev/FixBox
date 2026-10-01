@@ -51,6 +51,7 @@ cd backend && ./gradlew bootRun                   # API on :8080 (profile local,
 cd frontend && npm run api:generate               # regenerate TS types from openapi.json
 cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 cd frontend && npm run dev                        # app on :5173
+cd frontend && npm run e2e                        # Playwright happy path (needs docker compose; starts bootRun + Vite)
 ```
 Don't start long-running servers (`bootRun`, `npm run dev`) unless the task needs a manual check; prefer tests.
 Demo login (local only): `demo@fixbox.local` / `Password123`. Emails: http://localhost:8025. SeaweedFS admin UI: http://localhost:9001.

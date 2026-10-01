@@ -100,6 +100,8 @@ Dates, numbers and EUR amounts use `Intl` with the active locale. Instants are s
 - Component (RTL): TaskItemRow toggle, TaskActions from `allowedActions`, ProjectForm validation, ScheduleSheet.
 - Page/flow tests render the real app with `test/renderApp.tsx` and fake the API with `test/mockApi.ts` (`mockApi({ "POST /api/v1/auth/login": () => json(200, demoUser) })`; vitest sets `VITE_API_URL=http://api.test`).
 - Commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+- E2E (`e2e/happy-path.spec.ts`, D-60): `npm run e2e` runs one Playwright happy path in the installed Chrome with Pixel 7 emulation against the real local stack: register → verify (link read from Mailpit's API) → create car → task → part → tick → schedule → start → complete; owner creates an invitation link, a second new user registers and joins. Needs `docker compose up -d`; bootRun and Vite are started unless already running. Each run adds two `e2e_*` users and a car to the local database. Not in CI. Vitest only picks up `src/**/*.test.{ts,tsx}`.
+- Lighthouse (FIX-080, not a dependency): `npm run build` + `npx vite preview`, then `npx lighthouse@12 <url> --extra-headers` with the session cookie; mobile performance ≥ 90 on the dashboard and car overview, accessibility 100.
 
 ## 10. Definition of done (frontend)
 

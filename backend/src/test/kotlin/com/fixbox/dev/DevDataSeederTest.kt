@@ -1,6 +1,7 @@
 package com.fixbox.dev
 
 import com.fixbox.expense.ExpenseRepository
+import com.fixbox.invitation.ProjectInvitationRepository
 import com.fixbox.project.FuelType
 import com.fixbox.project.ProjectMemberRepository
 import com.fixbox.project.ProjectRepository
@@ -52,6 +53,9 @@ class DevDataSeederTest : IntegrationTest() {
     private lateinit var expenses: ExpenseRepository
 
     @Autowired
+    private lateinit var invitations: ProjectInvitationRepository
+
+    @Autowired
     private lateinit var passwordEncoder: PasswordEncoder
 
     @Autowired
@@ -60,7 +64,7 @@ class DevDataSeederTest : IntegrationTest() {
     @Autowired
     private lateinit var jdbc: JdbcTemplate
 
-    private val seeder by lazy { DevDataSeeder(users, projects, members, tasks, items, participants, expenses, passwordEncoder, clock) }
+    private val seeder by lazy { DevDataSeeder(users, projects, members, tasks, items, participants, expenses, invitations, passwordEncoder, clock) }
 
     @BeforeEach
     @AfterEach
@@ -120,6 +124,9 @@ class DevDataSeederTest : IntegrationTest() {
         assertTrue(seeded.all { it.createdBy == demo.id }, "expenses are owner-only")
         assertEquals(timingBelt.id, seeded.single { it.projectId == civic.id }.taskId)
         assertEquals(BigDecimal("147.15"), expenses.sumAmount(e280.id))
+
+        assertEquals(1, invitations.findActive(e280.id, Instant.now(clock)).size, "an active invitation link")
+        assertTrue(invitations.findActive(civic.id, Instant.now(clock)).isEmpty())
     }
 
     @Test

@@ -1,7 +1,10 @@
 package com.fixbox.dev
 
+import com.fixbox.common.security.SecureTokens
 import com.fixbox.expense.ExpenseEntity
 import com.fixbox.expense.ExpenseRepository
+import com.fixbox.invitation.ProjectInvitationEntity
+import com.fixbox.invitation.ProjectInvitationRepository
 import com.fixbox.project.FuelType
 import com.fixbox.project.ProjectEntity
 import com.fixbox.project.ProjectMemberEntity
@@ -46,6 +49,7 @@ class DevDataSeeder(
     private val items: TaskItemRepository,
     private val participants: TaskParticipantRepository,
     private val expenses: ExpenseRepository,
+    private val invitations: ProjectInvitationRepository,
     private val passwordEncoder: PasswordEncoder,
     private val clock: Clock,
 ) : ApplicationRunner {
@@ -144,6 +148,18 @@ class DevDataSeeder(
         expense(e280, demo, now, "Engine oil and filter", "74.60", date.minusDays(5), oil)
         expense(e280, demo, now, "Technical inspection (ITV)", "45.10", date.minusDays(30))
         expense(civic, demo, now, "Timing belt kit", "89.90", date.minusDays(2), timingBelt)
+
+        // An active link on the E280 so the owner's invitation list isn't empty. Its raw token is thrown away
+        // (only the hash is stored, domain.md §6): to try accepting, create a new link from the app.
+        invitations.save(
+            ProjectInvitationEntity(
+                projectId = e280.id,
+                createdBy = demo.id,
+                tokenHash = SecureTokens.hash(SecureTokens.generate()),
+                expiresAt = now.plus(ProjectInvitationEntity.LIFETIME),
+                createdAt = now,
+            ),
+        )
 
         log.info("Seeded demo data: users {}, {}; cars {}, {}", demo.username, friend.username, e280.model, civic.model)
         return true

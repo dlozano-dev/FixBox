@@ -187,3 +187,4 @@ Profile `local` only: a `DevDataSeeder` (`ApplicationRunner`) inserts demo data 
 - `demo@fixbox.local` / username `demo` and `friend@fixbox.local` / `friend`, password `Password123`, verified.
 - Cars owned by demo: Mercedes-Benz E280 (W210, 1998, 204 hp, 2799 cc, petrol, sedan) and Honda Civic (EJ9, 1996, 75 hp, 1396 cc, petrol). `friend` is MEMBER of the Civic.
 - Tasks in each category covering every status, with parts, tools, participants, a few schedules this week, and expenses.
+- One active invitation link on the E280 (raw token not kept; images are not seeded — they need objects in storage).
