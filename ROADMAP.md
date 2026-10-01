@@ -40,7 +40,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 - [x] **FIX-030 — Tasks API.** → domain.md §7 §9 §11, api.md §8, database.md (V4). Task CRUD, list with filters/pagination, reorder, `TaskDetail` with `allowedActions`, owner/creator participants on create.
 - [x] **FIX-031 — Items + readiness.** `TaskWorkflow.kt` with unit tests for every transition in domain.md §9; item endpoints; recalculation in the same transaction.
 - [x] **FIX-032 — Participants.** Join/leave, owner cannot leave, removal on member leave (hook ready for FIX-051).
-- [ ] **FIX-033 — Frontend task list.** Category tabs, task cards, status filter incl. Completed, drag or up/down reorder, create task sheet.
+- [x] **FIX-033 — Frontend task list.** Category tabs, task cards, status filter incl. Completed, drag or up/down reorder, create task sheet.
 - [ ] **FIX-034 — Frontend task detail.** Inline autosave, items checklist (optimistic), add/edit/delete item sheet, "Missing: …" reason, estimated parts cost, participants join/leave, action buttons from `allowedActions`.
 
 ## Phase 5 — Scheduling and calendar

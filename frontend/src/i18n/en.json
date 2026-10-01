@@ -14,7 +14,8 @@
     "retry": "Try again",
     "backHome": "Back to home",
     "cancel": "Cancel",
-    "optional": "Optional"
+    "optional": "Optional",
+    "close": "Close"
   },
   "errors": {
     "generic": {
@@ -256,8 +257,7 @@
       "totalInvested": "Total invested",
       "members_one": "{{count}} member",
       "members_other": "{{count}} members",
-      "categories": "Task categories",
-      "tasksComingSoon": "Tasks for this category will appear here."
+      "categories": "Task categories"
     }
   },
   "tasks": {
@@ -265,6 +265,60 @@
       "EXTERIOR": "Exterior",
       "INTERIOR": "Interior",
       "ENGINE": "Engine"
+    },
+    "status": {
+      "TODO": "To do",
+      "READY": "Ready",
+      "SCHEDULED": "Scheduled",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed"
+    },
+    "priority": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High"
+    },
+    "fields": {
+      "title": "Title",
+      "priority": "Priority",
+      "estimate": "Estimate (min)",
+      "description": "Description"
+    },
+    "placeholders": {
+      "title": "e.g. Replace front brake pads"
+    },
+    "validation": {
+      "required": "This field is required.",
+      "tooLong": "This is too long.",
+      "invalid": "Check this value.",
+      "estimate": "Enter whole minutes, from 1 to 10080 (one week)."
+    },
+    "filter": {
+      "label": "Filter by status",
+      "OPEN": "All open",
+      "TODO": "To do",
+      "READY": "Ready",
+      "SCHEDULED": "Scheduled",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed"
+    },
+    "list": {
+      "title": "Tasks",
+      "empty": "No open tasks in {{category}} yet. Add the first one.",
+      "emptyFiltered": "No tasks with this status.",
+      "moveUp": "Move “{{title}}” up",
+      "moveDown": "Move “{{title}}” down",
+      "reorderError": "Couldn't save the new order. Please try again."
+    },
+    "card": {
+      "itemsLabel": "{{available}} of {{total}} items available",
+      "participants": "Participants: {{names}}"
+    },
+    "create": {
+      "button": "Add task",
+      "title": "New task",
+      "description": "It's added at the end of {{category}}.",
+      "submit": "Add task"
     }
   }
 }

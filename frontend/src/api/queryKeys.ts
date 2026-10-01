@@ -4,6 +4,8 @@ export const queryKeys = {
   me: () => ["me"] as const,
   projects: () => ["projects"] as const,
   project: (projectId: string) => ["projects", projectId] as const,
+  /** Prefix of every task list of a car. */
+  projectTaskLists: (projectId: string) => ["projects", projectId, "tasks"] as const,
   projectTasks: (projectId: string, filters: object = {}) =>
     ["projects", projectId, "tasks", filters] as const,
   task: (taskId: string) => ["tasks", taskId] as const,

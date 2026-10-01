@@ -14,7 +14,8 @@
     "retry": "Reintentar",
     "backHome": "Volver al inicio",
     "cancel": "Cancelar",
-    "optional": "Opcional"
+    "optional": "Opcional",
+    "close": "Cerrar"
   },
   "errors": {
     "generic": {
@@ -256,8 +257,7 @@
       "totalInvested": "Total invertido",
       "members_one": "{{count}} miembro",
       "members_other": "{{count}} miembros",
-      "categories": "Categorías de tareas",
-      "tasksComingSoon": "Aquí aparecerán las tareas de esta categoría."
+      "categories": "Categorías de tareas"
     }
   },
   "tasks": {
@@ -265,6 +265,60 @@
       "EXTERIOR": "Exterior",
       "INTERIOR": "Interior",
       "ENGINE": "Motor"
+    },
+    "status": {
+      "TODO": "Pendiente",
+      "READY": "Lista",
+      "SCHEDULED": "Programada",
+      "IN_PROGRESS": "En curso",
+      "COMPLETED": "Completada"
+    },
+    "priority": {
+      "LOW": "Baja",
+      "MEDIUM": "Media",
+      "HIGH": "Alta"
+    },
+    "fields": {
+      "title": "Título",
+      "priority": "Prioridad",
+      "estimate": "Estimación (min)",
+      "description": "Descripción"
+    },
+    "placeholders": {
+      "title": "p. ej. Cambiar pastillas de freno delanteras"
+    },
+    "validation": {
+      "required": "Este campo es obligatorio.",
+      "tooLong": "Es demasiado largo.",
+      "invalid": "Revisa este valor.",
+      "estimate": "Introduce minutos enteros, de 1 a 10080 (una semana)."
+    },
+    "filter": {
+      "label": "Filtrar por estado",
+      "OPEN": "Abiertas",
+      "TODO": "Pendientes",
+      "READY": "Listas",
+      "SCHEDULED": "Programadas",
+      "IN_PROGRESS": "En curso",
+      "COMPLETED": "Completadas"
+    },
+    "list": {
+      "title": "Tareas",
+      "empty": "Aún no hay tareas abiertas en {{category}}. Añade la primera.",
+      "emptyFiltered": "No hay tareas con este estado.",
+      "moveUp": "Subir «{{title}}»",
+      "moveDown": "Bajar «{{title}}»",
+      "reorderError": "No se pudo guardar el nuevo orden. Inténtalo de nuevo."
+    },
+    "card": {
+      "itemsLabel": "{{available}} de {{total}} elementos disponibles",
+      "participants": "Participantes: {{names}}"
+    },
+    "create": {
+      "button": "Añadir tarea",
+      "title": "Nueva tarea",
+      "description": "Se añade al final de {{category}}.",
+      "submit": "Añadir tarea"
     }
   }
 }

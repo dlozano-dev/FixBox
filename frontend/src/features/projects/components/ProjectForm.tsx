@@ -1,13 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
-import { useId, useMemo, type ReactNode } from "react";
-import { useForm, useWatch, type FieldError, type Path } from "react-hook-form";
+import { useMemo, type ReactNode } from "react";
+import { useForm, useWatch, type Path } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api/client";
 import { FormAlert } from "@/components/FormAlert";
-import { FormField } from "@/components/FormField";
+import { FieldShell, FormField, nativeSelectClass } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { applyValidationErrors, errorMessageKey } from "@/lib/apiErrors";
 import { cn } from "@/lib/utils";
@@ -94,11 +93,7 @@ export function ProjectForm({
           />
           <FieldShell label={t("projects.fields.fuelType")} error={errors.fuelType}>
             {(fieldProps) => (
-              <select
-                {...fieldProps}
-                {...form.register("fuelType")}
-                className="h-11 w-full rounded-xl border bg-surface px-3 text-base text-text outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/30"
-              >
+              <select {...fieldProps} {...form.register("fuelType")} className={nativeSelectClass}>
                 {FUEL_TYPES.map((fuel) => (
                   <option key={fuel} value={fuel}>
                     {t(`projects.fuelType.${fuel}`)}
@@ -211,47 +206,5 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <legend className="px-1 text-sm font-medium text-text-secondary">{title}</legend>
       {children}
     </fieldset>
-  );
-}
-
-interface FieldProps {
-  id: string;
-  "aria-invalid"?: boolean;
-  "aria-describedby"?: string;
-}
-
-/** Same label/hint/error layout as `FormField`, for controls that are not an `Input`. */
-function FieldShell({
-  label,
-  hint,
-  error,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  error?: FieldError;
-  children: (props: FieldProps) => ReactNode;
-}) {
-  const { t } = useTranslation();
-  const id = useId();
-  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      {children({
-        id,
-        "aria-invalid": error ? true : undefined,
-        "aria-describedby": describedBy,
-      })}
-      {error?.message ? (
-        <p id={`${id}-error`} className="text-sm text-danger">
-          {t(error.message)}
-        </p>
-      ) : hint ? (
-        <p id={`${id}-hint`} className="text-sm text-text-secondary">
-          {hint}
-        </p>
-      ) : null}
-    </div>
   );
 }

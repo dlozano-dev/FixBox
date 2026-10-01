@@ -4,6 +4,8 @@ import { Link, useParams, useSearchParams } from "react-router";
 import type { components } from "@/api/schema";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { Button } from "@/components/ui/button";
+import { TaskList } from "@/features/tasks/components/TaskList";
+import type { TaskCategory } from "@/features/tasks/hooks";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CarColorDot } from "../components/CarColorDot";
@@ -11,17 +13,14 @@ import { CarImagePlaceholder } from "../components/CarImagePlaceholder";
 import { ProjectLoadError } from "../components/ProjectLoadError";
 import { useProject, type ProjectDetail } from "../hooks";
 
-// TODO(FIX-030): use the generated TaskCategory type once the tasks API exists.
-type TaskCategory = "EXTERIOR" | "INTERIOR" | "ENGINE";
-
 const CATEGORIES: { value: TaskCategory; icon: LucideIcon }[] = [
   { value: "EXTERIOR", icon: Wrench },
   { value: "INTERIOR", icon: Sofa },
   { value: "ENGINE", icon: Cog },
 ];
 
-// Skeleton of the car overview: hero, vehicle info, costs and category tabs.
-// TODO(FIX-060): hero from `images.MAIN`, tab images from the category slots. TODO(FIX-033): task list.
+// Car overview: hero, vehicle info, costs, category tabs and the task list of the selected category.
+// TODO(FIX-060): hero from `images.MAIN`, tab images from the category slots.
 export default function ProjectOverviewPage() {
   const { t } = useTranslation();
   const projectId = useParams().projectId!;
@@ -75,7 +74,7 @@ export default function ProjectOverviewPage() {
         </section>
       ) : null}
 
-      <CategoryTabs />
+      <CategoryTabs projectId={projectId} />
     </div>
   );
 }
@@ -142,7 +141,7 @@ function CostSummary({ costs }: { costs: components["schemas"]["CostSummary"] })
 }
 
 /** The selected category lives in `?category=` so it survives reloads and back navigation. */
-function CategoryTabs() {
+function CategoryTabs({ projectId }: { projectId: string }) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const selected =
@@ -186,13 +185,8 @@ function CategoryTabs() {
           </button>
         ))}
       </div>
-      <div
-        role="tabpanel"
-        id="category-panel"
-        aria-labelledby={`tab-${selected}`}
-        className="mt-4 rounded-2xl border border-dashed bg-surface px-6 py-10 text-center text-text-secondary"
-      >
-        {t("projects.overview.tasksComingSoon")}
+      <div role="tabpanel" id="category-panel" aria-labelledby={`tab-${selected}`} className="mt-4">
+        <TaskList key={selected} projectId={projectId} category={selected} />
       </div>
     </section>
   );
