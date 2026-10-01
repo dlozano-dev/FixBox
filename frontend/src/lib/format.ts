@@ -57,3 +57,11 @@ export function formatWeekdayShort(date: Date): string {
 export function formatDayLong(date: Date): string {
   return dateFormat({ weekday: "long", month: "long", day: "numeric" }).format(date);
 }
+
+/** A calendar date (`YYYY-MM-DD`, no timezone) as e.g. "Oct 8, 2026". */
+export function formatPlainDate(date: string): string {
+  const [year, month, day] = date.split("-").map(Number);
+  return dateFormat({ month: "short", day: "numeric", year: "numeric" }).format(
+    new Date(year!, month! - 1, day!),
+  );
+}

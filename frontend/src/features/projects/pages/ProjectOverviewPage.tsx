@@ -3,6 +3,7 @@ import {
   ChevronRight,
   Cog,
   Pencil,
+  Receipt,
   Sofa,
   Users,
   Wrench,
@@ -10,15 +11,15 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
-import type { components } from "@/api/schema";
 import { CarImage } from "@/components/CarImage";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { Button } from "@/components/ui/button";
 import { TaskList } from "@/features/tasks/components/TaskList";
 import type { TaskCategory } from "@/features/tasks/hooks";
-import { formatMoney, formatNumber } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CarColorDot } from "../components/CarColorDot";
+import { CostSummary } from "../components/CostSummary";
 import { ProjectLoadError } from "../components/ProjectLoadError";
 import { useProject, type ProjectDetail } from "../hooks";
 
@@ -77,6 +78,14 @@ export default function ProjectOverviewPage() {
         <div className="space-y-4">
           <CostSummary costs={car.costSummary} />
           <Link
+            to={`/projects/${projectId}/expenses`}
+            className="flex min-h-11 items-center gap-2 rounded-2xl border bg-surface p-4 text-sm text-text-secondary transition-colors hover:bg-primary/5 hover:text-text"
+          >
+            <Receipt className="size-4" aria-hidden />
+            <span className="flex-1">{t("projects.overview.expenses")}</span>
+            <ChevronRight className="size-4" aria-hidden />
+          </Link>
+          <Link
             to={`/projects/${projectId}/members`}
             className="flex min-h-11 items-center gap-2 rounded-2xl border bg-surface p-4 text-sm text-text-secondary transition-colors hover:bg-primary/5 hover:text-text"
           >
@@ -134,29 +143,6 @@ function VehicleInfo({ car }: { car: ProjectDetail }) {
               <dd className="truncate font-medium">{value}</dd>
             </div>
           ))}
-      </dl>
-    </section>
-  );
-}
-
-function CostSummary({ costs }: { costs: components["schemas"]["CostSummary"] }) {
-  const { t } = useTranslation();
-  return (
-    <section className="rounded-2xl border bg-surface p-4">
-      <h2 className="font-medium">{t("projects.overview.costs")}</h2>
-      <dl className="mt-3 space-y-2 text-sm">
-        <div className="flex justify-between gap-4">
-          <dt className="text-text-secondary">{t("projects.overview.initialCost")}</dt>
-          <dd>{formatMoney(costs.initialCost)}</dd>
-        </div>
-        <div className="flex justify-between gap-4">
-          <dt className="text-text-secondary">{t("projects.overview.expensesTotal")}</dt>
-          <dd>{formatMoney(costs.expensesTotal)}</dd>
-        </div>
-        <div className="flex justify-between gap-4 border-t pt-2 font-semibold">
-          <dt>{t("projects.overview.totalInvested")}</dt>
-          <dd>{formatMoney(costs.totalInvested)}</dd>
-        </div>
       </dl>
     </section>
   );

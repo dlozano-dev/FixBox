@@ -11,6 +11,8 @@ export const queryKeys = {
   /** Under the car's prefix, so invalidating the car refreshes them too. */
   projectMembers: (projectId: string) => ["projects", projectId, "members"] as const,
   projectInvitations: (projectId: string) => ["projects", projectId, "invitations"] as const,
+  /** Under the car's prefix: expense changes invalidate the car (cost summary) and refresh these. */
+  projectExpenses: (projectId: string) => ["projects", projectId, "expenses"] as const,
   /** Public preview of an invitation link. */
   invitation: (token: string) => ["invitations", token] as const,
   /** Prefix of every task detail. */

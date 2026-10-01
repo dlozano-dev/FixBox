@@ -9,7 +9,6 @@
     "me": "Yo"
   },
   "common": {
-    "comingSoon": "Esta pantalla está en camino.",
     "loading": "Cargando…",
     "retry": "Reintentar",
     "backHome": "Volver al inicio",
@@ -49,7 +48,8 @@
       "INVITATION_NOT_FOUND": "Este enlace de invitación no existe.",
       "INVITATION_EXPIRED": "Este enlace de invitación ha caducado.",
       "INVITATION_REVOKED": "Este enlace de invitación fue revocado.",
-      "IMAGE_UPLOAD_INVALID": "No se pudo completar la subida de la imagen. Inténtalo de nuevo."
+      "IMAGE_UPLOAD_INVALID": "No se pudo completar la subida de la imagen. Inténtalo de nuevo.",
+      "EXPENSE_NOT_FOUND": "Este gasto ya no existe."
     }
   },
   "auth": {
@@ -270,7 +270,8 @@
       "totalInvested": "Total invertido",
       "members_one": "{{count}} miembro",
       "members_other": "{{count}} miembros",
-      "categories": "Categorías de tareas"
+      "categories": "Categorías de tareas",
+      "expenses": "Ver gastos"
     },
     "calendar": "Calendario"
   },
@@ -575,6 +576,40 @@
     "errors": {
       "webpUnsupported": "Este navegador no puede preparar la imagen. Prueba con otro navegador.",
       "uploadFailed": "La subida falló. Revisa tu conexión e inténtalo de nuevo."
+    }
+  },
+  "expenses": {
+    "addButton": "Añadir gasto",
+    "list": {
+      "empty": "Aún no hay gastos. Añade lo que gastas en este coche para controlar el total invertido.",
+      "loadMore": "Cargar más",
+      "loadMoreError": "No se pudieron cargar más gastos.",
+      "edit": "Editar «{{description}}»"
+    },
+    "sheet": {
+      "addTitle": "Nuevo gasto",
+      "editTitle": "Editar gasto",
+      "description": "Importes en euros. Vincúlalo a una tarea si corresponde a una.",
+      "add": "Añadir",
+      "save": "Guardar",
+      "delete": "Eliminar",
+      "confirmDelete": "Pulsa otra vez para eliminar"
+    },
+    "fields": {
+      "description": "Descripción",
+      "amount": "Importe (€)",
+      "expenseDate": "Fecha",
+      "task": "Tarea",
+      "noTask": "Sin tarea",
+      "notes": "Notas"
+    },
+    "validation": {
+      "required": "Este campo es obligatorio.",
+      "tooLong": "Es demasiado largo.",
+      "invalid": "Revisa este valor.",
+      "amount": "Introduce un importe como 12,50.",
+      "date": "Elige una fecha.",
+      "task": "Esta tarea ya no pertenece a este coche."
     }
   }
 }

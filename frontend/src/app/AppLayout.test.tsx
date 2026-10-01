@@ -29,7 +29,8 @@ describe("AppLayout", () => {
 
   it("keeps Home active inside a car", async () => {
     renderAt("/projects/42/expenses");
-    expect(await screen.findByRole("heading", { name: "Expenses" })).toBeInTheDocument();
+    // Car 42 is unknown to the fake API: the screen settles on its error state.
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
     screen
       .getAllByRole("link", { name: "Home" })
       .forEach((link) => expect(link).toHaveAttribute("aria-current", "page"));

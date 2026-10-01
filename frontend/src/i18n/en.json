@@ -9,7 +9,6 @@
     "me": "Me"
   },
   "common": {
-    "comingSoon": "This screen is on its way.",
     "loading": "Loading…",
     "retry": "Try again",
     "backHome": "Back to home",
@@ -49,7 +48,8 @@
       "INVITATION_NOT_FOUND": "This invitation link doesn't exist.",
       "INVITATION_EXPIRED": "This invitation link has expired.",
       "INVITATION_REVOKED": "This invitation link was revoked.",
-      "IMAGE_UPLOAD_INVALID": "The image upload could not be completed. Please try again."
+      "IMAGE_UPLOAD_INVALID": "The image upload could not be completed. Please try again.",
+      "EXPENSE_NOT_FOUND": "This expense doesn't exist anymore."
     }
   },
   "auth": {
@@ -270,7 +270,8 @@
       "totalInvested": "Total invested",
       "members_one": "{{count}} member",
       "members_other": "{{count}} members",
-      "categories": "Task categories"
+      "categories": "Task categories",
+      "expenses": "View expenses"
     },
     "calendar": "Calendar"
   },
@@ -575,6 +576,40 @@
     "errors": {
       "webpUnsupported": "This browser can't prepare the image. Please try another browser.",
       "uploadFailed": "The upload failed. Check your connection and try again."
+    }
+  },
+  "expenses": {
+    "addButton": "Add expense",
+    "list": {
+      "empty": "No expenses yet. Add what you spend on this car to track the total invested.",
+      "loadMore": "Load more",
+      "loadMoreError": "Couldn't load more expenses.",
+      "edit": "Edit “{{description}}”"
+    },
+    "sheet": {
+      "addTitle": "New expense",
+      "editTitle": "Edit expense",
+      "description": "Amounts in euros. Link it to a task if it belongs to one.",
+      "add": "Add",
+      "save": "Save",
+      "delete": "Delete",
+      "confirmDelete": "Tap again to delete"
+    },
+    "fields": {
+      "description": "Description",
+      "amount": "Amount (€)",
+      "expenseDate": "Date",
+      "task": "Task",
+      "noTask": "No task",
+      "notes": "Notes"
+    },
+    "validation": {
+      "required": "This field is required.",
+      "tooLong": "This is too long.",
+      "invalid": "Check this value.",
+      "amount": "Enter an amount like 12.50.",
+      "date": "Pick a date.",
+      "task": "This task doesn't belong to this car anymore."
     }
   }
 }

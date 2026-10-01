@@ -66,7 +66,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 ## Phase 8 — Expenses
 
 - [x] **FIX-070 — Expenses API.** → domain.md §12, api.md §10, database.md (V7). CRUD (owner), list (member), cost summary in `ProjectDetail`.
-- [ ] **FIX-071 — Frontend expenses.** Expenses page, add/edit sheet (optional link to a task), cost summary card on the car overview.
+- [x] **FIX-071 — Frontend expenses.** Expenses page, add/edit sheet (optional link to a task), cost summary card on the car overview.
 
 ## Phase 9 — Ship it
 

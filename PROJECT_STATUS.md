@@ -1,12 +1,13 @@
 # FixBox Project Status
 
-Current phase: 8 — Expenses
+Current phase: 9 — Ship it
 Current task: —
 Status: IDLE
-Last completed: FIX-070 — Expenses API (2026-10-01)
-Next: FIX-071 — Frontend expenses
+Last completed: FIX-071 — Frontend expenses (2026-10-01)
+Next: FIX-080 — Quality pass
 
 ## Notes for the next session
+- Frontend expenses (FIX-071, D-59): `features/expenses/` `hooks.ts` (`useExpenses` infinite query 20/page under `queryKeys.projectExpenses` = car prefix, so mutations just invalidate the car → cost summary + list; `useExpenseTaskOptions` all statuses), `schemas.ts` (Zod, comma decimals, `todayIso`), `ExpenseList`, `ExpenseSheet` (controlled task `<select>` via `useWatch` so the linked task survives options loading), real `ExpensesPage`. `CostSummary` moved to `features/projects/components/` (overview + expenses page); overview has a "View expenses" link. `formatPlainDate` for `YYYY-MM-DD`. `EXPENSE_NOT_FOUND` has its own message. `PlaceholderPage` + `common.comingSoon` removed (no placeholder routes left; AppLayout test now waits for the car error state). `expenses.test.tsx` (6). 126 frontend tests. Manual check (Chrome 500 px window + 360 px iframe, light + dark): add with task link → totals refresh, edit keeps linked task, no horizontal scroll. Temp user `expcheck` + its car deleted afterwards; servers stopped.
 - Expenses API (FIX-070): `V7__expenses.sql`; package `expense/` (`ExpenseEntity`, `ExpenseRepository.findForList` ordered `expenseDate desc, createdAt desc, id` + `sumAmount`, `ExpenseDtos` `ExpenseInput`/`Expense`/`ExpenseTask`, `ExpenseMapper`, `ExpenseService`, `ExpenseController`). `ProjectEntity.toDetail` now takes `expensesTotal` (SQL sum) → real `costSummary`. Rules in D-58 (bad `taskId` = VALIDATION_ERROR on `taskId`, non-member on `/expenses/{id}` = EXPENSE_NOT_FOUND, default page size 20). Deleting a task keeps its expenses with `task: null`. Seeder adds 4 expenses (all by demo; E280 total 147.15, Civic 89.90 linked to the timing belt task). OpenAPI + `schema.d.ts` regenerated (`Expense`, `ExpenseInput`, `ExpenseTask`, `PageResponseExpense`) for FIX-071. `ExpenseApiTest` (9). 161 backend tests.
 - **Open issue — image upload from iPhone Safari over the LAN still fails** (2026-10-01): crop + WebP work, the Upload step errors. David set `STORAGE_ENDPOINT`/`APP_BASE_URL` and the Vite proxy drops `Origin` (D-57), still failing; root cause not found. Parked by David until the app is deployed: re-test on the real domain in FIX-082/083 (R2 CORS for PUT/GET from the app origin, HTTPS). If it still fails there, get the exact error text and the failing request first.
 - UHD images (D-56): full ≤ 3840 px q0.9 (backend `IMAGE_MAX_SIDE_PX` 3840, `FULL_MAX_BYTES` 10 MB), thumb ≤ 1024 px; OpenAPI re-exported (only `maximum` changed). Next button shows "Preparing…" while encoding. Checked in real WebKit (Playwright 1.63 in the scratchpad; its Windows WebKit encodes WebP natively, so the WASM path was checked in Chrome with a patched canvas): 4032×3024 photo → confirm 3840×2880. A backend still running old code rejects it with VALIDATION_ERROR ("check the highlighted fields") → restart. David's iPhone Safari error: his backend presigned `http://localhost:9000` URLs (no `STORAGE_ENDPOINT` LAN value), which the phone can't reach. 120 frontend / 152 backend tests.
