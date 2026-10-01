@@ -1,0 +1,101 @@
+package com.fixbox.dev
+
+import com.fixbox.project.FuelType
+import com.fixbox.project.ProjectMemberRepository
+import com.fixbox.project.ProjectRepository
+import com.fixbox.project.ProjectRole
+import com.fixbox.support.Browser
+import com.fixbox.support.IntegrationTest
+import com.fixbox.user.UserEntity
+import com.fixbox.user.UserRepository
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.security.crypto.password.PasswordEncoder
+import java.time.Clock
+import java.time.Instant
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** Demo data from docs/database.md §5. The seeder is a `local` bean, so the test builds it by hand. */
+class DevDataSeederTest : IntegrationTest() {
+
+    @Autowired
+    private lateinit var users: UserRepository
+
+    @Autowired
+    private lateinit var projects: ProjectRepository
+
+    @Autowired
+    private lateinit var members: ProjectMemberRepository
+
+    @Autowired
+    private lateinit var passwordEncoder: PasswordEncoder
+
+    @Autowired
+    private lateinit var clock: Clock
+
+    @Autowired
+    private lateinit var jdbc: JdbcTemplate
+
+    private val seeder by lazy { DevDataSeeder(users, projects, members, passwordEncoder, clock) }
+
+    @BeforeEach
+    @AfterEach
+    fun cleanUp() {
+        jdbc.update("DELETE FROM SPRING_SESSION")
+        projects.deleteAll()
+        users.deleteAll()
+    }
+
+    @Test
+    fun `seeds both demo users and cars into an empty database`() {
+        assertTrue(seeder.seed())
+
+        val demo = users.findByEmail("demo@fixbox.local")!!
+        val friend = users.findByEmail("friend@fixbox.local")!!
+        assertEquals("demo", demo.username)
+        assertEquals("friend", friend.username)
+        assertTrue(demo.emailVerified && friend.emailVerified)
+
+        val (e280, civic) = projects.findAllForUser(demo.id).map { it.project }
+        assertEquals(
+            listOf("Mercedes-Benz", "E280", "W210", 1998, 204, 2799, FuelType.PETROL, "Sedan"),
+            listOf(e280.brand, e280.model, e280.chassis, e280.year, e280.powerHp, e280.displacementCc, e280.fuelType, e280.bodyType),
+        )
+        assertEquals(
+            listOf("Honda", "Civic", "EJ9", 1996, 75, 1396, FuelType.PETROL),
+            listOf(civic.brand, civic.model, civic.chassis, civic.year, civic.powerHp, civic.displacementCc, civic.fuelType),
+        )
+        assertEquals(ProjectRole.OWNER, members.findByProjectIdAndUserId(e280.id, demo.id)?.role)
+        assertEquals(ProjectRole.OWNER, members.findByProjectIdAndUserId(civic.id, demo.id)?.role)
+
+        assertEquals(listOf(civic.id to ProjectRole.MEMBER), projects.findAllForUser(friend.id).map { it.project.id to it.role })
+    }
+
+    @Test
+    fun `demo users can log in with the documented password`() {
+        seeder.seed()
+
+        for (email in listOf("demo@fixbox.local", "friend@fixbox.local")) {
+            Browser(mockMvc).apply {
+                fetchCsrfToken()
+                login(email, "Password123").andExpect { status { isOk() } }
+            }
+        }
+    }
+
+    @Test
+    fun `does nothing when there are users already`() {
+        val now = Instant.now()
+        users.save(UserEntity(username = "david", email = "david@fixbox.local", passwordHash = "x", createdAt = now, updatedAt = now))
+
+        assertFalse(seeder.seed())
+
+        assertEquals(1, users.count())
+        assertEquals(0, projects.count())
+    }
+}

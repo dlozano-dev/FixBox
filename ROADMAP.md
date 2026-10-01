@@ -33,7 +33,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 
 - [x] **FIX-020 — Projects API.** → domain.md §4 §13, api.md §6, database.md (V3). CRUD + owner membership + `ProjectAccess` + `ProjectDetail` counts (task counts may return zeros until tasks exist; cost summary = initial cost until expenses exist). Done: permission tests (non-member 404, member 403).
 - [x] **FIX-021 — Frontend cars.** Dashboard car cards, create/edit form (color picker, validation), delete with confirmation, car overview skeleton with placeholder hero and category tabs.
-- [ ] **FIX-022 — Dev seed data v1.** → database.md §5. Users + both demo cars + membership. Later tasks extend the seeder.
+- [x] **FIX-022 — Dev seed data v1.** → database.md §5. Users + both demo cars + membership. Later tasks extend the seeder.
 
 ## Phase 4 — Tasks
 

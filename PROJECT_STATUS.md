@@ -1,12 +1,14 @@
 # FixBox Project Status
 
-Current phase: 3 — Cars
+Current phase: 4 — Tasks
 Current task: —
 Status: IDLE
-Last completed: FIX-021 — Frontend cars (2026-10-01)
-Next: FIX-022 — Dev seed data v1
+Last completed: FIX-022 — Dev seed data v1 (2026-10-01)
+Next: FIX-030 — Tasks API
 
 ## Notes for the next session
+- Seeder (FIX-022): `dev/DevDataSeeder.kt` (`@Profile("local")` `ApplicationRunner`, `seed()` returns false and does nothing when `users` is not empty). Creates verified `demo` + `friend` (Password123), Civic then E280 (so the E280 is first on the dashboard), owner memberships, `friend` MEMBER of the Civic. No colors/costs/notes (not in database.md §5). FIX-030+ extend `seed()` with tasks, items, participants, schedules; FIX-070 with expenses. `DevDataSeederTest` builds the seeder by hand (it is not a bean under `test`). 59 backend tests.
+- The local DB still holds David's own account (`loza_cts`), so the seeder will **not** run on `bootRun` until `users` is empty (left untouched on purpose). To get demo data: delete that user (or reset the DB volume) and restart the backend.
 - Frontend cars (FIX-021): `features/projects/hooks.ts` (`useProjects`, `useProject`, `useCreateProject`, `useUpdateProject`, `useDeleteProject`; types `ProjectInput/Summary/Detail`, `FuelType`), `schemas.ts` (`projectFormSchema(currentYear)`, string-valued form → `toProjectInput`, `toProjectForm`; accepts `1500,50`), components `ProjectForm` (native color input + Remove, `FieldShell` for select/textarea), `ProjectCard`, `CarImagePlaceholder`, `CarColorDot`, `DeleteProjectDialog`, `ProjectLoadError` (PROJECT_NOT_FOUND vs retry). Overview: hero placeholder, vehicle info, costs, member count, notes, category tabs in `?category=` with a "tasks will appear here" panel (FIX-033 replaces it; `TaskCategory` is a local union until FIX-030 generates it). Edit page is owner-only (members see PROJECT_OWNER_REQUIRED) and holds the delete danger zone. New shared: `components/ui/alert-dialog.tsx` + `textarea.tsx` (hand-adapted shadcn; the CLI stops at an overwrite prompt for button.tsx), `lib/format.ts` (`formatMoney`, `formatNumber`), `ScrollRestoration` in AppLayout, destructive button text is `text-background` (readable in dark). 54 frontend tests.
 - Manual check (FIX-021): Chrome won't go below a 500 px viewport, so checked at 500 px, light + dark: empty state, form validation, create (color, `3500,50`) → overview, edit prefill, delete dialog → dashboard, no horizontal scroll. Again ran a second bootRun on :8081 + Vite on :5174 (temporary copy of vite.config with those ports, deleted afterwards); this applied V3 to the local DB. Test user and cars deleted afterwards (`projects` empty, `users` back to 1).
 - Projects (FIX-020): `V3__projects_and_members.sql`; package `project/` (`ProjectEntity`/`ProjectMemberEntity` hold plain UUID FKs, no JPA relations; `ProjectAccess.requireMember/requireOwner`; `ProjectService`; `ProjectMapper.kt` with `toSummary`, `toDetail`, `updateFrom`). `ProjectDetail.images` is `{}`, task counts / `openTaskCount` are 0, `expensesTotal` 0 — TODOs marked for FIX-030/060/070. `UserRef` + `toUserRef()` live in `user/`. `@CarYear` validator gets the `Clock` injected. Input rules D-38. Generated TS: `ProjectInput`, `ProjectSummary`, `ProjectDetail`, `ProjectImages`, `TaskCounts`, `CostSummary`, `UserRef`. Test `support/Browser` now has `get`/`delete`. `projects.owner_id` has no ON DELETE CASCADE, so tests must delete projects before users. 56 backend tests.
