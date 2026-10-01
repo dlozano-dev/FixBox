@@ -23,7 +23,7 @@ class GlobalExceptionHandler(private val errorWriter: ErrorResponseWriter) {
 
     @ExceptionHandler(ApiException::class)
     fun handleApi(ex: ApiException, request: HttpServletRequest) =
-        respond(request, ex.code, ex.message)
+        respond(request, ex.code, ex.message, ex.details)
 
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun handleBodyValidation(ex: MethodArgumentNotValidException, request: HttpServletRequest) =

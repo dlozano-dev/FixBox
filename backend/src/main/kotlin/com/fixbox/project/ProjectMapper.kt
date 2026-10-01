@@ -5,8 +5,8 @@ import com.fixbox.user.toUserRef
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-// TODO(FIX-060): presign the MAIN image; TODO(FIX-030): real open task count.
-fun ProjectEntity.toSummary(myRole: ProjectRole) = ProjectSummary(
+// TODO(FIX-060): presign the MAIN image.
+fun ProjectEntity.toSummary(myRole: ProjectRole, openTaskCount: Long) = ProjectSummary(
     id = id,
     brand = brand,
     model = model,
@@ -15,11 +15,11 @@ fun ProjectEntity.toSummary(myRole: ProjectRole) = ProjectSummary(
     colorHex = colorHex,
     myRole = myRole,
     mainImage = null,
-    openTaskCount = 0,
+    openTaskCount = openTaskCount,
 )
 
-// TODO(FIX-060): images; TODO(FIX-030): task counts; TODO(FIX-070): expenses total.
-fun ProjectEntity.toDetail(myRole: ProjectRole, owner: UserEntity, memberCount: Long): ProjectDetail {
+// TODO(FIX-060): images; TODO(FIX-070): expenses total.
+fun ProjectEntity.toDetail(myRole: ProjectRole, owner: UserEntity, memberCount: Long, taskCounts: TaskCounts): ProjectDetail {
     val initial = (initialCost ?: BigDecimal.ZERO).money()
     val expensesTotal = BigDecimal.ZERO.money()
     return ProjectDetail(
@@ -41,7 +41,7 @@ fun ProjectEntity.toDetail(myRole: ProjectRole, owner: UserEntity, memberCount: 
         owner = owner.toUserRef(),
         images = ProjectImages(),
         memberCount = memberCount,
-        taskCounts = TaskCounts(todo = 0, ready = 0, scheduled = 0, inProgress = 0, completed = 0),
+        taskCounts = taskCounts,
         costSummary = CostSummary(
             initialCost = initial,
             expensesTotal = expensesTotal,

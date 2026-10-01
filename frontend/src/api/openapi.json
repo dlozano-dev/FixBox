@@ -266,7 +266,7 @@
     },
     "/api/v1/projects/{projectId}" : {
       "delete" : {
-        "operationId" : "delete",
+        "operationId" : "delete_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "projectId",
@@ -284,7 +284,7 @@
         "tags" : [ "project-controller" ]
       },
       "get" : {
-        "operationId" : "get",
+        "operationId" : "get_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "projectId",
@@ -309,7 +309,7 @@
         "tags" : [ "project-controller" ]
       },
       "put" : {
-        "operationId" : "update",
+        "operationId" : "update_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "projectId",
@@ -342,6 +342,218 @@
           }
         },
         "tags" : [ "project-controller" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/tasks" : {
+      "get" : {
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "category",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "EXTERIOR", "INTERIOR", "ENGINE" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "TODO", "READY", "SCHEDULED", "IN_PROGRESS", "COMPLETED" ]
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseTaskSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "task-controller" ]
+      },
+      "post" : {
+        "operationId" : "create_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TaskInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskDetail"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "task-controller" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/tasks/order" : {
+      "put" : {
+        "operationId" : "reorder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReorderTasksRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "task-controller" ]
+      }
+    },
+    "/api/v1/tasks/{taskId}" : {
+      "delete" : {
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "taskId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "task-controller" ]
+      },
+      "get" : {
+        "operationId" : "get",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "taskId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "task-controller" ]
+      },
+      "put" : {
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "taskId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TaskInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "task-controller" ]
       }
     },
     "/api/v1/users/me/settings" : {
@@ -528,6 +740,34 @@
           }
         },
         "required" : [ "email", "password" ]
+      },
+      "PageResponseTaskSummary" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskSummary"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
       "ProjectDetail" : {
         "type" : "object",
@@ -762,6 +1002,23 @@
         },
         "required" : [ "email", "password", "username" ]
       },
+      "ReorderTasksRequest" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string",
+            "enum" : [ "EXTERIOR", "INTERIOR", "ENGINE" ]
+          },
+          "taskIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        },
+        "required" : [ "category", "taskIds" ]
+      },
       "ResendVerificationRequest" : {
         "type" : "object",
         "properties" : {
@@ -816,6 +1073,242 @@
           }
         },
         "required" : [ "COMPLETED", "IN_PROGRESS", "READY", "SCHEDULED", "TODO" ]
+      },
+      "TaskDetail" : {
+        "type" : "object",
+        "properties" : {
+          "allowedActions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "EDIT", "DELETE", "SCHEDULE", "UNSCHEDULE", "START", "STOP", "COMPLETE", "JOIN", "LEAVE" ]
+            }
+          },
+          "availableItemCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "EXTERIOR", "INTERIOR", "ENGINE" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "$ref" : "#/components/schemas/UserRef"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "estimatedDurationMinutes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "estimatedPartsCost" : {
+            "type" : "number"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "itemCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskItem"
+            }
+          },
+          "participants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UserRef"
+            }
+          },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "LOW", "MEDIUM", "HIGH" ]
+          },
+          "project" : {
+            "$ref" : "#/components/schemas/TaskProject"
+          },
+          "projectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scheduledDurationMinutes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "scheduledStartAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "TODO", "READY", "SCHEDULED", "IN_PROGRESS", "COMPLETED" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "allowedActions", "availableItemCount", "category", "createdAt", "createdBy", "estimatedPartsCost", "id", "itemCount", "items", "participants", "priority", "project", "projectId", "sortOrder", "status", "title", "updatedAt" ]
+      },
+      "TaskInput" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string",
+            "enum" : [ "EXTERIOR", "INTERIOR", "ENGINE" ]
+          },
+          "description" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 5000,
+            "minLength" : 0
+          },
+          "estimatedDurationMinutes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 10080,
+            "minimum" : 1
+          },
+          "priority" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "LOW", "MEDIUM", "HIGH" ]
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "category", "title" ]
+      },
+      "TaskItem" : {
+        "type" : "object",
+        "properties" : {
+          "available" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PART", "TOOL" ]
+          },
+          "unitPrice" : {
+            "type" : [ "number", "null" ]
+          },
+          "url" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "available", "id", "name", "quantity", "sortOrder", "type" ]
+      },
+      "TaskProject" : {
+        "type" : "object",
+        "properties" : {
+          "brand" : {
+            "type" : "string"
+          },
+          "colorHex" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "myRole" : {
+            "type" : "string",
+            "enum" : [ "OWNER", "MEMBER" ]
+          }
+        },
+        "required" : [ "brand", "id", "model", "myRole" ]
+      },
+      "TaskSummary" : {
+        "type" : "object",
+        "properties" : {
+          "availableItemCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "EXTERIOR", "INTERIOR", "ENGINE" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "itemCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "participants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UserRef"
+            }
+          },
+          "priority" : {
+            "type" : "string",
+            "enum" : [ "LOW", "MEDIUM", "HIGH" ]
+          },
+          "projectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "scheduledDurationMinutes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "scheduledStartAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "TODO", "READY", "SCHEDULED", "IN_PROGRESS", "COMPLETED" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "availableItemCount", "category", "id", "itemCount", "participants", "priority", "projectId", "sortOrder", "status", "title" ]
       },
       "UpdateSettingsRequest" : {
         "type" : "object",

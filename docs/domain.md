@@ -151,5 +151,5 @@ Fields: description* (≤ 200), amount* (≥ 0, EUR), expenseDate* (date), notes
 | Leave car | ❌ | ✅ |
 | Create / edit / delete expenses | ✅ | ❌ |
 
-Non-members get **404** `PROJECT_NOT_FOUND` for any project resource (don't reveal existence).
+Non-members get **404** `PROJECT_NOT_FOUND` for any project resource (don't reveal existence). Routes addressed by a child id (e.g. `/tasks/{taskId}`) answer that resource's own 404 (`TASK_NOT_FOUND`), the same as for a missing one (D-39).
 Members attempting owner-only actions get **403** `PROJECT_OWNER_REQUIRED`.

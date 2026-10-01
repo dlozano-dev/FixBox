@@ -187,6 +187,54 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        get: operations["get_1"];
+        put: operations["update_1"];
+        post?: never;
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/tasks/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reorder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{taskId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         get: operations["get"];
         put: operations["update"];
         post?: never;
@@ -266,6 +314,17 @@ export interface components {
         LoginRequest: {
             email: string;
             password: string;
+        };
+        PageResponseTaskSummary: {
+            items: components["schemas"]["TaskSummary"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
         };
         ProjectDetail: {
             bodyType?: string | null;
@@ -350,6 +409,11 @@ export interface components {
             password: string;
             username: string;
         };
+        ReorderTasksRequest: {
+            /** @enum {string} */
+            category: "EXTERIOR" | "INTERIOR" | "ENGINE";
+            taskIds: string[];
+        };
         ResendVerificationRequest: {
             /** Format: email */
             email: string;
@@ -369,6 +433,99 @@ export interface components {
             SCHEDULED: number;
             /** Format: int64 */
             TODO: number;
+        };
+        TaskDetail: {
+            allowedActions: ("EDIT" | "DELETE" | "SCHEDULE" | "UNSCHEDULE" | "START" | "STOP" | "COMPLETE" | "JOIN" | "LEAVE")[];
+            /** Format: int64 */
+            availableItemCount: number;
+            /** @enum {string} */
+            category: "EXTERIOR" | "INTERIOR" | "ENGINE";
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: components["schemas"]["UserRef"];
+            description?: string | null;
+            /** Format: int32 */
+            estimatedDurationMinutes?: number | null;
+            estimatedPartsCost: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            itemCount: number;
+            items: components["schemas"]["TaskItem"][];
+            participants: components["schemas"]["UserRef"][];
+            /** @enum {string} */
+            priority: "LOW" | "MEDIUM" | "HIGH";
+            project: components["schemas"]["TaskProject"];
+            /** Format: uuid */
+            projectId: string;
+            /** Format: int32 */
+            scheduledDurationMinutes?: number | null;
+            /** Format: date-time */
+            scheduledStartAt?: string | null;
+            /** Format: int32 */
+            sortOrder: number;
+            /** @enum {string} */
+            status: "TODO" | "READY" | "SCHEDULED" | "IN_PROGRESS" | "COMPLETED";
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TaskInput: {
+            /** @enum {string} */
+            category: "EXTERIOR" | "INTERIOR" | "ENGINE";
+            description?: string | null;
+            /** Format: int32 */
+            estimatedDurationMinutes?: number | null;
+            /** @enum {string|null} */
+            priority?: "LOW" | "MEDIUM" | "HIGH" | null;
+            title: string;
+        };
+        TaskItem: {
+            available: boolean;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            notes?: string | null;
+            quantity: number;
+            /** Format: int32 */
+            sortOrder: number;
+            /** @enum {string} */
+            type: "PART" | "TOOL";
+            unitPrice?: number | null;
+            url?: string | null;
+        };
+        TaskProject: {
+            brand: string;
+            colorHex?: string | null;
+            /** Format: uuid */
+            id: string;
+            model: string;
+            /** @enum {string} */
+            myRole: "OWNER" | "MEMBER";
+        };
+        TaskSummary: {
+            /** Format: int64 */
+            availableItemCount: number;
+            /** @enum {string} */
+            category: "EXTERIOR" | "INTERIOR" | "ENGINE";
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            itemCount: number;
+            participants: components["schemas"]["UserRef"][];
+            /** @enum {string} */
+            priority: "LOW" | "MEDIUM" | "HIGH";
+            /** Format: uuid */
+            projectId: string;
+            /** Format: int32 */
+            scheduledDurationMinutes?: number | null;
+            /** Format: date-time */
+            scheduledStartAt?: string | null;
+            /** Format: int32 */
+            sortOrder: number;
+            /** @enum {string} */
+            status: "TODO" | "READY" | "SCHEDULED" | "IN_PROGRESS" | "COMPLETED";
+            title: string;
         };
         UpdateSettingsRequest: {
             /** @enum {string} */
@@ -652,7 +809,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -674,7 +831,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -700,12 +857,157 @@ export interface operations {
             };
         };
     };
-    delete: {
+    delete_1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: {
+                category?: "EXTERIOR" | "INTERIOR" | "ENGINE";
+                status?: ("TODO" | "READY" | "SCHEDULED" | "IN_PROGRESS" | "COMPLETED")[];
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseTaskSummary"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskDetail"];
+                };
+            };
+        };
+    };
+    reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderTasksRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskDetail"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskDetail"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: string;
             };
             cookie?: never;
         };

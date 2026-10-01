@@ -13,7 +13,11 @@ import java.util.UUID
 class ProjectAccess(private val members: ProjectMemberRepository) {
 
     fun requireMember(projectId: UUID, userId: UUID): ProjectMemberEntity =
-        members.findByProjectIdAndUserId(projectId, userId) ?: throw ApiException(ErrorCode.PROJECT_NOT_FOUND)
+        findMember(projectId, userId) ?: throw ApiException(ErrorCode.PROJECT_NOT_FOUND)
+
+    /** For resources addressed by their own id (e.g. `/tasks/{id}`), which answer their own 404 to non-members. */
+    fun findMember(projectId: UUID, userId: UUID): ProjectMemberEntity? =
+        members.findByProjectIdAndUserId(projectId, userId)
 
     fun requireOwner(projectId: UUID, userId: UUID): ProjectMemberEntity =
         requireMember(projectId, userId).also {

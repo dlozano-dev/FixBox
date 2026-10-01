@@ -151,12 +151,14 @@ TaskDetail  = TaskSummary & { description; estimatedDurationMinutes; items: Task
                 createdBy: UserRef; createdAt; updatedAt }
 ```
 `allowedActions` is computed by the backend for the current user; the UI shows buttons from it and never re-derives the rules.
+Validation: title required ≤ 200 (trimmed), description ≤ 5000 (blank → null), `estimatedDurationMinutes` 1..10080, `priority` defaults to MEDIUM. Completed tasks reject `PUT` with `TASK_COMPLETED`.
+Routes addressed by `/tasks/{taskId}` answer `TASK_NOT_FOUND` to non-members, like for a missing task (D-39). `TaskDetail.project` is the `TaskProject` schema in OpenAPI; `Page<T>` is `PageResponse<T>`.
 
 | Method & path | Who | Body | Response |
 |---|---|---|---|
-| GET `/projects/{projectId}/tasks?category=&status=&page=&size=` | member | – | `Page<TaskSummary>`; default excludes COMPLETED; `status` accepts a comma list; ordered by `category, sortOrder` (by `updatedAt desc` when only COMPLETED); default size 50 |
+| GET `/projects/{projectId}/tasks?category=&status=&page=&size=` | member | – | `Page<TaskSummary>`; default excludes COMPLETED; `status` accepts a comma list (or repeated `status=`); ordered by `category` (EXTERIOR, INTERIOR, ENGINE), then `sortOrder` (by `updatedAt desc` when only COMPLETED); default size 50, max 100 |
 | POST `/projects/{projectId}/tasks` | member | `TaskInput` | 201 `TaskDetail` |
-| PUT `/projects/{projectId}/tasks/order` | member | `{ category; taskIds: string[] }` (all tasks of that category) | 204 |
+| PUT `/projects/{projectId}/tasks/order` | member | `{ category; taskIds: string[] }` (every open, i.e. not COMPLETED, task of that category exactly once, else `VALIDATION_ERROR` on `taskIds`) | 204 |
 | GET `/tasks/{taskId}` | member | – | `TaskDetail` |
 | PUT `/tasks/{taskId}` | member | `TaskInput` (changing category appends to the end) | `TaskDetail` |
 | DELETE `/tasks/{taskId}` | owner | – | 204 |

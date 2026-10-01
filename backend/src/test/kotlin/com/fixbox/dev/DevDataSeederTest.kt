@@ -5,6 +5,10 @@ import com.fixbox.project.ProjectMemberRepository
 import com.fixbox.project.ProjectRepository
 import com.fixbox.project.ProjectRole
 import com.fixbox.support.Browser
+import com.fixbox.task.TaskCategory
+import com.fixbox.task.TaskParticipantRepository
+import com.fixbox.task.TaskRepository
+import com.fixbox.task.TaskStatus
 import com.fixbox.support.IntegrationTest
 import com.fixbox.user.UserEntity
 import com.fixbox.user.UserRepository
@@ -33,6 +37,12 @@ class DevDataSeederTest : IntegrationTest() {
     private lateinit var members: ProjectMemberRepository
 
     @Autowired
+    private lateinit var tasks: TaskRepository
+
+    @Autowired
+    private lateinit var participants: TaskParticipantRepository
+
+    @Autowired
     private lateinit var passwordEncoder: PasswordEncoder
 
     @Autowired
@@ -41,7 +51,7 @@ class DevDataSeederTest : IntegrationTest() {
     @Autowired
     private lateinit var jdbc: JdbcTemplate
 
-    private val seeder by lazy { DevDataSeeder(users, projects, members, passwordEncoder, clock) }
+    private val seeder by lazy { DevDataSeeder(users, projects, members, tasks, participants, passwordEncoder, clock) }
 
     @BeforeEach
     @AfterEach
@@ -74,6 +84,15 @@ class DevDataSeederTest : IntegrationTest() {
         assertEquals(ProjectRole.OWNER, members.findByProjectIdAndUserId(civic.id, demo.id)?.role)
 
         assertEquals(listOf(civic.id to ProjectRole.MEMBER), projects.findAllForUser(friend.id).map { it.project.id to it.role })
+
+        val all = tasks.findAll()
+        assertEquals(setOf(e280.id, civic.id), all.map { it.projectId }.toSet())
+        assertEquals(TaskCategory.entries.toSet(), all.filter { it.projectId == e280.id }.map { it.category }.toSet())
+        assertTrue(all.all { it.status == TaskStatus.READY })
+        val owned = participants.findWithUsers(all.map { it.id }).groupBy({ it.taskId }, { it.user.id })
+        assertTrue(all.all { demo.id in owned[it.id].orEmpty() }, "the owner participates in every task")
+        val timingBelt = all.single { it.createdBy == friend.id }
+        assertEquals(setOf(demo.id, friend.id), owned[timingBelt.id]?.toSet())
     }
 
     @Test
