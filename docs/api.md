@@ -184,6 +184,8 @@ Body = `TaskItemInput`. Validation (D-40): name required ≤ 200 (trimmed); `qua
 | POST `/tasks/{taskId}/participants/me` | member | – | `TaskDetail` |
 | DELETE `/tasks/{taskId}/participants/me` | member | – | `TaskDetail` |
 
+Join/leave (D-41): both idempotent (joining again or leaving a task you are not in is a success); the owner leaving → `OWNER_CANNOT_LEAVE`; a COMPLETED task → `TASK_COMPLETED`; neither bumps the task's `updatedAt`. Non-members get `TASK_NOT_FOUND`.
+
 ## 9. Calendar
 
 ```ts
