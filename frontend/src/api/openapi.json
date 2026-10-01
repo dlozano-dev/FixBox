@@ -563,6 +563,84 @@
         "tags" : [ "invitation-controller" ]
       }
     },
+    "/api/v1/projects/{projectId}/leave" : {
+      "post" : {
+        "operationId" : "leave_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "member-controller" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/members" : {
+      "get" : {
+        "operationId" : "list_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProjectMember"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "member-controller" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/members/{userId}" : {
+      "delete" : {
+        "operationId" : "remove",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "member-controller" ]
+      }
+    },
     "/api/v1/projects/{projectId}/tasks" : {
       "get" : {
         "operationId" : "list_1",
@@ -1627,6 +1705,23 @@
           }
         },
         "required" : [ "brand", "fuelType", "model", "year" ]
+      },
+      "ProjectMember" : {
+        "type" : "object",
+        "properties" : {
+          "joinedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "OWNER", "MEMBER" ]
+          },
+          "user" : {
+            "$ref" : "#/components/schemas/UserRef"
+          }
+        },
+        "required" : [ "joinedAt", "role", "user" ]
       },
       "ProjectSummary" : {
         "type" : "object",

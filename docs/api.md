@@ -137,7 +137,8 @@ The backend checks that the keys were issued for this project/slot, the objects 
 | POST `/invitations/{token}/accept` | any | – | `{ projectId }` (idempotent) |
 
 Preview and accept: unknown token → `INVITATION_NOT_FOUND`, revoked → `INVITATION_REVOKED` (before expired), expired → `INVITATION_EXPIRED`; accept is rate limited (20/h per IP). Revoke is idempotent; an id from another car → `INVITATION_NOT_FOUND` (D-48).
-Generated TS: `InvitationSummary`, `CreatedInvitation`, `InvitationPreview` (`InvitationProject`, `InvitationOwner`), `AcceptedInvitation`.
+Members: list order is owner first, then `joinedAt`, then username; a target that is not a member of the car → `MEMBER_NOT_FOUND` (remove is not idempotent); removing the owner → `OWNER_CANNOT_LEAVE`; leave/remove also delete that user's task participations in the car (D-49).
+Generated TS: `ProjectMember`, `InvitationSummary`, `CreatedInvitation`, `InvitationPreview` (`InvitationProject`, `InvitationOwner`), `AcceptedInvitation`.
 
 ## 8. Tasks
 

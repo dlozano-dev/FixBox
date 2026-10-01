@@ -24,6 +24,7 @@ backend/src/main/kotlin/com/fixbox/
 ├── storage/         # ObjectStorage (interface), S3ObjectStorage, ImageService
 ├── project/         # ProjectEntity, ProjectMemberEntity, ProjectController, ProjectService, ProjectAccess, ProjectDtos.kt, ProjectMapper.kt
 ├── invitation/
+├── member/          # MemberController, MemberService, MemberDtos.kt (here, not in project/, because it calls task/)
 ├── task/            # TaskEntity, TaskItemEntity, TaskParticipantEntity, TaskController, TaskItemController, TaskService, TaskWorkflow.kt, TaskDtos.kt
 ├── calendar/
 ├── expense/
