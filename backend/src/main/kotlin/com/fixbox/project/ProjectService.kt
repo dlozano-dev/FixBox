@@ -63,7 +63,7 @@ class ProjectService(
     }
 
     /** Hard delete; members, tasks (and later invitations, images, expenses) cascade in the database. */
-    // TODO(FIX-060): delete the image objects from storage after commit.
+    // TODO(FIX-061): delete the image objects from storage after commit.
     @Transactional
     fun delete(userId: UUID, projectId: UUID) {
         access.requireOwner(projectId, userId)

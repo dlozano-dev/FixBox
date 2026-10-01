@@ -27,5 +27,19 @@ services:
       - "1025:1025"   # SMTP
       - "8025:8025"   # Web inbox: http://localhost:8025
 
+  # S3-compatible object storage (D-52; MinIO images are no longer published). The backend creates the bucket.
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.48
+    command: ["mini", "-dir=/data"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY:-fixbox}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY:-fixbox-local-secret}
+    ports:
+      - "9000:8333"              # S3 API: http://localhost:9000
+      - "127.0.0.1:9001:23646"   # Admin UI (no login, so localhost only): http://localhost:9001
+    volumes:
+      - seaweedfs-data:/data
+
 volumes:
   mysql-data:
+  seaweedfs-data:

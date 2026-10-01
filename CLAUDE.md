@@ -6,7 +6,7 @@ Cars have tasks in 3 fixed categories (EXTERIOR / INTERIOR / ENGINE); tasks list
 ## Stack
 - `backend/` Kotlin · Spring Boot · Java 21 · Gradle KTS · Spring Security (sessions) · JPA · MySQL 8.4 · Flyway
 - `frontend/` React · TypeScript · Vite · TanStack Query · Tailwind + shadcn/ui · react-i18next (EN/ES)
-- Local infra via `docker-compose.yml`: MySQL, Mailpit (email), MinIO (S3 images). Prod images: Cloudflare R2.
+- Local infra via `docker-compose.yml`: MySQL, Mailpit (email), SeaweedFS (S3 images). Prod images: Cloudflare R2.
 
 ## Where to look (read only what the task needs)
 | Need | File |
@@ -53,7 +53,7 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 cd frontend && npm run dev                        # app on :5173
 ```
 Don't start long-running servers (`bootRun`, `npm run dev`) unless the task needs a manual check; prefer tests.
-Demo login (local only): `demo@fixbox.local` / `Password123`. Emails: http://localhost:8025. MinIO console: http://localhost:9001.
+Demo login (local only): `demo@fixbox.local` / `Password123`. Emails: http://localhost:8025. SeaweedFS admin UI: http://localhost:9001.
 
 ## Done means
 Task acceptance met · relevant tests pass · build passes · docs updated if behavior changed · ROADMAP + PROJECT_STATUS updated. "It compiles" is not done.

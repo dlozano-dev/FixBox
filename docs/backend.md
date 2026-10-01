@@ -6,8 +6,8 @@ Read this when: writing or reviewing Kotlin code in `backend/`.
 
 Kotlin · Spring Boot (latest stable, pinned in `build.gradle.kts`) · **Java 21** toolchain · Gradle Kotlin DSL (wrapper committed)
 Spring Web · Spring Security · Spring Session JDBC · Spring Data JPA / Hibernate · MySQL 8.4 · Flyway · Bean Validation
-springdoc-openapi · Spring Mail · AWS SDK v2 S3 (for R2 / MinIO) · Bucket4j (in-memory rate limiting) · Actuator
-Tests: JUnit 5 · MockK (+ springmockk) · Testcontainers (MySQL) · Spring MockMvc
+springdoc-openapi · Spring Mail · AWS SDK v2 S3 (for R2 / SeaweedFS) · Bucket4j (in-memory rate limiting) · Actuator
+Tests: JUnit 5 · MockK (+ springmockk) · Testcontainers (MySQL, SeaweedFS) · Spring MockMvc
 
 Do not add other dependencies without recording why in `docs/decisions.md`. Explicitly not used: Redis, Kafka/queues, Quartz, JWT, MapStruct, Lombok.
 
@@ -89,7 +89,7 @@ CI fails if the committed `openapi.json` differs from a fresh export. Swagger UI
 ## 9. Testing
 
 - **Unit** (fast, no Spring): `TaskWorkflow`, readiness, permission helpers, mappers with logic.
-- **Integration** (`@SpringBootTest` + Testcontainers MySQL, one shared container via a base class `IntegrationTest`): every endpoint's happy path plus its auth (401), membership (404), owner (403) and validation (400) cases.
+- **Integration** (`@SpringBootTest` + Testcontainers MySQL + SeaweedFS, shared containers via a base class `IntegrationTest`): every endpoint's happy path plus its auth (401), membership (404), owner (403) and validation (400) cases.
 - Must-have cases: non-member cannot see a car; member cannot delete car/task or manage invitations; scheduling a non-ready task fails; unticking an item on a SCHEDULED task removes the schedule; expired/revoked invitations fail; completed task is immutable; password hash never appears in any response.
 - `IntegrationTest` declares a relaxed `@MockkBean EmailService` for every subclass (one shared context); verify sends and capture raw tokens with MockK.
 - Mutations in tests go through `support/Browser` (session cookie + real CSRF token from `/auth/csrf`), never `csrf()` from spring-security-test (D-35).

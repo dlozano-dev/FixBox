@@ -33,7 +33,7 @@ Open the `fixbox` folder in IntelliJ.
 ## 2. Daily workflow
 
 ```powershell
-docker compose up -d                       # start MySQL, Mailpit, MinIO
+docker compose up -d                       # start MySQL, Mailpit, SeaweedFS
 cd backend;  .\gradlew.bat bootRun         # API  → http://localhost:8080 (after FIX-002)
 cd frontend; npm run dev                   # App  → http://localhost:5173 (after FIX-003)
 ```
@@ -59,7 +59,7 @@ First session suggestion:
 
 ## 4. Troubleshooting
 
-- `docker compose up` fails pulling `minio/minio:<tag>`: replace the tag in `docker-compose.yml` with another S3-compatible image, or comment out the `minio` service until Phase 7 (images).
+- `docker compose up` fails pulling `chrislusf/seaweedfs:<tag>`: pick another published tag in `docker-compose.yml` (and `IntegrationTest`), or any S3-compatible image (D-52).
 - Port 3306 already used: a local MySQL is running; stop it or set `DB_PORT=3307` in `.env`.
 - `gradlew.bat` "JAVA_HOME not set": point `JAVA_HOME` to the JDK 21 folder IntelliJ downloaded (usually `C:\Users\<you>\.jdks\temurin-21...`).
 

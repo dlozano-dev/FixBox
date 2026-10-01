@@ -9,12 +9,12 @@ Frontend  Vite dev server   http://localhost:5173   (proxies /api and /actuator 
 Backend   Spring Boot       http://localhost:8080   (profile: local)
 MySQL     Docker            localhost:3307          db/user: fixbox
 Mailpit   Docker            SMTP localhost:1025 · inbox UI http://localhost:8025
-MinIO     Docker            S3 API http://localhost:9000 · console http://localhost:9001 · bucket fixbox-local
+SeaweedFS Docker            S3 API http://localhost:9000 · admin UI http://localhost:9001 · bucket fixbox-local
 ```
 Only the infrastructure runs in Docker; frontend and backend run natively for fast reload and debugging.
 
 ```powershell
-docker compose up -d                 # MySQL + Mailpit + MinIO (the backend creates the bucket on startup in the local profile)
+docker compose up -d                 # MySQL + Mailpit + SeaweedFS (the backend creates the bucket on startup in the local profile)
 cd backend;  .\gradlew.bat bootRun   # applies Flyway migrations, seeds demo data
 cd frontend; npm install; npm run dev
 ```
@@ -42,7 +42,7 @@ Never commit real values. Never put a secret in a `VITE_*` variable (they are sh
 ## 3. Object storage
 
 - Interface `ObjectStorage` (presign PUT, presign GET, head, delete) implemented with the AWS SDK v2 S3 client, **path-style** access.
-- Local: MinIO (image pinned in `docker-compose.yml`; any S3-compatible server works if that tag disappears). With `fixbox.storage.create-bucket=true` (local only) the backend creates the bucket at startup. Production: Cloudflare R2 (S3-compatible, same code, different env vars).
+- Local and tests: SeaweedFS (`weed mini`, image pinned in `docker-compose.yml` and `IntegrationTest`; D-52). Any S3-compatible server works if that tag disappears. Its S3 port allows any CORS origin, so the browser can PUT/GET from :5173. With `fixbox.storage.create-bucket=true` (local and test profiles) the backend creates the bucket at startup. Production: Cloudflare R2 (S3-compatible, same code, different env vars).
 - Bucket is **private**. Images are served through presigned GET URLs (1 h) returned in API responses.
 - Keys: `projects/{projectId}/{slot}/{uuid}.webp`, `…/{uuid}_thumb.webp`, `users/{userId}/avatar/{uuid}.webp`, `…_thumb.webp`.
 - R2 needs a CORS rule allowing `PUT` and `GET` from the production app origin.

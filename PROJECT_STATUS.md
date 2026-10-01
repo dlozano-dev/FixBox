@@ -1,12 +1,13 @@
 # FixBox Project Status
 
-Current phase: 6 — Collaboration
+Current phase: 7 — Images
 Current task: —
 Status: IDLE
-Last completed: FIX-053 — Live updates (2026-10-01)
-Next: FIX-060 — Storage service
+Last completed: FIX-060 — Storage service (2026-10-01)
+Next: FIX-061 — Image endpoints
 
 ## Notes for the next session
+- Storage (FIX-060): MinIO images are gone, so local + test storage is **SeaweedFS** `chrislusf/seaweedfs:4.48` (`weed mini`, D-52). Compose service `seaweedfs`: S3 on host :9000 (container 8333, so `STORAGE_*` unchanged), admin UI on 127.0.0.1:9001, credentials from `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` (= `STORAGE_ACCESS_KEY`/`SECRET_KEY`), CORS allows any origin. `IntegrationTest` now also starts a SeaweedFS `GenericContainer` and sets `fixbox.storage.endpoint` via `DynamicPropertyRegistrar`; test profile has `create-bucket: true`. Package `storage/`: `ObjectStorage` (`presignPut(key, contentType, validity = 10 min)`, `presignGet(key, validity = 1 h)` → `PresignedUrl(url, expiresAt)`, `head(key)` → `StoredObject(contentType, sizeBytes)?`, idempotent `delete(key)`), `S3ObjectStorage`. `config/StorageConfig.kt`: `S3Client` (path-style, checksums WHEN_REQUIRED) + `S3Presigner` beans and the `createBucket` `ApplicationRunner`. Presigned PUT signs `Content-Type`: a different type is rejected (tested), so the frontend must send `image/webp`; size can't be limited by a presigned PUT, so FIX-061 checks it with `head`. `V6__project_images.sql` created (table only; entity/repository/`ImageSlot` enum are FIX-061). `ProjectService.delete` TODO moved to FIX-061. `ImageService` (backend.md §2) not created yet → FIX-061. No API change (OpenAPI untouched). Not run against bootRun: David's local DB gets V6 on the next start; the bucket runner is covered by the tests. 146 backend tests.
 - Live updates (FIX-053): `api/liveQuery.ts` (`LIVE_INTERVAL_MS`, `liveRefetchInterval`, `liveQueryOptions`) spread into `useProject`, `useProjectTasks`, `useTask`. Polling stops after a 4xx (D-51). Test `api/liveQuery.test.ts` (fake timers + `QueryObserver`). Inline task fields use `defaultValues` only, so a poll never overwrites what the user is typing (but a friend's title edit only shows after reopening the task). 106 frontend tests. One full run had `tasks.test.tsx > shows the open tasks of the selected category as cards` fail once under load; it passed alone and in 2 more full runs. Watch for flakiness.
 - Manual check (FIX-053, bootRun :8080 + Vite :5173, both were free): owner in Chrome, friend through the API (scratch script). Friend ticks → task page went To do → Ready with Start/Schedule after one poll; untick/tick → the car's ENGINE list changed To do 0/1 ↔ Ready 1/1 within ~15 s; the car detail + list polled every ~15 s; task deleted elsewhere → one 404, "Task not found", no more requests over 40 s. Test users `liveowner`/`livefriend` and their car deleted (`users` back to `loza_cts`). Chrome autofills David's saved login on `/login`; set the fields with form_input instead of typing.
 - Frontend collaboration (FIX-052): `features/members/hooks.ts` (`useMembers`, `useRemoveMember`, `useLeaveProject`, `useInvitations`, `useCreateInvitation`, `useRevokeInvitation`, `useInvitationPreview` (no retry), `useAcceptInvitation`). New keys `queryKeys.projectMembers` / `projectInvitations` (under the car prefix), `invitation(token)`, `tasks()` prefix. Leave marks the car + tasks stale with `refetchType: "none"` (they would 404) and goes to `/`. Components `MemberList`, `InvitationLinks` (created link shown once; Share only when `navigator.share` exists, Copy always), `ConfirmDialog` (remove/leave/revoke). `InvitePage`: preview, Join / "already a member" + Open car (idempotent accept gives the id) / Log in + Create account with `?next=`; register's "check your email" login link keeps `next`. Overview member count links to `/members`. `formatDate` in `lib/format.ts`; 4 new codes in `apiErrors`. D-50. AppLayout test now uses the expenses placeholder. 103 frontend tests.
@@ -65,7 +66,6 @@ Next: FIX-060 — Storage service
 - `./gradlew test` passes; `bootRun` starts against Docker MySQL and `/actuator/health` is UP.
 - Integration tests extend `com.fixbox.support.IntegrationTest` (MySQL 8.4 Testcontainer via `@ServiceConnection`, MockMvc, relaxed `emailService` MockK mock). Tests clean their own tables (`deleteAll` in `@BeforeEach`/`@AfterEach`).
 - `docker-compose.yml` port mapping fixed to `3307:3306` (MySQL was unreachable from the host before).
-- MinIO image no longer available on Docker Hub; removed from docker-compose. Pick another local S3-compatible storage in FIX-060 and update docs/infrastructure.md. `fixbox.storage.*` properties already exist.
 
 ## If a task is left IN_PROGRESS, record here:
 (nothing)

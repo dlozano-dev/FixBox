@@ -11,11 +11,13 @@ fixbox:
   mail:
     from: FixBox <no-reply@fixbox.test>
   storage:
+    # Overridden with the SeaweedFS Testcontainer (IntegrationTest).
     endpoint: http://localhost:9000
     region: us-east-1
     bucket: fixbox-test
     access-key: test
     secret-key: test-secret
+    create-bucket: true
 
 springdoc:
   # Test-only controllers (e.g. ErrorShapeTest) must not end up in the exported spec.
