@@ -17,6 +17,9 @@ const CODES_WITH_MESSAGE: ErrorCode[] = [
   "TASK_ITEM_NOT_FOUND",
   "TASK_COMPLETED",
   "OWNER_CANNOT_LEAVE",
+  "TASK_NOT_READY",
+  "TASK_INVALID_TRANSITION",
+  "TASK_PARTICIPANT_REQUIRED",
 ];
 
 export function errorMessageKey(error: unknown): string {

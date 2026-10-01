@@ -8,6 +8,7 @@ import {
   type TaskItemInput,
   type TaskItemType,
   type TaskPriority,
+  type ScheduleTaskRequest,
 } from "./hooks";
 
 // Mirrors the backend task rules (docs/api.md §8, D-39) for UX only. Messages are i18n keys.
@@ -124,5 +125,69 @@ export function toItemInput(values: ItemFormValues): TaskItemInput {
     url: values.url.trim() || null,
     notes: values.notes.trim() || null,
     available: values.available,
+  };
+}
+
+// Scheduling (domain.md §10, D-44). Date and time are the browser's local time; the API gets a UTC
+// instant.
+export const MIN_SCHEDULE_MINUTES = 15;
+export const MAX_SCHEDULE_MINUTES = 1440;
+const DEFAULT_SCHEDULE_MINUTES = 60;
+
+const toInstant = (date: string, time: string) => new Date(`${date}T${time}`);
+
+export const scheduleFormSchema = z
+  .object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "tasks.validation.date"),
+    time: z.string().regex(/^\d{2}:\d{2}$/, "tasks.validation.time"),
+    durationMinutes: z
+      .string()
+      .trim()
+      .refine(
+        (value) =>
+          /^\d+$/.test(value) &&
+          Number(value) >= MIN_SCHEDULE_MINUTES &&
+          Number(value) <= MAX_SCHEDULE_MINUTES,
+        "tasks.validation.duration",
+      ),
+  })
+  .refine((values) => !Number.isNaN(toInstant(values.date, values.time).getTime()), {
+    path: ["time"],
+    message: "tasks.validation.time",
+  });
+
+export type ScheduleFormValues = z.input<typeof scheduleFormSchema>;
+
+const pad = (value: number) => value.toString().padStart(2, "0");
+
+/**
+ * The current schedule, or the next full hour from `now` with the task estimate (capped to the
+ * schedule maximum) or 60 minutes.
+ */
+export function toScheduleForm(task: TaskDetail, now: Date = new Date()): ScheduleFormValues {
+  let start: Date;
+  if (task.scheduledStartAt) {
+    start = new Date(task.scheduledStartAt);
+  } else {
+    start = new Date(now);
+    start.setHours(start.getHours() + 1, 0, 0, 0);
+  }
+  const duration =
+    task.scheduledDurationMinutes ??
+    Math.max(
+      MIN_SCHEDULE_MINUTES,
+      Math.min(task.estimatedDurationMinutes ?? DEFAULT_SCHEDULE_MINUTES, MAX_SCHEDULE_MINUTES),
+    );
+  return {
+    date: `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`,
+    time: `${pad(start.getHours())}:${pad(start.getMinutes())}`,
+    durationMinutes: duration.toString(),
+  };
+}
+
+export function toScheduleRequest(values: ScheduleFormValues): ScheduleTaskRequest {
+  return {
+    startAt: toInstant(values.date, values.time).toISOString(),
+    durationMinutes: Number(values.durationMinutes.trim()),
   };
 }

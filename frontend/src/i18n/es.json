@@ -41,7 +41,10 @@
       "TASK_NOT_FOUND": "Esta tarea no existe o no eres miembro de su coche.",
       "TASK_ITEM_NOT_FOUND": "Este elemento ya no existe.",
       "TASK_COMPLETED": "Esta tarea está completada y no se puede cambiar.",
-      "OWNER_CANNOT_LEAVE": "El propietario del coche participa siempre en sus tareas."
+      "OWNER_CANNOT_LEAVE": "El propietario del coche participa siempre en sus tareas.",
+      "TASK_NOT_READY": "Esta tarea no está lista: aún faltan piezas o herramientas.",
+      "TASK_INVALID_TRANSITION": "No se puede hacer en el estado actual de la tarea. Recarga para ver el último estado.",
+      "TASK_PARTICIPANT_REQUIRED": "Solo los participantes de la tarea pueden hacer esto. Únete primero."
     }
   },
   "auth": {
@@ -301,7 +304,10 @@
       "estimate": "Introduce minutos enteros, de 1 a 10080 (una semana).",
       "quantity": "Introduce un número mayor que 0, con hasta 2 decimales.",
       "money": "Introduce un importe como 12,50.",
-      "url": "Introduce un enlace que empiece por http:// o https://."
+      "url": "Introduce un enlace que empiece por http:// o https://.",
+      "date": "Elige una fecha.",
+      "time": "Elige una hora de inicio.",
+      "duration": "Introduce minutos enteros, de 15 a 1440 (un día)."
     },
     "filter": {
       "label": "Filtrar por estado",
@@ -403,6 +409,38 @@
       "title": "¿Eliminar «{{title}}»?",
       "description": "La tarea y sus piezas y herramientas se eliminan para todos. No se puede deshacer.",
       "confirm": "Eliminar tarea"
+    },
+    "actions": {
+      "title": "Acciones de la tarea",
+      "schedule": "Programar",
+      "reschedule": "Reprogramar",
+      "unschedule": "Desprogramar",
+      "start": "Empezar",
+      "stop": "Parar",
+      "complete": "Completar",
+      "error": {
+        "start": "No se pudo empezar la tarea.",
+        "stop": "No se pudo parar la tarea.",
+        "unschedule": "No se pudo desprogramar la tarea."
+      }
+    },
+    "schedule": {
+      "title": "Programar tarea",
+      "rescheduleTitle": "Reprogramar tarea",
+      "description": "Elige cuándo vas a trabajar en ella. Las horas están en tu zona horaria.",
+      "fields": {
+        "date": "Fecha",
+        "time": "Hora de inicio",
+        "duration": "Duración (min)"
+      },
+      "durationHint": "De {{min}} a {{max}} minutos.",
+      "save": "Programar",
+      "saveReschedule": "Guardar nueva hora"
+    },
+    "complete": {
+      "title": "¿Completar «{{title}}»?",
+      "description": "Una tarea completada ya no se puede editar ni reabrir.",
+      "confirm": "Completar tarea"
     }
   }
 }

@@ -408,3 +408,146 @@ describe("Task detail", () => {
     expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
   });
 });
+
+describe("Task workflow", () => {
+  const ready = () =>
+    detail({
+      status: "READY",
+      items: [pads, { ...discs, available: true }, { ...wrench, available: true }],
+      availableItemCount: 3,
+      participants: [friend, demo],
+      allowedActions: ["EDIT", "LEAVE", "SCHEDULE", "START"],
+    });
+  const scheduled = () =>
+    detail({
+      ...ready(),
+      status: "SCHEDULED",
+      scheduledStartAt: new Date("2026-10-05T16:30").toISOString(),
+      scheduledDurationMinutes: 90,
+      allowedActions: ["EDIT", "LEAVE", "SCHEDULE", "UNSCHEDULE", "START"],
+    });
+
+  it("shows no workflow buttons when allowedActions has none", async () => {
+    mockApi({
+      "GET /api/v1/auth/me": loggedIn,
+      [`GET ${TASK_ROUTE}`]: () => json(200, detail()),
+    });
+    renderApp(`/tasks/${TASK_ID}`);
+
+    await screen.findByLabelText("Title");
+    expect(screen.queryByRole("region", { name: "Task actions" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Schedule" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
+  });
+
+  it("schedules a ready task from the sheet with the estimate as default duration", async () => {
+    const api = mockApi({
+      "GET /api/v1/auth/me": loggedIn,
+      [`GET ${TASK_ROUTE}`]: () => json(200, ready()),
+      [`POST ${TASK_ROUTE}/schedule`]: () => json(200, scheduled()),
+    });
+    const user = userEvent.setup();
+    renderApp(`/tasks/${TASK_ID}`);
+
+    const actions = await screen.findByRole("region", { name: "Task actions" });
+    expect(within(actions).getByRole("button", { name: "Start" })).toBeInTheDocument();
+    await user.click(within(actions).getByRole("button", { name: "Schedule" }));
+    const sheet = await screen.findByRole("dialog", { name: "Schedule task" });
+    expect(within(sheet).getByLabelText("Duration (min)")).toHaveValue("120");
+
+    await user.clear(within(sheet).getByLabelText("Duration (min)"));
+    await user.type(within(sheet).getByLabelText("Duration (min)"), "10");
+    await user.click(within(sheet).getByRole("button", { name: "Schedule" }));
+    expect(
+      await within(sheet).findByText("Enter whole minutes, from 15 to 1440 (one day)."),
+    ).toBeInTheDocument();
+    expect(api.calls(`POST ${TASK_ROUTE}/schedule`)).toEqual([]);
+
+    await user.clear(within(sheet).getByLabelText("Date"));
+    await user.type(within(sheet).getByLabelText("Date"), "2026-10-05");
+    await user.clear(within(sheet).getByLabelText("Start time"));
+    await user.type(within(sheet).getByLabelText("Start time"), "16:30");
+    await user.clear(within(sheet).getByLabelText("Duration (min)"));
+    await user.type(within(sheet).getByLabelText("Duration (min)"), "90");
+    await user.click(within(sheet).getByRole("button", { name: "Schedule" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(api.calls(`POST ${TASK_ROUTE}/schedule`)[0]?.body).toEqual({
+      startAt: new Date("2026-10-05T16:30").toISOString(),
+      durationMinutes: 90,
+    });
+    expect(screen.getByText("Scheduled")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reschedule" })).toBeInTheDocument();
+  });
+
+  it("reschedules from the current schedule and unschedules", async () => {
+    const api = mockApi({
+      "GET /api/v1/auth/me": loggedIn,
+      [`GET ${TASK_ROUTE}`]: () => json(200, scheduled()),
+      [`DELETE ${TASK_ROUTE}/schedule`]: () => json(200, ready()),
+    });
+    const user = userEvent.setup();
+    renderApp(`/tasks/${TASK_ID}`);
+
+    await user.click(await screen.findByRole("button", { name: "Reschedule" }));
+    const sheet = await screen.findByRole("dialog", { name: "Reschedule task" });
+    expect(within(sheet).getByLabelText("Date")).toHaveValue("2026-10-05");
+    expect(within(sheet).getByLabelText("Start time")).toHaveValue("16:30");
+    expect(within(sheet).getByLabelText("Duration (min)")).toHaveValue("90");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole("button", { name: "Unschedule" }));
+    expect(await screen.findByRole("button", { name: "Schedule" })).toBeInTheDocument();
+    expect(api.calls(`DELETE ${TASK_ROUTE}/schedule`)).toHaveLength(1);
+    expect(screen.getByText("Ready")).toBeInTheDocument();
+  });
+
+  it("shows a toast when starting fails", async () => {
+    mockApi({
+      "GET /api/v1/auth/me": loggedIn,
+      [`GET ${TASK_ROUTE}`]: () => json(200, ready()),
+      [`POST ${TASK_ROUTE}/start`]: () => apiError(403, "TASK_PARTICIPANT_REQUIRED"),
+    });
+    const user = userEvent.setup();
+    renderApp(`/tasks/${TASK_ID}`);
+
+    await user.click(await screen.findByRole("button", { name: "Start" }));
+    expect(
+      await screen.findByText(
+        "Couldn't start the task. Only the task's participants can do this. Join it first.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("starts, then completes after a confirmation", async () => {
+    const inProgress = detail({
+      ...ready(),
+      status: "IN_PROGRESS",
+      allowedActions: ["EDIT", "LEAVE", "STOP", "COMPLETE"],
+    });
+    const api = mockApi({
+      "GET /api/v1/auth/me": loggedIn,
+      [`GET ${TASK_ROUTE}`]: () => json(200, ready()),
+      [`POST ${TASK_ROUTE}/start`]: () => json(200, inProgress),
+      [`POST ${TASK_ROUTE}/complete`]: () =>
+        json(200, detail({ ...ready(), status: "COMPLETED", allowedActions: [] })),
+    });
+    const user = userEvent.setup();
+    renderApp(`/tasks/${TASK_ID}`);
+
+    await user.click(await screen.findByRole("button", { name: "Start" }));
+    expect(await screen.findByText("In progress")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Stop" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Complete" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Complete “Replace brakes”?" });
+    expect(api.calls(`POST ${TASK_ROUTE}/complete`)).toEqual([]);
+    await user.click(within(dialog).getByRole("button", { name: "Complete task" }));
+
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(screen.getByText("Completed")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Task actions" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Title")).toBeDisabled();
+  });
+});

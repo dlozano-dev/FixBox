@@ -47,7 +47,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 
 - [x] **FIX-040 — Workflow endpoints.** schedule/reschedule/unschedule/start/stop/complete + completed immutability. Tests for every rule.
 - [x] **FIX-041 — Calendar endpoints.** Global + per car, range validation.
-- [ ] **FIX-042 — Frontend scheduling.** Schedule bottom sheet (date, time, duration), workflow buttons, status badges.
+- [x] **FIX-042 — Frontend scheduling.** Schedule bottom sheet (date, time, duration), workflow buttons, status badges.
 - [ ] **FIX-043 — Frontend calendar + dashboard upcoming.** Month and week views (own components with date-fns), car colors, tap → task. Dashboard "Upcoming" (next 14 days).
 
 ## Phase 6 — Collaboration

@@ -13,12 +13,12 @@ import { errorMessageKey } from "@/lib/apiErrors";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { DeleteTaskDialog } from "../components/DeleteTaskDialog";
 import { ItemSheet, type ItemSheetTarget } from "../components/ItemSheet";
+import { TaskActions } from "../components/TaskActions";
 import { TaskInlineFields } from "../components/TaskInlineFields";
 import { TaskItemRow } from "../components/TaskItemRow";
 import { TaskParticipants } from "../components/TaskParticipants";
 import { useTask, useToggleTaskItem, type TaskDetail, type TaskItemType } from "../hooks";
 
-// TODO(FIX-042): Schedule / Reschedule / Unschedule / Start / Stop / Complete from `allowedActions`.
 // TODO(FIX-053): live polling of this query.
 export default function TaskDetailPage() {
   const { t } = useTranslation();
@@ -49,6 +49,7 @@ export default function TaskDetailPage() {
       </div>
 
       <StatusReason task={detail} />
+      <TaskActions task={detail} />
       <TaskInlineFields key={detail.id} task={detail} />
       <ItemSections task={detail} />
       <TaskParticipants task={detail} />

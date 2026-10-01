@@ -41,7 +41,7 @@ Inside a feature create only the folders it needs (`pages/`, `components/`, `hoo
 - Hooks call `unwrap(api.GET("/api/v1/…"))`: it returns the data or throws `ApiError`. Call `resetCsrfToken()` after login/logout. `createApiClient({ baseUrl, fetch })` exists for tests.
 - Components never call `fetch` or the client directly. Each feature exposes hooks: `useProject(id)`, `useTask(id)`, `useToggleItem()`…
 - Query keys are centralized in `api/queryKeys.ts`, e.g. `["projects"]`, `["projects", id]`, `["projects", id, "tasks", filters]`, `["tasks", taskId]`, `["calendar", from, to]`.
-- Task/item mutations return `TaskDetail`: `setQueryData(["tasks", id])` with the response, then invalidate the task list and project detail.
+- Task/item mutations return `TaskDetail`: `setQueryData(["tasks", id])` with the response, then invalidate the task list, project detail and every calendar range (`queryKeys.calendars()`).
 - **Optimistic updates** only for: item availability toggle, join/leave task (`useToggleTaskItem`, `useSetParticipation`). Roll back on error with a toast (`useToast()` from `components/ui/toast.tsx`, provider in `app/providers.tsx`). While several run at once only the last response is stored.
 - **Live updates**: `refetchInterval: 15_000` on the project detail, task list and task detail queries, `refetchIntervalInBackground: false`, plus refetch on window focus.
 - On `AUTHENTICATION_REQUIRED` anywhere → clear the query cache and go to `/login?next=<current path>`. Implemented in `app/queryClient.ts` (Query/MutationCache `onError` → `setSessionUser(null)`) + `features/auth/ProtectedRoute.tsx`; `?next=` only accepts same-app paths (`safeNextPath`).
@@ -73,6 +73,7 @@ Inline edits on the task page autosave with a 600 ms debounce and show a subtle 
 - Touch targets ≥ 44 px. Bottom nav on `< md`, sidebar on `md+`. Mobile baseline 360 px.
 - Status badge colors: TODO gray, READY green, SCHEDULED purple, IN_PROGRESS amber, COMPLETED muted.
 - Every data screen has skeleton, empty and error states. No blank screens.
+- Workflow buttons live in `TaskActions` (from `allowedActions`; Complete confirms in an `AlertDialog`), scheduling in `ScheduleSheet` (native date/time inputs, local time; D-46).
 - Create/edit forms for tasks and items open in a `Sheet` (`components/ui/sheet.tsx`): bottom sheet on phones, centered panel from `md`. Shared form pieces: `FormField`, `FieldShell` (+ `nativeSelectClass`) in `components/FormField.tsx`; `StatusBadge` and `Avatar` (initials until FIX-062) in `components/`.
 - Destructive actions (delete car, …) confirm in an `AlertDialog` (`components/ui/alert-dialog.tsx`); the confirm button stays a plain button so the dialog stays open while pending and shows errors.
 - `AppLayout` renders `<ScrollRestoration />`: new screens start at the top, back/forward restores the position.

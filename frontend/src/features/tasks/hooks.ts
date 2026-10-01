@@ -83,7 +83,8 @@ export function useTask(taskId: string) {
 
 /**
  * Every task/item mutation answers with the fresh `TaskDetail` (frontend.md §3): store it, then
- * refresh the car's detail (task counts) and its task lists.
+ * refresh the car's detail (task counts), its task lists and the calendar (a schedule may have
+ * changed, also through an item tick: SCHEDULED → TODO drops it).
  */
 function useStoreTaskDetail() {
   const queryClient = useQueryClient();
@@ -91,6 +92,7 @@ function useStoreTaskDetail() {
     queryClient.setQueryData(queryKeys.task(task.id), task);
     void queryClient.invalidateQueries({ queryKey: queryKeys.project(task.projectId) });
     void queryClient.invalidateQueries({ queryKey: queryKeys.projects(), exact: true });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.calendars() });
   };
 }
 
@@ -113,6 +115,7 @@ export function useDeleteTask(taskId: string, projectId: string) {
       queryClient.removeQueries({ queryKey: queryKeys.task(taskId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.project(projectId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.projects(), exact: true });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.calendars() });
     },
   });
 }
@@ -229,4 +232,46 @@ export function useSetParticipation(taskId: string, me: UserRef) {
       ),
     }),
   );
+}
+
+// Workflow (domain.md §9, D-44). Not optimistic: the backend decides the new status.
+
+export type ScheduleTaskRequest = Schemas["ScheduleTaskRequest"];
+export type TaskTransition = "start" | "stop" | "complete";
+
+/** Schedules a READY task or reschedules a SCHEDULED one. */
+export function useScheduleTask(taskId: string) {
+  const store = useStoreTaskDetail();
+  return useMutation({
+    mutationFn: (body: ScheduleTaskRequest) =>
+      unwrap(api.POST("/api/v1/tasks/{taskId}/schedule", { params: { path: { taskId } }, body })),
+    onSuccess: store,
+  });
+}
+
+export function useUnscheduleTask(taskId: string) {
+  const store = useStoreTaskDetail();
+  return useMutation({
+    mutationFn: () =>
+      unwrap(api.DELETE("/api/v1/tasks/{taskId}/schedule", { params: { path: { taskId } } })),
+    onSuccess: store,
+  });
+}
+
+/** Start, stop or complete (participants only). */
+export function useTaskTransition(taskId: string) {
+  const store = useStoreTaskDetail();
+  return useMutation({
+    mutationFn: (transition: TaskTransition) => {
+      const options = { params: { path: { taskId } } };
+      return unwrap(
+        transition === "start"
+          ? api.POST("/api/v1/tasks/{taskId}/start", options)
+          : transition === "stop"
+            ? api.POST("/api/v1/tasks/{taskId}/stop", options)
+            : api.POST("/api/v1/tasks/{taskId}/complete", options),
+      );
+    },
+    onSuccess: store,
+  });
 }

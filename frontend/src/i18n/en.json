@@ -41,7 +41,10 @@
       "TASK_NOT_FOUND": "This task doesn't exist or you're not a member of its car.",
       "TASK_ITEM_NOT_FOUND": "This item doesn't exist anymore.",
       "TASK_COMPLETED": "This task is completed and can't be changed.",
-      "OWNER_CANNOT_LEAVE": "The car's owner always takes part in its tasks."
+      "OWNER_CANNOT_LEAVE": "The car's owner always takes part in its tasks.",
+      "TASK_NOT_READY": "This task isn't ready: some parts or tools are still missing.",
+      "TASK_INVALID_TRANSITION": "This can't be done in the task's current status. Reload to see the latest state.",
+      "TASK_PARTICIPANT_REQUIRED": "Only the task's participants can do this. Join it first."
     }
   },
   "auth": {
@@ -301,7 +304,10 @@
       "estimate": "Enter whole minutes, from 1 to 10080 (one week).",
       "quantity": "Enter a number above 0, with up to 2 decimals.",
       "money": "Enter an amount like 12.50.",
-      "url": "Enter a link starting with http:// or https://."
+      "url": "Enter a link starting with http:// or https://.",
+      "date": "Pick a date.",
+      "time": "Pick a start time.",
+      "duration": "Enter whole minutes, from 15 to 1440 (one day)."
     },
     "filter": {
       "label": "Filter by status",
@@ -403,6 +409,38 @@
       "title": "Delete “{{title}}”?",
       "description": "The task and its parts and tools are deleted for everyone. This can't be undone.",
       "confirm": "Delete task"
+    },
+    "actions": {
+      "title": "Task actions",
+      "schedule": "Schedule",
+      "reschedule": "Reschedule",
+      "unschedule": "Unschedule",
+      "start": "Start",
+      "stop": "Stop",
+      "complete": "Complete",
+      "error": {
+        "start": "Couldn't start the task.",
+        "stop": "Couldn't stop the task.",
+        "unschedule": "Couldn't unschedule the task."
+      }
+    },
+    "schedule": {
+      "title": "Schedule task",
+      "rescheduleTitle": "Reschedule task",
+      "description": "Pick when you will work on it. Times are in your timezone.",
+      "fields": {
+        "date": "Date",
+        "time": "Start time",
+        "duration": "Duration (min)"
+      },
+      "durationHint": "From {{min}} to {{max}} minutes.",
+      "save": "Schedule",
+      "saveReschedule": "Save new time"
+    },
+    "complete": {
+      "title": "Complete “{{title}}”?",
+      "description": "A completed task can't be edited or reopened anymore.",
+      "confirm": "Complete task"
     }
   }
 }

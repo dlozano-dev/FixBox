@@ -9,5 +9,7 @@ export const queryKeys = {
   projectTasks: (projectId: string, filters: object = {}) =>
     ["projects", projectId, "tasks", filters] as const,
   task: (taskId: string) => ["tasks", taskId] as const,
+  /** Prefix of every calendar range. */
+  calendars: () => ["calendar"] as const,
   calendar: (from: string, to: string) => ["calendar", from, to] as const,
 };
