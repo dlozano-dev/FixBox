@@ -266,6 +266,7 @@
       "vehicle": "Vehicle",
       "costs": "Costs",
       "initialCost": "Purchase price",
+      "partsTotal": "Parts (completed tasks)",
       "expensesTotal": "Expenses",
       "totalInvested": "Total invested",
       "members_one": "{{count}} member",

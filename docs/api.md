@@ -100,7 +100,7 @@ ProjectDetail = ProjectInput & { id; myRole; owner: UserRef;
                    images: { MAIN?: ImageUrls; EXTERIOR?: ImageUrls; INTERIOR?: ImageUrls; ENGINE?: ImageUrls };
                    memberCount: number;
                    taskCounts: { TODO: number; READY: number; SCHEDULED: number; IN_PROGRESS: number; COMPLETED: number };
-                   costSummary: { initialCost: number; expensesTotal: number; totalInvested: number };
+                   costSummary: { initialCost: number; partsTotal: number; expensesTotal: number; totalInvested: number };
                    createdAt; updatedAt }
 ```
 

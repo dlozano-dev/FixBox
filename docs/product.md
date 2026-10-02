@@ -39,7 +39,7 @@ Expected scale: ~3 users, ~5 cars, low traffic. It must still be built as a real
 | Participants | Owner always participates, members join/leave tasks |
 | Calendar | Global calendar (all my cars) + per-car calendar, month and week views |
 | Collaboration | Invitation links, members list, remove member, leave car |
-| Expenses | Per-car expenses, total invested = initial cost + expenses |
+| Expenses | Per-car expenses, total invested = initial cost + parts of completed tasks + expenses |
 | Dashboard | My cars + upcoming scheduled tasks |
 | Live updates | Changes by friends appear within ~15 s without manual refresh (polling) |
 | i18n | English (default) and Spanish |
@@ -88,7 +88,7 @@ Mobile: fixed bottom navigation with **Home · Calendar · Me**. Desktop: left s
 - Title, description, category, priority, estimated duration — edited inline with autosave.
 - Status with a clear reason when not ready ("Missing: Torque wrench").
 - Parts and Tools sections: checkbox (optimistic), name, quantity, price, link, notes.
-- Estimated parts cost (sum of quantity × unit price of PART items) — informational only.
+- Estimated parts cost (sum of quantity × unit price of PART items) — counts in the car's total invested once the task is completed (D-64).
 - Participants with avatars + Join/Leave button.
 - Action buttons depend on status: Schedule / Reschedule / Unschedule / Start / Stop / Complete.
 - Scheduling uses a bottom sheet: date, start time, duration.

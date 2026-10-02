@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { components } from "@/api/schema";
 import { formatMoney } from "@/lib/format";
 
-/** Purchase price + expenses = total invested (computed by the backend). */
+/** Purchase price + parts of completed tasks + expenses = total invested (computed by the backend, D-64). */
 export function CostSummary({ costs }: { costs: components["schemas"]["CostSummary"] }) {
   const { t } = useTranslation();
   return (
@@ -12,6 +12,10 @@ export function CostSummary({ costs }: { costs: components["schemas"]["CostSumma
         <div className="flex justify-between gap-4">
           <dt className="text-text-secondary">{t("projects.overview.initialCost")}</dt>
           <dd>{formatMoney(costs.initialCost)}</dd>
+        </div>
+        <div className="flex justify-between gap-4">
+          <dt className="text-text-secondary">{t("projects.overview.partsTotal")}</dt>
+          <dd>{formatMoney(costs.partsTotal)}</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt className="text-text-secondary">{t("projects.overview.expensesTotal")}</dt>

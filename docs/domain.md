@@ -87,7 +87,7 @@ Fields: title* (≤ 200), description (optional), category*, priority (default M
 
 Fields: type* (PART/TOOL), name* (≤ 200), quantity (> 0, default 1), unitPrice (≥ 0, optional), url (optional, http/https only), notes, available (default false).
 - The same thing is one item with a quantity, not repeated rows.
-- Estimated parts cost of a task = Σ quantity × unitPrice of PART items. **Informational only** — it is not counted in the car's total invested.
+- Estimated parts cost of a task = Σ quantity × unitPrice of PART items. It counts in the car's total invested **only once the task is COMPLETED** (§12, D-64). TOOL prices never count.
 
 ## 9. Status machine (the most important rules)
 
@@ -130,7 +130,8 @@ Invalid transitions return 422 `TASK_INVALID_TRANSITION` (or `TASK_NOT_READY` wh
 ## 12. Expenses
 
 Fields: description* (≤ 200), amount* (≥ 0, EUR), expenseDate* (date), notes, taskId (optional, must belong to the same project).
-- Total invested = `initialCost + Σ expenses.amount`. Computed by the backend.
+- Parts total = Σ quantity × unitPrice of priced PART items in the car's COMPLETED tasks (rounded half-up to cents). Tools never count.
+- Total invested = `initialCost + partsTotal + Σ expenses.amount`. Computed by the backend.
 - Money uses exact decimals (DECIMAL / BigDecimal), never floats. Single currency: EUR.
 
 ## 13. Permission matrix

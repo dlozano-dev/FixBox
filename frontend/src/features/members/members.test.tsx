@@ -31,7 +31,7 @@ function car(myRole: "OWNER" | "MEMBER"): Schemas["ProjectDetail"] {
     images: {},
     memberCount: 2,
     taskCounts: { TODO: 0, READY: 0, SCHEDULED: 0, IN_PROGRESS: 0, COMPLETED: 0 },
-    costSummary: { initialCost: 0, expensesTotal: 0, totalInvested: 0 },
+    costSummary: { initialCost: 0, partsTotal: 0, expensesTotal: 0, totalInvested: 0 },
     createdAt: "2026-10-01T10:00:00Z",
     updatedAt: "2026-10-01T10:00:00Z",
   };

@@ -2,6 +2,7 @@ package com.fixbox.task
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import java.math.BigDecimal
 import java.util.UUID
 
 interface TaskItemRepository : JpaRepository<TaskItemEntity, UUID> {
@@ -19,6 +20,16 @@ interface TaskItemRepository : JpaRepository<TaskItemEntity, UUID> {
            from TaskItemEntity i where i.taskId in :taskIds group by i.taskId""",
     )
     fun countByTask(taskIds: Collection<UUID>): List<ItemCounts>
+
+    /** Σ quantity × unitPrice of priced PART items in the car's COMPLETED tasks (domain.md §12, D-64). Unrounded. */
+    @Query(
+        """select coalesce(sum(i.quantity * i.unitPrice), 0)
+           from TaskItemEntity i, TaskEntity t
+           where i.taskId = t.id and t.projectId = :projectId
+             and t.status = com.fixbox.task.TaskStatus.COMPLETED
+             and i.type = com.fixbox.task.TaskItemType.PART and i.unitPrice is not null""",
+    )
+    fun sumCompletedPartsCost(projectId: UUID): BigDecimal
 }
 
 data class ItemCounts(val taskId: UUID, val itemCount: Long, val availableItemCount: Long)

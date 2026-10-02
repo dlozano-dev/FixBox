@@ -664,6 +664,7 @@ export interface components {
         CostSummary: {
             expensesTotal: number;
             initialCost: number;
+            partsTotal: number;
             totalInvested: number;
         };
         CreatedInvitation: {

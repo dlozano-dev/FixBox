@@ -1601,11 +1601,14 @@
           "initialCost" : {
             "type" : "number"
           },
+          "partsTotal" : {
+            "type" : "number"
+          },
           "totalInvested" : {
             "type" : "number"
           }
         },
-        "required" : [ "expensesTotal", "initialCost", "totalInvested" ]
+        "required" : [ "expensesTotal", "initialCost", "partsTotal", "totalInvested" ]
       },
       "CreatedInvitation" : {
         "type" : "object",

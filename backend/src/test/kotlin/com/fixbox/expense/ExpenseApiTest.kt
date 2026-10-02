@@ -10,6 +10,8 @@ import com.fixbox.project.ProjectRole
 import com.fixbox.support.Browser
 import com.fixbox.support.IntegrationTest
 import com.fixbox.support.andExpectError
+import com.fixbox.task.TaskRepository
+import com.fixbox.task.TaskStatus
 import com.fixbox.user.UserEntity
 import com.fixbox.user.UserRepository
 import org.junit.jupiter.api.AfterEach
@@ -39,6 +41,9 @@ class ExpenseApiTest : IntegrationTest() {
 
     @Autowired
     private lateinit var expenses: ExpenseRepository
+
+    @Autowired
+    private lateinit var tasks: TaskRepository
 
     @Autowired
     private lateinit var passwordEncoder: PasswordEncoder
@@ -165,6 +170,7 @@ class ExpenseApiTest : IntegrationTest() {
 
         loggedIn("friend").get("/api/v1/projects/${car.id}").andExpect {
             jsonPath("$.costSummary.initialCost") { value(1500.0) }
+            jsonPath("$.costSummary.partsTotal") { value(0.0) }
             jsonPath("$.costSummary.expensesTotal") { value(1000.3) }
             jsonPath("$.costSummary.totalInvested") { value(2500.3) }
         }
@@ -172,6 +178,27 @@ class ExpenseApiTest : IntegrationTest() {
             jsonPath("$.costSummary.initialCost") { value(0.0) }
             jsonPath("$.costSummary.expensesTotal") { value(0.0) }
             jsonPath("$.costSummary.totalInvested") { value(0.0) }
+        }
+    }
+
+    @Test
+    fun `parts of completed tasks count in the total, tools and open tasks do not`() {
+        val browser = loggedIn("demo")
+        val done = createTask(browser, car.id)
+        val open = createTask(browser, car.id)
+        addItem(browser, done, """{ "type": "PART", "name": "Belt", "quantity": 2, "unitPrice": 10.25, "available": true }""")
+        addItem(browser, done, """{ "type": "PART", "name": "Bolts", "quantity": 0.5, "unitPrice": 0.03, "available": true }""")
+        addItem(browser, done, """{ "type": "PART", "name": "Free", "available": true }""")
+        addItem(browser, done, """{ "type": "TOOL", "name": "Wrench", "unitPrice": 30, "available": true }""")
+        addItem(browser, open, """{ "type": "PART", "name": "Pump", "unitPrice": 70 }""")
+        add(browser, """{ "description": "Labour", "amount": 100, "expenseDate": "2026-09-01" }""")
+        tasks.save(tasks.findById(done).get().apply { status = TaskStatus.COMPLETED })
+
+        browser.get("/api/v1/projects/${car.id}").andExpect {
+            jsonPath("$.costSummary.initialCost") { value(1500.0) }
+            jsonPath("$.costSummary.partsTotal") { value(20.52) }
+            jsonPath("$.costSummary.expensesTotal") { value(100.0) }
+            jsonPath("$.costSummary.totalInvested") { value(1620.52) }
         }
     }
 
@@ -292,6 +319,10 @@ class ExpenseApiTest : IntegrationTest() {
                 .andExpect { status { isCreated() } }
                 .andReturn().response.contentAsString,
         )
+
+    private fun addItem(browser: Browser, taskId: UUID, json: String) {
+        browser.post("/api/v1/tasks/$taskId/items", json).andExpect { status { isCreated() } }
+    }
 
     private fun add(browser: Browser, json: String): UUID =
         idOf(browser.post(expensesOf(car.id), json).andExpect { status { isCreated() } }.andReturn().response.contentAsString)

@@ -14,7 +14,11 @@ const OWNER_ID = "55555555-5555-5555-5555-555555555555";
 const EXPENSES_PATH = `/api/v1/projects/${PROJECT_ID}/expenses`;
 const demo = { id: demoUser.id, username: "demo", avatarThumbUrl: null };
 
-function car(myRole: "OWNER" | "MEMBER", expensesTotal = 0): Schemas["ProjectDetail"] {
+function car(
+  myRole: "OWNER" | "MEMBER",
+  expensesTotal = 0,
+  partsTotal = 0,
+): Schemas["ProjectDetail"] {
   return {
     id: PROJECT_ID,
     brand: "Mercedes-Benz",
@@ -30,7 +34,12 @@ function car(myRole: "OWNER" | "MEMBER", expensesTotal = 0): Schemas["ProjectDet
     images: {},
     memberCount: 2,
     taskCounts: { TODO: 0, READY: 0, SCHEDULED: 0, IN_PROGRESS: 0, COMPLETED: 0 },
-    costSummary: { initialCost: 3000, expensesTotal, totalInvested: 3000 + expensesTotal },
+    costSummary: {
+      initialCost: 3000,
+      partsTotal,
+      expensesTotal,
+      totalInvested: 3000 + partsTotal + expensesTotal,
+    },
     createdAt: "2026-10-01T10:00:00Z",
     updatedAt: "2026-10-01T10:00:00Z",
   };
@@ -194,15 +203,18 @@ describe("Expenses page (owner)", () => {
 });
 
 describe("Expenses page (member)", () => {
-  it("is read-only", async () => {
+  it("is read-only and shows the parts of completed tasks in the total", async () => {
     mockApi({
       "GET /api/v1/auth/me": loggedIn,
-      [`GET /api/v1/projects/${PROJECT_ID}`]: () => json(200, car("MEMBER", 25)),
+      [`GET /api/v1/projects/${PROJECT_ID}`]: () => json(200, car("MEMBER", 25, 40.5)),
       [`GET ${EXPENSES_PATH}`]: () => json(200, page([expense("e1", "Oil")])),
     });
     renderApp(`/projects/${PROJECT_ID}/expenses`);
 
     expect(await screen.findByText("Oil")).toBeInTheDocument();
+    expect(screen.getByText("Parts (completed tasks)")).toBeInTheDocument();
+    expect(screen.getByText("€40.50", { selector: "dd" })).toBeInTheDocument();
+    expect(screen.getByText("€3,065.50", { selector: "dd" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add expense" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Edit “Oil”" })).not.toBeInTheDocument();
   });

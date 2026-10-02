@@ -266,6 +266,7 @@
       "vehicle": "Vehículo",
       "costs": "Costes",
       "initialCost": "Precio de compra",
+      "partsTotal": "Piezas (tareas completadas)",
       "expensesTotal": "Gastos",
       "totalInvested": "Total invertido",
       "members_one": "{{count}} miembro",

@@ -103,9 +103,11 @@ data class TaskCounts(
     @get:JsonProperty("COMPLETED") val completed: Long,
 )
 
-/** EUR with 2 decimals; totalInvested = initialCost + expensesTotal (domain.md §12). */
+/** EUR with 2 decimals; totalInvested = initialCost + partsTotal + expensesTotal (domain.md §12, D-64). */
 data class CostSummary(
     val initialCost: BigDecimal,
+    /** Σ quantity × unitPrice of PART items in COMPLETED tasks; tools never count. */
+    val partsTotal: BigDecimal,
     val expensesTotal: BigDecimal,
     val totalInvested: BigDecimal,
 )

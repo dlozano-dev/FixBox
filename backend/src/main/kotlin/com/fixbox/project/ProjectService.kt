@@ -4,6 +4,7 @@ import com.fixbox.common.error.ApiException
 import com.fixbox.common.error.ErrorCode
 import com.fixbox.expense.ExpenseRepository
 import com.fixbox.storage.ImageService
+import com.fixbox.task.TaskItemRepository
 import com.fixbox.task.TaskRepository
 import com.fixbox.task.TaskStatus
 import com.fixbox.user.UserRepository
@@ -21,6 +22,7 @@ class ProjectService(
     private val members: ProjectMemberRepository,
     private val users: UserRepository,
     private val tasks: TaskRepository,
+    private val taskItems: TaskItemRepository,
     private val projectImages: ProjectImageRepository,
     private val expenses: ExpenseRepository,
     private val access: ProjectAccess,
@@ -103,7 +105,7 @@ class ProjectService(
         )
         return project.toDetail(
             myRole, owner.toUserRef(images), imageUrls, members.countByProjectId(project.id), taskCounts,
-            expenses.sumAmount(project.id),
+            expenses.sumAmount(project.id), taskItems.sumCompletedPartsCost(project.id),
         )
     }
 }
