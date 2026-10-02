@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="8f170a2c-b74c-437c-924e-788ed3d99af7" name="Changes" comment="Changed: Now backend always stays on.">
+    <list default="true" id="8f170a2c-b74c-437c-924e-788ed3d99af7" name="Changes" comment="Changed: Machines region.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -87,7 +87,15 @@
       <option name="project" value="LOCAL" />
       <updated>1790950205322</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="Changed: Machines region.">
+      <option name="closed" value="true" />
+      <created>1790952314399</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1790952314399</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -106,6 +114,7 @@
     <MESSAGE value="Added: Project documentation." />
     <MESSAGE value="FIX-001: starter docs and local infra" />
     <MESSAGE value="Changed: Now backend always stays on." />
-    <option name="LAST_COMMIT_MESSAGE" value="Changed: Now backend always stays on." />
+    <MESSAGE value="Changed: Machines region." />
+    <option name="LAST_COMMIT_MESSAGE" value="Changed: Machines region." />
   </component>
 </project>
