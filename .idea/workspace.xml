@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="8f170a2c-b74c-437c-924e-788ed3d99af7" name="Changes" comment="">
+    <list default="true" id="8f170a2c-b74c-437c-924e-788ed3d99af7" name="Changes" comment="Changed: Now backend always stays on.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -79,7 +79,15 @@
       <option name="project" value="LOCAL" />
       <updated>1790793220747</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="Changed: Now backend always stays on.">
+      <option name="closed" value="true" />
+      <created>1790950205322</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1790950205322</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -97,6 +105,7 @@
     <option name="ADD_EXTERNAL_FILES_SILENTLY" value="true" />
     <MESSAGE value="Added: Project documentation." />
     <MESSAGE value="FIX-001: starter docs and local infra" />
-    <option name="LAST_COMMIT_MESSAGE" value="FIX-001: starter docs and local infra" />
+    <MESSAGE value="Changed: Now backend always stays on." />
+    <option name="LAST_COMMIT_MESSAGE" value="Changed: Now backend always stays on." />
   </component>
 </project>
