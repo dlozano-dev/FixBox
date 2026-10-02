@@ -60,13 +60,15 @@ Never commit real values. Never put a secret in a `VITE_*` variable (they are sh
 
 - `EmailService` interface → `SmtpEmailService` (Spring Mail). Emails: verification (link `{app-base-url}/verify-email?token=`), password reset (`/reset-password?token=`). Templates in EN and ES, plain HTML, no external assets: `backend/src/main/resources/email/<name>-<en|es>.html` with `{{username}}` / `{{link}}` placeholders (HTML-escaped, no template engine); subjects in `EmailTemplate`.
 - Send failures are logged (without the link/token) and swallowed, so the auth endpoints answer the same whether or not the mail went out.
-- Local: Mailpit. Production: **Brevo** SMTP relay, free tier 300 emails/day (D-61); sender domain verified with SPF/DKIM in Cloudflare DNS.
+- Local: Mailpit. Production: **Brevo** SMTP relay `smtp-relay.brevo.com:587`, free tier 300 emails/day (D-61), SMTP auth + mandatory STARTTLS and 10 s timeouts (`application-prod.yml`); sender `no-reply@fixbox.sarl`, domain verified with SPF/DKIM in Cloudflare DNS.
 
 ## 5. CI (GitHub Actions)
 
 `.github/workflows/ci.yml` on every push and PR:
 - backend: JDK 21, `./gradlew test` (Testcontainers works on `ubuntu-latest`), OpenAPI export + `git diff --exit-code frontend/src/api/openapi.json`.
 - frontend: Node LTS, `npm ci`, `npm run api:generate` + diff check, lint, typecheck, test, build.
+
+`.github/workflows/deploy.yml` deploys the API to Fly.io (§6). The frontend is deployed by Cloudflare Pages itself.
 
 ## 6. Production (decided in FIX-081, implemented in FIX-082)
 
@@ -78,19 +80,26 @@ MySQL 8.4     → managed, not publicly reachable, automatic backups
 R2            → images
 Cloudflare    → DNS + TLS
 ```
-Chosen in FIX-081 (D-61, prices checked 2026-10-01):
+Chosen in FIX-081 (D-61, prices checked 2026-10-01); API host changed to Fly.io in FIX-082 (D-62):
 | Piece | Service | Cost |
 |---|---|---|
-| API | **Koyeb** eco-small (1 GB RAM), Frankfurt, min 1 instance (always-on), deploys `backend/Dockerfile` from GitHub | ≈ $5.4/month |
-| MySQL | **Aiven for MySQL free plan** (managed, automatic backups, 1 GB disk, 76 connections) | free |
+| API | **Fly.io** app `fixbox`, Amsterdam, shared-cpu-1x 1 GB, 1 machine always on (`auto_stop_machines = 'off'`, `min_machines_running = 1`), health check `/actuator/health`, `backend/Dockerfile`, config `backend/fly.toml` | ≈ $7/month |
+| MySQL | **Aiven for MySQL free plan** (managed, automatic backups, 1 GB disk, 76 connections), assigned region Amsterdam; TLS required (`sslMode=REQUIRED` in `application-prod.yml`) | free |
 | Frontend | Cloudflare Pages | free |
 | Images | Cloudflare R2 | free tier |
 | Email | Brevo SMTP (§4) | free tier |
-| Domain | any registrar, DNS on Cloudflare | ≈ 1 €/month |
+| Domain | `fixbox.sarl`, DNS on Cloudflare | ≈ 5 €/year |
 
-Aiven free-plan caveats: no SLA, no choice of cloud/region (Aiven may move it), may be powered off after inactivity (notice first, power back on in the console). In FIX-082 check the assigned region: outside the EU → recreate it or upgrade to Hobbyist ($12/month, region choice). FIX-083 adds a nightly `mysqldump` to R2 so a lost free DB costs at most a day of data, and the uptime check catches a power-off.
+Aiven free-plan caveats: no SLA, no choice of cloud/region (Aiven may move it), may be powered off after inactivity (notice first, power back on in the console). Assigned region checked in FIX-082: Amsterdam (EU), so the free plan stays. FIX-083 adds a nightly `mysqldump` to R2 so a lost free DB costs at most a day of data, and the uptime check catches a power-off.
 
 Image: `backend/Dockerfile` (multi-stage, Gradle `bootJar` → `eclipse-temurin:21-jre`, non-root user `fixbox`, `SPRING_PROFILES_ACTIVE=prod`, heap `MaxRAMPercentage=60`, port 8080). Checked locally: Flyway on an empty DB, `/actuator/health` UP, Swagger/api-docs 404, `Secure` session cookie, ~400 MB in a 512 MB container.
+
+Live setup (FIX-082):
+- `https://app.fixbox.sarl` → Cloudflare **Pages** project (Git integration, not Workers): root `frontend`, `npm run build`, output `dist`, env `VITE_API_URL=https://api.fixbox.sarl` (baked in at build time; change → redeploy). Pages rebuilds on every push to `master`; with no `404.html` it serves `index.html` for client routes.
+- `https://api.fixbox.sarl` → `CNAME fixbox.fly.dev` (Cloudflare **DNS only**, grey cloud) + `fly certs add api.fixbox.sarl`. The app also answers on `https://fixbox.fly.dev`; it needs public IPs (`fly ips allocate-v4 --shared`, `fly ips allocate-v6`) or the hostname has no address.
+- Backend env vars (§2) are Fly secrets: `fly secrets set NAME=value -a fixbox`. Prod values: `MAIL_HOST=smtp-relay.brevo.com`, `MAIL_PORT=587` (`application-prod.yml` turns on SMTP auth + mandatory STARTTLS), `MAIL_FROM=no-reply@fixbox.sarl`, `APP_BASE_URL` and `CORS_ALLOWED_ORIGINS` = `https://app.fixbox.sarl`, `COOKIE_SECURE=true`, `STORAGE_REGION=auto`, `STORAGE_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`.
+- Deploy: `.github/workflows/deploy.yml` on push to `master` touching `backend/**` (or manually): backend tests, then `flyctl deploy --remote-only` from `backend/` with repo secret `FLY_API_TOKEN` (`fly tokens create deploy -a fixbox`). Machine size is the `[[vm]]` block in `fly.toml`.
+- App and API are same-site (`fixbox.sarl`), so the `SameSite=Lax` session cookie is sent on the API's cross-origin `fetch` with credentials.
 
 Selection criteria: no cold starts, Docker support, env-var secrets, automatic deploy from GitHub, MySQL 8 available, total target < 10 €/month. Verify current pricing and free tiers when choosing; write the choice in `docs/decisions.md`.
 Rules: Flyway runs on startup and a failed migration stops the app; secrets only in the host's env settings; `COOKIE_SECURE=true`; CORS only for `https://app.<domain>`; Swagger UI disabled; health check on `/actuator/health`.

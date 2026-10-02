@@ -72,7 +72,7 @@ Each task lists the docs to read (`→`) and what "done" means. Work top to bott
 
 - [x] **FIX-080 — Quality pass.** Seeder covers all features, Playwright happy path (register → verify → create car → task → items → schedule → complete; invite → accept), Lighthouse mobile ≥ 90 on dashboard and car overview, accessibility check.
 - [x] **FIX-081 — Hosting decision.** → infrastructure.md §6. Compare current options, write decision in `docs/decisions.md`, backend `Dockerfile`. Needs David's approval (money).
-- [ ] **FIX-082 — Deploy.** Domain, Cloudflare DNS, managed MySQL, R2 bucket + CORS, SMTP, secrets, deploy workflow on push to `master`.
+- [~] **FIX-082 — Deploy.** Domain, Cloudflare DNS, managed MySQL, R2 bucket + CORS, SMTP, secrets, deploy workflow on push to `master`.
 - [ ] **FIX-083 — Production hardening.** Cookie/CORS/CSRF checks on the live site, security headers, backups verified, uptime check on `/actuator/health`.
 
 ## Backlog (v2 — not scheduled)

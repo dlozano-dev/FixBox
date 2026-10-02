@@ -1,4 +1,18 @@
 # Production. Every value comes from the host's environment variables; no defaults.
+spring:
+  datasource:
+    # Aiven only accepts TLS connections; never fall back to plain text.
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?serverTimezone=UTC&characterEncoding=UTF-8&sslMode=REQUIRED
+  mail:
+    # Brevo SMTP relay on 587: authenticated, STARTTLS mandatory. Timeouts keep a slow relay from holding request threads.
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+
 springdoc:
   api-docs:
     enabled: false

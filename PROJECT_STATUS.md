@@ -1,10 +1,17 @@
 # FixBox Project Status
 
 Current phase: 9 — Ship it
-Current task: —
-Status: IDLE
+Current task: FIX-082 — Deploy
+Status: IN_PROGRESS
 Last completed: FIX-081 — Hosting decision (2026-10-01)
-Next: FIX-082 — Deploy
+Next: finish FIX-082, then FIX-083 — Production hardening
+
+## IN_PROGRESS — FIX-082 (2026-10-02)
+- Done (David, in the consoles): domain `fixbox.sarl` (DNS on Cloudflare), Aiven free MySQL (assigned region Amsterdam → free plan stays), Brevo SMTP + sender `no-reply@fixbox.sarl`, R2, Fly.io app `fixbox` (ams, shared-cpu-1x 1 GB, launched from `backend/`, secrets set, public IPs allocated), Cloudflare Pages on `https://app.fixbox.sarl` (answers 200). Koyeb dropped: bought by Mistral, new accounts only get Pro $29/month → Fly.io (D-62).
+- Checked live on `https://fixbox.fly.dev`: `/actuator/health` UP (Aiven + Flyway OK), `FIXBOX_SESSION` cookie `Secure; HttpOnly; SameSite=Lax`, CORS preflight from `https://app.fixbox.sarl` allowed with credentials, `/v3/api-docs` 404.
+- Done (repo): `application-prod.yml` — JDBC `sslMode=REQUIRED`, SMTP auth + mandatory STARTTLS + 10 s timeouts (the deployed image doesn't have these yet; Brevo mail likely fails until redeployed). `backend/fly.toml` (David's Fly Launch file) + health check `/actuator/health`, `min_machines_running = 1`. `.github/workflows/deploy.yml` (push to master touching `backend/**` or manual: tests → `flyctl deploy --remote-only`). infrastructure.md §4–§6, D-62.
+- Tests: `bootJar` builds; `./gradlew test` not run green here — Docker Desktop was off (161 tests fail on Testcontainers startup, not on the change). The deploy workflow runs them before deploying.
+- Remaining: (1) David: repo secret `FLY_API_TOKEN` (`fly tokens create deploy -a fixbox`), then push → watch the Deploy API run. (2) David: `fly certs add api.fixbox.sarl -a fixbox` + Cloudflare `CNAME api → fixbox.fly.dev` DNS only; `api.fixbox.sarl` didn't resolve on 2026-10-02 and Pages builds with `VITE_API_URL=https://api.fixbox.sarl`. (3) R2 bucket CORS for PUT/GET from `https://app.fixbox.sarl` (not checked). (4) End-to-end on the live site: register → Brevo email arrives (not in spam) → verify → login → car → image upload (R2) → invite; then retest the iPhone upload issue. (5) Rotate the Aiven password and Brevo SMTP key (pasted into a chat on 2026-10-02) and update the Fly secrets.
 
 ## Notes for the next session
 - Hosting (FIX-081, D-61, approved by David): Koyeb eco-small 1 GB Frankfurt (API, always-on) + Aiven free MySQL + Cloudflare Pages/R2/DNS + Brevo SMTP; ≈ $5–6/month + domain. Plan in infrastructure.md §6. `backend/Dockerfile` + `.dockerignore` built and run locally in prod profile against a scratch DB (dropped afterwards): Flyway 7 migrations, health UP, Swagger/api-docs 404, `Secure` cookie, uid 10001, ~400 MB under `--memory=512m` (heap lowered to 60 %). FIX-082 to-dos from this: check Aiven's assigned region (outside EU → recreate or Hobbyist $12), set Koyeb port 8080 + health check `/actuator/health`, Brevo SPF/DKIM in Cloudflare. FIX-083: nightly `mysqldump` to R2 + uptime check (catches an Aiven power-off). Note: Koyeb's exact plan fee wasn't confirmed (one source mentions a $5 starter plan) — check when creating the account.
