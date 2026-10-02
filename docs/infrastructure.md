@@ -86,7 +86,7 @@ Cloudflare    → DNS + TLS
 Chosen in FIX-081 (D-61, prices checked 2026-10-01); API host changed to Fly.io in FIX-082 (D-62):
 | Piece | Service | Cost |
 |---|---|---|
-| API | **Fly.io** app `fixbox`, Amsterdam, shared-cpu-1x 1 GB, 1 machine always on (`auto_stop_machines = 'off'`, `min_machines_running = 1`), health check `/actuator/health`, `backend/Dockerfile`, config `backend/fly.toml` | ≈ $7/month |
+| API | **Fly.io** app `fixbox`, Amsterdam, shared-cpu-1x 512 MB, 1 machine always on (`auto_stop_machines = 'off'`, `min_machines_running = 1`), bluegreen deploys, health check `/actuator/health`, `backend/Dockerfile`, config `backend/fly.toml` (D-63) | ≈ $3–4/month |
 | MySQL | **Aiven for MySQL free plan** (managed, automatic backups, 1 GB disk, 76 connections), assigned region Amsterdam; TLS required (`sslMode=REQUIRED` in `application-prod.yml`) | free |
 | Frontend | Cloudflare Pages | free |
 | Images | Cloudflare R2 | free tier |
@@ -95,13 +95,13 @@ Chosen in FIX-081 (D-61, prices checked 2026-10-01); API host changed to Fly.io 
 
 Aiven free-plan caveats: no SLA, no choice of cloud/region (Aiven may move it), may be powered off after inactivity (notice first, power back on in the console). Assigned region checked in FIX-082: Amsterdam (EU), so the free plan stays. FIX-083 adds a nightly `mysqldump` to R2 so a lost free DB costs at most a day of data, and the uptime check catches a power-off.
 
-Image: `backend/Dockerfile` (multi-stage, Gradle `bootJar` → `eclipse-temurin:21-jre`, non-root user `fixbox`, `SPRING_PROFILES_ACTIVE=prod`, heap `MaxRAMPercentage=60`, port 8080). Checked locally: Flyway on an empty DB, `/actuator/health` UP, Swagger/api-docs 404, `Secure` session cookie, ~400 MB in a 512 MB container.
+Image: `backend/Dockerfile` (multi-stage, Gradle `bootJar` → `eclipse-temurin:21-jre`, non-root user `fixbox`, `SPRING_PROFILES_ACTIVE=prod`, heap `MaxRAMPercentage=60`, Serial GC, C1-only JIT, a Class Data Sharing archive `app.jsa` written by a no-DB training run at build time (D-63), port 8080). Checked locally: Flyway on an empty DB, `/actuator/health` UP, Swagger/api-docs 404, `Secure` session cookie, ~400 MB in a 512 MB container.
 
 Live setup (FIX-082):
 - `https://app.fixbox.sarl` → Cloudflare **Pages** project (Git integration, not Workers): root `frontend`, `npm run build`, output `dist`, env `VITE_API_URL=https://api.fixbox.sarl` (baked in at build time; change → redeploy). Pages rebuilds on every push to `master`; with no `404.html` it serves `index.html` for client routes.
 - `https://api.fixbox.sarl` → `CNAME fixbox.fly.dev` (Cloudflare **DNS only**, grey cloud) + `fly certs add api.fixbox.sarl`. The app also answers on `https://fixbox.fly.dev`; it needs public IPs (`fly ips allocate-v4 --shared`, `fly ips allocate-v6`) or the hostname has no address.
 - Backend env vars (§2) are Fly secrets: `fly secrets set NAME=value -a fixbox`. Prod values: `MAIL_HOST=smtp-relay.brevo.com`, `MAIL_PORT=587` (`application-prod.yml` turns on SMTP auth + mandatory STARTTLS), `MAIL_FROM=no-reply@fixbox.sarl`, `APP_BASE_URL` and `CORS_ALLOWED_ORIGINS` = `https://app.fixbox.sarl`, `COOKIE_SECURE=true`, `STORAGE_REGION=auto`, `STORAGE_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`.
-- Deploy: `.github/workflows/deploy.yml` on push to `master` touching `backend/**` (or manually): backend tests, then `flyctl deploy --remote-only` from `backend/` with repo secret `FLY_API_TOKEN` (`fly tokens create deploy -a fixbox`). Machine size is the `[[vm]]` block in `fly.toml`.
+- Deploy: `.github/workflows/deploy.yml` on push to `master` touching `backend/**` (or manually): backend tests, then `flyctl deploy --remote-only` from `backend/` with repo secret `FLY_API_TOKEN` (`fly tokens create deploy -a fixbox`). Machine size is the `[[vm]]` block in `fly.toml`, applied by the next deploy. `strategy = 'bluegreen'`: the new machine starts next to the old one and takes traffic once healthy (`wait_timeout = '10m'`; startup is ~2–3 min on the shared CPU), so deploys have no downtime and Flyway migrations must stay compatible with the previous release while both run. Anything that restarts the machine outside a deploy (`fly secrets set` without `--stage`, `fly machine restart`, host maintenance) means minutes of downtime, during which Fly's proxy answers without CORS headers and the browser reports a CORS error: set secrets with `fly secrets set --stage …` and then deploy.
 - App and API are same-site (`fixbox.sarl`), so the `SameSite=Lax` session cookie is sent on the API's cross-origin `fetch` with credentials.
 
 Selection criteria: no cold starts, Docker support, env-var secrets, automatic deploy from GitHub, MySQL 8 available, total target < 10 €/month. Verify current pricing and free tiers when choosing; write the choice in `docs/decisions.md`.

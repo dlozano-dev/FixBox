@@ -1,12 +1,20 @@
 # fly.toml app configuration file generated for fixbox on 2026-10-02T13:58:52Z
 #
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+# Applied by `flyctl deploy` (deploy workflow); docs/infrastructure.md §6, D-62, D-63.
 #
 
 app = 'fixbox'
 primary_region = 'ams'
 
 [build]
+
+# One machine: bluegreen starts the new machine next to the old one and only switches traffic
+# once its health check passes, so a deploy has no downtime. Startup takes minutes on a shared CPU
+# and Fly caps grace_period at 60 s, so wait_timeout is what covers it.
+[deploy]
+  strategy = 'bluegreen'
+  wait_timeout = '10m'
 
 [http_service]
   internal_port = 8080
@@ -24,7 +32,6 @@ primary_region = 'ams'
     path = '/actuator/health'
 
 [[vm]]
-  memory = '1gb'
+  memory = '512mb'
   cpu_kind = 'shared'
   cpus = 1
-  memory_mb = 1024
