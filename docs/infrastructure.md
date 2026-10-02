@@ -53,7 +53,10 @@ Never commit real values. Never put a secret in a `VITE_*` variable (they are sh
 - Local and tests: SeaweedFS (`weed mini`, image pinned in `docker-compose.yml` and `IntegrationTest`; D-52). Any S3-compatible server works if that tag disappears. Its S3 port allows any CORS origin, so the browser can PUT/GET from :5173. With `fixbox.storage.create-bucket=true` (local and test profiles) the backend creates the bucket at startup. Production: Cloudflare R2 (S3-compatible, same code, different env vars).
 - Bucket is **private**. Images are served through presigned GET URLs (1 h) returned in API responses.
 - Keys: `projects/{projectId}/{slot}/{uuid}.webp`, `…/{uuid}_thumb.webp`, `users/{userId}/avatar/{uuid}.webp`, `…_thumb.webp`.
-- R2 needs a CORS rule allowing `PUT` and `GET` from the production app origin.
+- R2 needs a CORS policy (bucket → Settings → CORS Policy), otherwise the browser's presigned PUT fails its preflight (`CORS not configured for this bucket`). Public access stays **disabled**.
+  ```json
+  [{ "AllowedOrigins": ["https://app.fixbox.sarl"], "AllowedMethods": ["GET", "PUT"], "AllowedHeaders": ["Content-Type"], "MaxAgeSeconds": 3600 }]
+  ```
 - Old objects are deleted after a replacement is confirmed or a car is deleted (after DB commit; failures are only logged).
 
 ## 4. Email
