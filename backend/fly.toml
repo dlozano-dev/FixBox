@@ -10,7 +10,7 @@ primary_region = 'ams'
 [build]
 
 # One machine: bluegreen starts the new machine next to the old one and only switches traffic
-# once its health check passes, so a deploy has no downtime. Startup takes minutes on a shared CPU
+# once its health check passes, so a deployment has no downtime. Startup takes minutes on a shared CPU
 # and Fly caps grace_period at 60 s, so wait_timeout is what covers it.
 [deploy]
   strategy = 'bluegreen'
