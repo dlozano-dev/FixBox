@@ -87,13 +87,13 @@ Chosen in FIX-081 (D-61, prices checked 2026-10-01); API host changed to Fly.io 
 | Piece | Service | Cost |
 |---|---|---|
 | API | **Fly.io** app `fixbox`, Amsterdam, shared-cpu-1x 512 MB, 1 machine always on (`auto_stop_machines = 'off'`, `min_machines_running = 1`), bluegreen deploys, health check `/actuator/health`, `backend/Dockerfile`, config `backend/fly.toml` (D-63) | ≈ $3–4/month |
-| MySQL | **Aiven for MySQL free plan** (managed, automatic backups, 1 GB disk, 76 connections), assigned region Amsterdam; TLS required (`sslMode=REQUIRED` in `application-prod.yml`) | free |
+| MySQL | **Aiven for MySQL Developer plan** (managed, automatic backups, 8 GB disk, 1 CPU, 1 GB RAM, dedicated VM), Amsterdam; TLS required (`sslMode=REQUIRED` in `application-prod.yml`). Was the free plan until Aiven retired it on 2026-12-21 (D-65) | $5/month |
 | Frontend | Cloudflare Pages | free |
 | Images | Cloudflare R2 | free tier |
 | Email | Brevo SMTP (§4) | free tier |
 | Domain | `fixbox.sarl`, DNS on Cloudflare | ≈ 5 €/year |
 
-Aiven free-plan caveats: no SLA, no choice of cloud/region (Aiven may move it), may be powered off after inactivity (notice first, power back on in the console). Assigned region checked in FIX-082: Amsterdam (EU), so the free plan stays. FIX-083 adds a nightly `mysqldump` to R2 so a lost free DB costs at most a day of data, and the uptime check catches a power-off.
+FIX-083 still adds a nightly `mysqldump` to R2 (our own copy, independent of Aiven's backups) and the uptime check on `/actuator/health`.
 
 Image: `backend/Dockerfile` (multi-stage, Gradle `bootJar` → `eclipse-temurin:21-jre`, non-root user `fixbox`, `SPRING_PROFILES_ACTIVE=prod`, heap `MaxRAMPercentage=60`, Serial GC, C1-only JIT, a Class Data Sharing archive `app.jsa` written by a no-DB training run at build time (D-63), port 8080). Checked locally: Flyway on an empty DB, `/actuator/health` UP, Swagger/api-docs 404, `Secure` session cookie, ~400 MB in a 512 MB container.
 

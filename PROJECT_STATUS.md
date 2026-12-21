@@ -7,6 +7,7 @@ Last completed: FIX-082 — Deploy (2026-10-02)
 Next: FIX-083 — Production hardening
 
 ## Notes for the next session
+- DB plan (2026-12-21, D-65): Aiven retired the free MySQL plan; David upgraded the same service to Aiven Developer ($5/month), data and connection details kept, app working. Lesson: the nightly `mysqldump` to R2 is the first thing to do in FIX-083.
 - Intermittent "CORS" errors on `api.fixbox.sarl` (2026-10-02, D-63): not CORS — both Fly machines restarted together and Spring took 184 s to start on the shared CPU, so Fly's proxy answered with header-less error pages. Fix: `backend/Dockerfile` CDS archive + Serial GC + C1-only JIT (remote build checked with `flyctl deploy --build-only`; training run 26 s, no DB), `fly.toml` 512 MB, bluegreen deploys, grace 60 s. Pending (David): `fly scale count 1 -a fixbox` (2 machines still running), push to deploy, then check the startup time in `fly logs` and that memory holds at 512 MB.
 - Carry-over from FIX-082 (closed by David 2026-10-02): rotate the Aiven password and Brevo SMTP key (pasted into a chat on 2026-10-02) and update the Fly secrets — not confirmed done; a green Deploy API workflow run was not checked here (no `gh` CLI); a real image upload on PC/iPhone after the R2 CORS fix was not tested here — if it still fails on iPhone, get the exact error and failing request.
 - Deploy (FIX-082):
