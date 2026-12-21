@@ -1,68 +1,89 @@
 # FixBox
 
-Mobile-first web app to manage car projects with friends: tasks per category, parts and tools checklists, scheduling, calendar, shared cars, expenses.
+**Plan and track work on project cars with your friends.** A mobile-first web app where each car has tasks, every task lists the parts and tools it needs, and a task becomes *ready* (and can be scheduled on a shared calendar) once everything is in the garage.
 
-Kotlin + Spring Boot · React + TypeScript + Vite · MySQL 8.4 · Cloudflare R2. Built with Claude Code; see `CLAUDE.md`.
+🔗 **Live:** [app.fixbox.sarl](https://app.fixbox.sarl)
 
-## 1. One-time setup (Windows)
+![Kotlin](https://img.shields.io/badge/Kotlin-Spring_Boot_4-7F52FF?logo=kotlin&logoColor=white)
+![React](https://img.shields.io/badge/React-TypeScript-3178C6?logo=react&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
+![CI](https://github.com/dlozano-dev/FixBox/actions/workflows/ci.yml/badge.svg)
 
-Install, in this order:
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" width="30%" alt="Dashboard with the user's cars" />
+  <img src="docs/screenshots/car.png" width="30%" alt="Car overview with vehicle data and costs" />
+  <img src="docs/screenshots/dark.png" width="30%" alt="Car tasks by category, dark mode" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/task.png" width="30%" alt="Scheduled task with workflow actions" />
+  <img src="docs/screenshots/parts.png" width="30%" alt="Task parts checklist" />
+  <img src="docs/screenshots/calendar.png" width="30%" alt="Month calendar with a scheduled task" />
+</p>
 
-| Tool | How | Check |
-|---|---|---|
-| Git for Windows | https://git-scm.com/downloads/win (also gives Claude Code its Git Bash) | `git --version` |
-| JDK 21 | IntelliJ → *File → Project Structure → SDKs → + → Download JDK* → version 21, Eclipse Temurin | `java -version` |
-| Node.js LTS | https://nodejs.org (LTS installer) | `node -v`, `npm -v` |
-| Docker Desktop | https://www.docker.com/products/docker-desktop (accept WSL 2 when asked, then reboot) | `docker compose version` |
-| Claude Code | PowerShell: `irm https://claude.ai/install.ps1 \| iex` (needs a Pro or Max plan) | `claude --version` |
-| Claude Code plugin for IntelliJ | *Settings → Plugins → Marketplace → "Claude Code"* | optional, shows diffs in the IDE |
+## Features
 
-Then:
-```powershell
-# create an empty PRIVATE repo "fixbox" on GitHub first, then:
-git clone https://github.com/<you>/fixbox.git
-# copy the contents of this starter pack into the cloned folder
-cd fixbox
-copy .env.example .env
-docker compose up -d
-docker compose ps          # mysql should be "healthy"
-git add . ; git commit -m "FIX-001: starter docs and local infra" ; git push
+- **Cars as projects** — vehicle data, four image slots with an in-browser cropper, and a running total of money invested.
+- **Tasks by area** — Exterior / Interior / Engine, with priority, estimated time and manual ordering.
+- **Parts & tools checklists** — quantity, price, link and notes per item; ticking the last one marks the task **READY**.
+- **Task workflow** — schedule → start → complete, enforced by a server-side state machine. Unticking a part un-schedules the task automatically.
+- **Calendar** — month and week views, across all your cars or per car.
+- **Collaboration** — invite friends with a link, join/leave tasks, owner vs. member permissions. Friends' changes show up within ~15 s.
+- **Expenses** — per-car costs on top of parts of completed tasks.
+- **Accounts** — email verification, password reset, avatar, **English / Spanish**, light / dark / system theme.
+
+## Tech stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | Kotlin · Spring Boot 4 · Java 21 · Spring Security (session auth + CSRF) · Spring Data JPA · Flyway · springdoc OpenAPI |
+| Frontend | React · TypeScript (strict) · Vite · TanStack Query · React Router · Tailwind CSS · shadcn/ui · React Hook Form + Zod · react-i18next |
+| Data | MySQL 8.4 · S3-compatible object storage (SeaweedFS locally, Cloudflare R2 in prod) |
+| Testing | JUnit 5 · MockK · Testcontainers · Vitest · React Testing Library · Playwright |
+| Infra | Docker Compose · GitHub Actions · Fly.io (API) · Cloudflare Pages (SPA) · Brevo (email) |
+
+## Architecture
+
 ```
-Open the `fixbox` folder in IntelliJ.
-
-## 2. Daily workflow
-
-```powershell
-docker compose up -d                       # start MySQL, Mailpit, SeaweedFS
-cd backend;  .\gradlew.bat bootRun         # API  → http://localhost:8080 (after FIX-002)
-cd frontend; npm run dev                   # App  → http://localhost:5173 (after FIX-003)
+  Browser (React SPA)                         Cloudflare Pages
+        │  REST + session cookie + CSRF
+        ▼
+  Spring Boot API ───────────► MySQL                Fly.io
+        │
+        ├── presigned PUT/GET ──► Cloudflare R2 (images, uploaded directly from the browser)
+        └── SMTP ──────────────► Brevo (verification / reset emails)
 ```
-- Emails (verification, password reset): http://localhost:8025
-- Image storage console: http://localhost:9001 (user `fixbox`, password from `.env`)
-- Demo login once seeded: `demo@fixbox.local` / `Password123`
-- Wipe local data: `docker compose down -v`
 
-## 3. Working with Claude Code
+The backend is organised **by feature** (`auth`, `project`, `task`, `calendar`, `invitation`, `expense`, …), each with controller → service → repository layers. Controllers only return DTOs; JPA entities never leave the service layer.
 
-Open a terminal in the repo folder and run `claude`. Then:
+## Engineering highlights
 
-- **`/next`** — continue with the next roadmap task (custom command in `.claude/commands/next.md`).
-- One task per session. When a task is done, start fresh with `/clear` before the next one: this keeps context small and saves usage.
-- Review what it did (`git diff`), run the app, then push yourself (pushing is blocked for Claude in `.claude/settings.json`).
-- If something in the docs is wrong or a decision changes, update the doc and add a line to `docs/decisions.md` in the same commit.
+- **The backend enforces every rule.** Each response carries `allowedActions`, so the UI only shows what the server will accept and never re-implements permission logic.
+- **Typed end to end.** The OpenAPI spec is exported from the Spring app and turned into TypeScript types; CI fails if either is out of date, so frontend and backend can't drift apart.
+- **Explicit state machine.** All task status changes live in one pure-Kotlin module (`TaskWorkflow`) that is unit-tested on its own.
+- **Security basics done properly.** HttpOnly/SameSite session cookies, CSRF tokens, BCrypt, one-time tokens stored only as SHA-256 hashes, sessions invalidated after a password change, rate limiting on auth endpoints, private image bucket with short-lived presigned URLs.
+- **Real tests.** Integration tests run against real MySQL and S3 containers (Testcontainers) and cover the 400/401/403/404 paths of every endpoint, not just the happy path. A Playwright E2E test covers the main user journey.
+- **Cheap, zero-downtime production.** Blue-green deploys on Fly.io, a Class Data Sharing archive for faster JVM startup on a 512 MB machine, and a total running cost of a few euros a month.
+- **Documented decisions.** Every non-obvious choice has a dated entry in [`docs/decisions.md`](docs/decisions.md) (65+ ADR-style records).
 
-First session suggestion:
+## Run it locally
+
+Requires JDK 21, Node.js LTS and Docker.
+
+```bash
+cp .env.example .env
+docker compose up -d                     # MySQL, Mailpit, SeaweedFS
+cd backend && ./gradlew bootRun          # API on :8080, seeds demo data
+cd frontend && npm install && npm run dev  # app on :5173
 ```
-/next
-```
-(it will pick FIX-002 once you mark FIX-001 done in ROADMAP.md and PROJECT_STATUS.md.)
 
-## 4. Troubleshooting
+Log in with `demo@fixbox.local` / `Password123`. Full setup, tests and conventions: **[DEVELOPMENT.md](DEVELOPMENT.md)**.
 
-- `docker compose up` fails pulling `chrislusf/seaweedfs:<tag>`: pick another published tag in `docker-compose.yml` (and `IntegrationTest`), or any S3-compatible image (D-52).
-- Port 3306 already used: a local MySQL is running; stop it or set `DB_PORT=3307` in `.env`.
-- `gradlew.bat` "JAVA_HOME not set": point `JAVA_HOME` to the JDK 21 folder IntelliJ downloaded (usually `C:\Users\<you>\.jdks\temurin-21...`).
+## Documentation
 
-## 5. Docs map
+The `docs/` folder is the project's specification: [product](docs/product.md) · [domain rules](docs/domain.md) · [database](docs/database.md) · [API](docs/api.md) · [backend](docs/backend.md) · [frontend](docs/frontend.md) · [infrastructure](docs/infrastructure.md) · [decisions](docs/decisions.md).
 
-`CLAUDE.md` (rules for Claude) · `ROADMAP.md` (tasks) · `PROJECT_STATUS.md` (where we are) · `docs/` (product, domain, database, api, backend, frontend, infrastructure, decisions).
+Work was planned as small, numbered tasks ([`ROADMAP.md`](ROADMAP.md)) and built with AI-assisted development using [Claude Code](https://claude.com/claude-code), with the specs in `docs/` as the source of truth.
+
+## Author
+
+**David Lozano** — [GitHub](https://github.com/dlozano-dev)

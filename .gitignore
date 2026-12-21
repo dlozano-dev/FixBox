@@ -34,3 +34,6 @@ desktop.ini
 # Logs
 *.log
 npm-debug.log*
+
+# Local-only working notes (Claude Code session state)
+PROJECT_STATUS.md
